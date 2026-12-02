@@ -54,6 +54,17 @@
   <h2 class="sec">Meetkwaliteit</h2>
   <p class="intro">Zonnestuur controleert elke meting. Klopt iets niet (meer vermogen dan een apparaat kan, een sensor die blijft hangen, een onmogelijke sprong), dan leert hij daar niet van tot het weer klopt.</p>
   <div class="lijst" id="kwaliteit"><div class="item"><p>Laden…</p></div></div>
+  <h2 class="sec">Voorspellingen tegen de werkelijkheid</h2>
+  <p class="intro">Elke drie uur legt Zonnestuur vast wat hij verwacht. Een uur later meet hij wat er echt gebeurde. Zo zie je hoe goed hij voorspelt en welke manier het beste werkt.</p>
+  <div class="lijst" id="eb_voorsp"><div class="item"><p>Laden…</p></div></div>
+  <h2 class="sec">Nieuwe rekenkern</h2>
+  <p class="intro">Een nieuwe manier van plannen rekent elk kwartier mee, maar stuurt nog niets. Elke ochtend vergelijkt Zonnestuur wat er gisteren gebeurde met wat de nieuwe rekenkern had gedaan. Pas na 14 goede dagen mag hij sturen, en alleen als jij dat kiest.</p>
+  <div class="lijst" id="eb_rk"><div class="item"><p>Laden…</p></div></div>
+  <h2 class="sec">Apparaten: wat ze kunnen en mogen</h2>
+  <p class="intro">Per apparaat: wat Zonnestuur ermee kan, waar de grenzen liggen en wat hij nooit doet.</p>
+  <div class="lijst" id="eb_pas"><div class="item"><p>Laden…</p></div></div>
+  <h2 class="sec">Veiligheidspoort</h2>
+  <div class="lijst" id="eb_poort"><div class="item"><p>Laden…</p></div></div>
   <p class="veilig" id="veilig"></p>
 </main>
 <p class="melding" id="melding" role="status" hidden></p>
@@ -72,7 +83,37 @@ async function api(p, o = {}) {
 let mt = null;
 function melding(t) { const m = $("melding"); m.textContent = t; m.hidden = false; clearTimeout(mt); mt = setTimeout(() => { m.hidden = true; }, 2600); }
 const ZEKER = { hoog: "Zeker", redelijk: "Redelijk zeker", laag: "Nog onzeker" };
+const eur = (v) => v == null ? "–" : "€ " + Number(v).toFixed(2).replace(".", ",");
+async function laadEB() {
+  let d;
+  try { d = await api("api/energybrain"); } catch (e) { return; }
+  const R = (d.register || {}).grootheden || [];
+  $("eb_voorsp").innerHTML = R.length ? R.map((g) => `<div class="item"><h2>${esc(g.naam)}</h2>
+    <p class="wat">${esc(g.zin)}</p>
+    ${(g.modellen || []).length ? `<details><summary style="cursor:pointer;font-weight:650">Manieren vergelijken</summary>${g.modellen.map((m) =>
+      `<p class="logregel">${esc(m.naam)}${m.stuurt ? " (gebruikt nu)" : ""}${m.kampioen ? " ★ beste" : ""}: ${m.n} uur, gemiddeld ${String(m.mae).replace(".", ",")} ernaast</p>`).join("")}</details>` : ""}
+  </div>`).join("") : `<div class="item"><p>Nog niets vastgelegd. Na een paar uur staat hier de eerste vergelijking.</p></div>`;
+  const S = d.schaduw || {}, PS = S.poort || {}, nu = S.nu;
+  let h = `<div class="item"><h2>Stand</h2><span class="zeker ${PS.klaar ? "hoog" : "laag"}">${PS.klaar ? "Klaar" : `${PS.dagen || 0} van ${PS.nodig || 14} dagen`}</span>
+    <p class="wat">${esc(PS.zin || "")}</p>
+    ${nu ? `<p class="bron">Laatste keer meegerekend ${esc((nu.t || "").slice(0, 16).replace("T", " "))}: ${nu.apparaten} apparaten over ${nu.uren} uur. Huidige planner ${eur(nu.huidig_eur)}, nieuwe rekenkern ${eur(nu.rekenkern_eur)} (rekentijd ${String(nu.rekentijd_s).replace(".", ",")} s).</p>` : ""}
+    ${S.nulmeting_pct != null ? `<p class="bron">Zo goed klopt de nagerekende rekening met de echte: gemiddeld ${S.nulmeting_pct}% verschil.</p>` : ""}</div>`;
+  if ((S.dagen || []).length) h += `<details class="item"><summary style="cursor:pointer;font-weight:650">Per dag (${S.dagen.length})</summary>${S.dagen.map((x) =>
+    `<p class="logregel">${esc(x.dag)}: werkelijk ${eur(x.werkelijk)}, rekenkern ${eur(x.rekenkern)}, zonder sturing ${eur(x.zonder)}, best mogelijk ${eur(x.volmaakt)}${(x.gemist || []).length ? ` · zou missen: ${esc(x.gemist.join(", "))}` : ""}</p>`).join("")}</details>`;
+  $("eb_rk").innerHTML = h;
+  const PA = d.paspoorten || [];
+  $("eb_pas").innerHTML = PA.length ? PA.map((p) => `<div class="item"><h2>${esc(p.naam)}</h2>
+    <span class="zeker ${p.validatie.stand === "bewezen" ? "hoog" : p.validatie.stand === "faalt" ? "verdacht" : "laag"}">${esc(p.validatie.nl)}</span>
+    <p class="wat">Kan: ${esc((p.functies_nl || []).join(", "))}.</p>
+    ${(p.nooit || []).length ? `<p class="bron">Nooit: ${esc(p.nooit.join(" "))}</p>` : ""}
+    <p class="bron">Als Zonnestuur wegvalt: ${esc(p.vangnet)}</p></div>`).join("")
+    : `<div class="item"><p>Nog geen apparaten.</p></div>`;
+  const PO = d.poort || {};
+  $("eb_poort").innerHTML = `<div class="item"><p class="wat">Elke opdracht aan een apparaat gaat eerst langs een controle: staat het apparaat op 'uit', mag Zonnestuur niets schrijven, of loopt er een programma? Dan gaat de opdracht niet door.</p>
+    <p class="bron">${esc(PO.zin || "")}</p>${(PO.recent || []).map((r) => `<p class="logregel">${esc((r.t || "").replace("T", " "))} · ${esc(r.naam || r.id || "")}: ${r.soort === "zou weigeren" ? "had tegengehouden: " : "tegengehouden: "}${esc(r.reden || "")}</p>`).join("")}</div>`;
+}
 async function laad() {
+  laadEB();
   let d;
   try { d = await api("api/brein"); } catch (e) { $("lijst").innerHTML = `<div class="item"><p>${esc(e.message)}</p></div>`; return; }
   $("veilig").textContent = d.veilig || "";

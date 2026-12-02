@@ -3043,10 +3043,53 @@ function bedieningKlaar(wrap, d) {
     wrap.appendChild(box);
     if (BED_LAST) bedieningTekenen(box, d, BED_LAST);
   }
+  allesKlaar(wrap, d);
   if (Date.now() - BED_T > 30000 && !BED_BEZIG && !box.contains(document.activeElement)) {
     BED_T = Date.now();
     bedieningPost(d.id, {}).then((r) => { BED_LAST = r; bedieningTekenen($("bediening") || box, d, r); }).catch(() => {});
   }
+}
+// Alle instellingen en metingen van de warmtepomp (alleen lezen), pas uitlezen als je hem openklapt
+let ALLES = null, ALLES_OPEN = false, ALLES_BEZIG = false;
+function allesKlaar(wrap, d) {
+  let kaart = $("allesKaart");
+  if (kaart) return;
+  kaart = document.createElement("article");
+  kaart.id = "allesKaart"; kaart.className = "card";
+  kaart.innerHTML = `<details id="allesDet"${ALLES_OPEN ? " open" : ""}><summary><b>Alle instellingen van de warmtepomp</b></summary>
+    <p class="small muted" style="margin:4px 0 8px">Alles wat de warmtepomp zelf laat zien. Alleen bekijken: hier verander je niets.</p><div id="allesIn"></div></details>`;
+  wrap.appendChild(kaart);
+  const det = kaart.querySelector("#allesDet");
+  if (ALLES) allesTekenen(d);
+  det.addEventListener("toggle", () => { ALLES_OPEN = det.open; if (det.open && !ALLES) allesLezen(d); });
+}
+function allesLezen(d) {
+  const inn = $("allesIn");
+  if (ALLES_BEZIG || !inn) return;
+  ALLES_BEZIG = true;
+  inn.innerHTML = `<p class="small muted">Bezig met uitlezen, dit duurt een halve minuut…</p>`;
+  bedieningPost(d.id, { alles: true }).then((r) => { ALLES = { ...r, om: new Date() }; })
+    .catch(() => { ALLES = { ok: false, fout: "Uitlezen lukte niet.", om: new Date() }; })
+    .finally(() => { ALLES_BEZIG = false; allesTekenen(d); });
+}
+function allesTekenen(d) {
+  const inn = $("allesIn"), r = ALLES;
+  if (!inn || !r) return;
+  const tijd = r.om.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+  if (!r.ok) {
+    inn.innerHTML = `<p class="small">${esc(r.fout || "Uitlezen lukte niet.")}</p><button class="btn ghost small" type="button" id="allesOpnieuw">Opnieuw proberen</button>`;
+  } else {
+    const st = (r.storingen || []).length
+      ? `<p class="small" style="color:var(--t-rood,#b42318)"><b>Storing:</b> ${r.storingen.map((x) => `${esc(x.code)} ${esc(x.naam)}`).join(", ")}</p>`
+      : (r.storingen_gelezen ? `<p class="small muted">Geen storingen.</p>` : "");
+    inn.innerHTML = st + r.groepen.map((g, i) => `<details class="gevorderd"${["Bediening", "Temperaturen en drukken", "Instellingen"].includes(g.naam) ? " open" : ""}><summary>${esc(g.naam)}</summary>
+      <table class="alles-tab small" style="width:100%;border-collapse:collapse">${g.items.map((x) =>
+        `<tr><td style="padding:3px 8px 3px 0">${esc(x.naam)}</td><td style="padding:3px 0;text-align:right;font-variant-numeric:tabular-nums"><b>${esc(x.tekst)}</b></td></tr>`).join("")}</table></details>`).join("")
+      + `<p class="small muted">Uitgelezen om ${tijd}${r.ontbreekt ? ` · ${r.ontbreekt} waarden gaf de warmtepomp niet` : ""}.</p>
+      <button class="btn ghost small" type="button" id="allesOpnieuw">Opnieuw uitlezen</button>`;
+  }
+  const k = $("allesOpnieuw");
+  if (k) k.addEventListener("click", () => { ALLES = null; allesLezen(d); });
 }
 function copHtml(r) {
   const c = r.cop || {}, g1 = (v) => v == null ? "–" : String(v).replace(".", ",");

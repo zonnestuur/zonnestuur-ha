@@ -1,5 +1,8 @@
 # Wijzigingen
 
+## 0.130.0
+- SPRSUN-warmtepomp: op de apparaatpagina staat nu "Alle instellingen van de warmtepomp". Daar zie je alles wat de warmtepomp zelf laat zien (± 190 waarden): temperaturen en drukken, wat er nu draait (compressor, pomp, elektrisch element), alle instellingen, stooklijnen, ontdooien, tijdklok en storingen. Alleen bekijken, hier verander je niets.
+
 ## 0.129.0
 - Zon met een beetje net erbij staat nu standaard aan.
 - Extra heet stoken op zon: gaat er zon naar het net terwijl de boiler of het vat al warm is, dan stookt Zonnestuur door tot een paar graden heter (boiler 60 °C, warmtepomp 3 graden boven boost; nooit boven wat het apparaat toestaat). Die warmte gaat de nacht in.
