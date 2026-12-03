@@ -1,5 +1,9 @@
 # Wijzigingen
 
+## 0.131.0
+- Verwarming: nieuw onderdeel "Vloer en vat" bij elke ruimte met vloerverwarming en een warmtepomp met buffervat. Zonnestuur meet hoeveel warmte de vloer uit het vat haalt (kW), hoe snel het vat zakt als de vloerpomp draait en hoe lang een warm vat het volhoudt.
+- Met voelers op de aanvoer- en retourbuis van de vloer ziet Zonnestuur ook hoe warm het water de vloer in gaat, hoeveel kouder het terugkomt en hoeveel water er per uur doorheen gaat, met advies over de menger en de pompstand. Noem de voelers "Vloer aanvoer" en "Vloer retour", dan vindt Zonnestuur ze zelf.
+
 ## 0.130.0
 - SPRSUN-warmtepomp: op de apparaatpagina staat nu "Alle instellingen van de warmtepomp". Daar zie je alles wat de warmtepomp zelf laat zien (± 190 waarden): temperaturen en drukken, wat er nu draait (compressor, pomp, elektrisch element), alle instellingen, stooklijnen, ontdooien, tijdklok en storingen. Alleen bekijken, hier verander je niets.
 

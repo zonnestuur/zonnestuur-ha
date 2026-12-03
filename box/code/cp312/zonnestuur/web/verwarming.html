@@ -68,6 +68,16 @@
   .melding { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--zs-vlak); color: var(--zs-ink);
     padding: 10px 16px; border-radius: 99px; box-shadow: 0 0 0 1px var(--zs-lijn), 0 12px 30px -12px rgba(0,0,0,.6); font-weight: 600; font-size: 14px; z-index: 60; }
   @media (max-width: 520px) { .velden { grid-template-columns: 1fr 1fr; } .temp { font-size: 38px; } }
+  details.vloer { margin-top: 12px; border-top: 1px solid var(--zs-lijn, rgba(127,127,127,.2)); padding-top: 10px; }
+  details.vloer > summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+  .vl-rij { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin: 8px 0; }
+  .vl-cijfer { background: var(--zs-vlak2, rgba(127,127,127,.08)); border-radius: 12px; padding: 8px 10px; }
+  .vl-cijfer b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .vl-cijfer span { font-size: 12.5px; color: var(--zs-ink2); }
+  .vl-lijn { width: 100%; max-width: 560px; height: auto; display: block; margin-top: 6px; }
+  .vl-lijn path { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+  .vl-vat { stroke: #f59e0b; } .vl-aan { stroke: #ef4444; } .vl-ret { stroke: #3b82f6; } .vl-pomp { fill: #94a3b8; }
+  .vl-advies { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--zs-vlak2, rgba(127,127,127,.08)); font-size: 14px; }
 </style>
 <link rel="stylesheet" href="stijl.css">
 </head>
@@ -146,6 +156,7 @@ function kaartHtml(r) {
     ${["auto", "comfort", "zuinig"].includes(r.modus) ? planHtml(r) : ""}
     ${geleerdHtml(r)}
     ${pompHtml(r)}
+    ${vloerHtml(r)}
     <label class="v stand-kies">Stand<select data-stand-kies="${r.id}">${Object.entries(DATA.modi || {}).map(([k, v]) => `<option value="${k}" ${r.modus === k ? "selected" : ""}>${esc(v)}${k === "vast" && r.modus === "vast" ? " · " + graad(r.vast) + " °C" : ""}${k === "vakantie" && r.modus === "vakantie" && r.vakantie_tot ? " tot " + esc(r.vakantie_tot) : ""}</option>`).join("")}</select></label>
     <p class="hint">${esc(MODUS_UITLEG[r.modus] || "")}</p>
     <details class="inst" ${OPEN === r.id ? "open" : ""}><summary>Instellingen</summary>${formHtml(r)}</details>
@@ -170,6 +181,54 @@ function pompHtml(r) {
   if (nu.pomp_w != null) deel.push(`nu ${Math.round(nu.pomp_w)} W`);
   return `<p class="hint" style="margin-top:8px">${deel.map(esc).join(" · ")}</p>${nu.let_op ? `<p class="fout">${esc(nu.let_op)}</p>` : ""}`;
 }
+function vloerHtml(r) {
+  const v = r.vloer;
+  if (!v) return "";
+  const vat = v.vat || {}, b = v.buis || {}, s = v.sensoren || {};
+  const reg = [];
+  if (b.aanvoer != null) reg.push(`<div class="vl-cijfer"><b>${graad(b.aanvoer)} °C</b><span>de vloer in</span></div>`,
+    `<div class="vl-cijfer"><b>${graad(b.retour)} °C</b><span>komt terug</span></div>`,
+    `<div class="vl-cijfer"><b>${graad(b.verschil)} °C</b><span>verschil</span></div>`);
+  if (b.liter_per_uur) reg.push(`<div class="vl-cijfer"><b>${Math.round(b.liter_per_uur)} l/u</b><span>water door de vloer</span></div>`);
+  if (vat.kw != null) reg.push(`<div class="vl-cijfer"><b>${graad(vat.kw)} kW</b><span>warmte uit het vat</span></div>`);
+  if (vat.zakt_per_uur != null) reg.push(`<div class="vl-cijfer"><b>${graad(vat.zakt_per_uur)} °C/u</b><span>vat zakt met de pomp aan</span></div>`);
+  const uitleg = vat.metingen ? `Gemeten in ${vat.metingen} ${vat.metingen === 1 ? "stuk" : "stukken"} van minstens een half uur met de vloerpomp aan en de warmtepomp stil (laatste 7 dagen).`
+    + (vat.uren_55_30 ? ` Een vat van 55 °C houdt het zo ± ${graad(vat.uren_55_30)} uur vol tot 30 °C.` : "")
+    : "Zonnestuur meet hoeveel warmte de vloer uit het vat haalt zodra de vloerpomp een half uur draait terwijl de warmtepomp stilstaat.";
+  const voelers = s.aanvoer || s.retour
+    ? `Voelers: ${esc(s.aanvoer || "geen aanvoer")} en ${esc(s.retour || "geen retour")}${(s.automatisch || {}).aanvoer || (s.automatisch || {}).retour ? " (zelf gevonden op de naam)" : ""}.`
+    : `Nog geen voelers op de buizen. Noem ze in de koppelmotor "Vloer aanvoer" en "Vloer retour", dan vindt Zonnestuur ze zelf.`;
+  const uren = (v.uren || []).filter((u) => u.aanvoer != null || u.vat != null);
+  const lijn = uren.length >= 3 ? vloerLijn(uren) : "";
+  return `<details class="vloer" ${VL_OPEN[r.id] ? "open" : ""} data-vloer="${r.id}"><summary>Vloer en vat</summary>
+    ${reg.length ? `<div class="vl-rij">${reg.join("")}</div>` : ""}
+    ${lijn}
+    <p class="hint">${esc(uitleg)}</p>
+    ${(v.advies || []).map((x) => `<p class="vl-advies">${esc(x)}</p>`).join("")}
+    <p class="hint">${voelers}</p></details>`;
+}
+const VL_OPEN = {};
+function vloerLijn(uren) {
+  const W = 320, H = 110, xs = (i) => 6 + (W - 52) * i / Math.max(1, uren.length - 1);
+  const vals = uren.flatMap((u) => [u.aanvoer, u.retour, u.vat]).filter((x) => x != null);
+  const lo = Math.floor(Math.min(...vals) - 1), hi = Math.ceil(Math.max(...vals) + 1);
+  const ys = (t) => 8 + (H - 26) * (1 - (t - lo) / Math.max(1, hi - lo));
+  const pad = (k) => { let d = "", gaat = false; uren.forEach((u, i) => { if (u[k] == null) { gaat = false; return; } d += (gaat ? "L" : "M") + xs(i).toFixed(1) + " " + ys(u[k]).toFixed(1); gaat = true; }); return d; };
+  const pomp = uren.map((u, i) => u.pomp ? `<rect x="${(xs(i) - 4).toFixed(1)}" y="${H - 14}" width="8" height="${(8 * u.pomp).toFixed(1)}" rx="1.5" class="vl-pomp"/>` : "").join("");
+  const t0 = new Date(uren[0].ts * 1000), t1 = new Date(uren[uren.length - 1].ts * 1000);
+  const hh = (t) => String(t.getHours()).padStart(2, "0") + ":00";
+  return `<svg class="vl-lijn" viewBox="0 0 ${W} ${H + 12}" role="img" aria-label="Temperaturen per uur, laatste 24 uur">
+    <path d="${pad("vat")}" class="vl-vat"/><path d="${pad("aanvoer")}" class="vl-aan"/><path d="${pad("retour")}" class="vl-ret"/>${pomp}
+    <text x="8" y="${H + 10}" style="font:11px system-ui;fill:var(--ink3,#5d6873)">${hh(t0)}</text>
+    <text x="${W - 46}" y="${H + 10}" text-anchor="end" style="font:11px system-ui;fill:var(--ink3,#5d6873)">${hh(t1)}</text>
+    <text x="${W - 2}" y="${ys(hi) + 4}" text-anchor="end" style="font:11px system-ui;fill:var(--ink3,#5d6873)">${hi} °C</text>
+    <text x="${W - 2}" y="${ys(lo) + 4}" text-anchor="end" style="font:11px system-ui;fill:var(--ink3,#5d6873)">${lo} °C</text></svg>
+    <div class="legenda vl-leg"><span style="--c:#f59e0b">Vat</span>${uren.some((u) => u.aanvoer != null) ? '<span style="--c:#ef4444">Vloer in</span><span style="--c:#3b82f6">Vloer terug</span>' : ""}<span style="--c:#94a3b8">Pomp aan</span></div>`;
+}
+function buisKeuze(id, label, waarde) {
+  const opties = ((KAND || {}).buizen || []).map((x) => `<option value="${esc(x.entity)}" ${x.entity === waarde ? "selected" : ""}>${esc(x.naam)}${x.temp != null ? " · " + graad(x.temp) + " °C" : ""}</option>`).join("");
+  return `<label class="v">${label}<select id="${id}"><option value="">Zelf zoeken op de naam</option>${opties}</select></label>`;
+}
 function velden(r) {
   const f = (k, l, v, x = "") => `<label class="v">${l}<input id="${k}" ${x} value="${esc(v)}"></label>`;
   return `<div class="velden">
@@ -192,6 +251,9 @@ function velden(r) {
     <label class="v">Pomp af en toe even laten draaien<select id="f_kick"><option value="1" ${r.pompkick !== false ? "selected" : ""}>Ja, na een dag stilstand 3 minuten</option><option value="0" ${r.pompkick === false ? "selected" : ""}>Nee</option></select></label>
     ${(DATA.warmtepompen || []).length ? `<label class="v breed">Heeft de warmtepomp deze pomp nodig voor zijn waterstroom?<select id="f_wpflow"><option value="">Nee</option>${DATA.warmtepompen.map((x) => `<option value="${esc(x.id)}" ${x.id === r.wp_flow ? "selected" : ""}>Ja: ${esc(x.naam)} (pomp blijft aan zolang die draait)</option>`).join("")}</select></label>` : ""}
     <label class="v breed">Stroommeting van de pomp (niet verplicht)<select id="f_pompw"><option value="">Geen</option>${((KAND || {}).vermogens || []).map((x) => `<option value="${esc(x.entity)}" ${x.entity === r.pomp_vermogen ? "selected" : ""}>${esc(x.naam)}${x.w != null ? " · " + Math.round(x.w) + " W" : ""}</option>`).join("")}</select></label>
+    <p class="hint breed" style="margin:6px 0 0"><b>Voelers op de vloerbuizen</b> (niet verplicht): laat zien hoe warm het water de vloer in gaat en terugkomt.</p>
+    ${buisKeuze("f_aanvoer", "Voeler op de aanvoerbuis", r.aanvoer || "")}
+    ${buisKeuze("f_retour", "Voeler op de retourbuis", r.retour || "")}
     <p class="hint breed">Een slimme stekker moet de pomp aankunnen: kijk naar het maximale vermogen en de inschakelstroom van de stekker. Pompen van de warmtepomp zelf niet via een stekker schakelen.</p>
   </div><p class="hint">Heeft deze ruimte een airco en de rest van het huis een cv-ketel? Kies dan hier Airco.</p>`;
 }
@@ -289,14 +351,16 @@ function waarden(box, r) {
     min_aan: g("f_minaan") ? num("f_minaan") : (r.min_aan ?? 10), min_uit: g("f_minuit") ? num("f_minuit") : (r.min_uit ?? 10),
     vorst_buiten: g("f_vorst") ? num("f_vorst") : (r.vorst_buiten ?? -5), vorst_v2: true, pompkick: g("f_kick") ? g("f_kick").value === "1" : r.pompkick !== false,
     pomp_vermogen: g("f_pompw") ? g("f_pompw").value : (r.pomp_vermogen || ""),
-    wp_flow: g("f_wpflow") ? g("f_wpflow").value : (r.wp_flow || "") });
+    wp_flow: g("f_wpflow") ? g("f_wpflow").value : (r.wp_flow || ""),
+    aanvoer: g("f_aanvoer") ? g("f_aanvoer").value : (r.aanvoer || ""), retour: g("f_retour") ? g("f_retour").value : (r.retour || "") });
   if (g("f_naam")) uit.naam = g("f_naam").value.trim();
   if (soort === "thermostaat") { uit.climate = g("f_climate") ? g("f_climate").value : ""; uit.sensor = g("f_sensor_th") ? g("f_sensor_th").value : ""; uit.schakelaars = []; }
   else { uit.sensor = g("f_sensor") ? g("f_sensor").value : ""; uit.schakelaars = [...box.querySelectorAll('input[name="f_sch"]:checked')].map((x) => x.value); uit.climate = ""; }
-  ["nu", "fout", "geleerd", "plan", "comfort_nu", "warmtebron", "bron_geraden", "slim_uitleg", "pomp_uren", "minuten_tot_doel", "modus_nl"].forEach((k) => delete uit[k]);
+  ["nu", "fout", "geleerd", "plan", "comfort_nu", "warmtebron", "bron_geraden", "slim_uitleg", "pomp_uren", "minuten_tot_doel", "modus_nl", "vloer"].forEach((k) => delete uit[k]);
   return uit;
 }
 function koppel(root) {
+  root.querySelectorAll("details[data-vloer]").forEach((d) => d.ontoggle = () => { VL_OPEN[d.dataset.vloer] = d.open; });
   root.querySelectorAll("[data-form]").forEach((box) => {
     box.querySelectorAll('input[name="f_soort"]').forEach((i) => i.onchange = () => {
       box.querySelector("#f_th").hidden = i.value !== "thermostaat" || !i.checked;
