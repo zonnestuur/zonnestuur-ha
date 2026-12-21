@@ -57,6 +57,7 @@
   .btn { font: inherit; font-weight: 650; border: 0; cursor: pointer; border-radius: 999px; }
   .btn.small { font-size: 14px; padding: 9px 14px; min-height: 40px; }
   .pijl { width: 8px; height: 8px; border-right: 2px solid var(--zs-ink3); border-top: 2px solid var(--zs-ink3); transform: rotate(45deg); margin-right: 6px; }
+  .weglek { padding: 0 16px 12px; } .weglek > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--zs-ink2); padding: 8px 0; } .weglek .zon-dag { padding-left: 0; padding-right: 0; }
 </style>
 <link rel="stylesheet" href="stijl.css">
 <style>
@@ -124,7 +125,7 @@ function teken() {
          ["stop", "Noodstop", "Zonnestuur stuurt niets meer. Alles gaat meteen terug naar het apparaat zelf: boiler en warmtepomp aan, thermostaten normaal, batterij en omvormer los"]]
         .map(([v, t, u]) => `<label${v === "stop" ? ' class="stop"' : ""}><input type="radio" name="autonomie" value="${v}" ${A === v ? "checked" : ""}><span><b>${t}</b><span>${u}</span></span></label>`).join("")}
     </div>
-    <p class="s" style="margin:6px 4px 0;font-size:13px;color:var(--zs-ink2)">Zelf aan- of uitzetten bij een apparaat kan altijd, ook in alleen advies en bij de noodstop.</p>
+    <p class="s" style="margin:4px 0 0;padding:0 16px 14px;font-size:13px;color:var(--zs-ink2)">Zelf aan- of uitzetten bij een apparaat kan altijd, ook in alleen advies en bij de noodstop.</p>
   </div>`;
   if (ZON && ZON.panelen) {
     const W = ZON.weglek, M = ZON.meekijken, nl = (v, n) => Number(v).toFixed(n == null ? 1 : n).replace(".", ",");
@@ -143,9 +144,9 @@ function teken() {
       ${zbSchakel("zelf_bijsturen", "#a78bfa", "Zelf bijsturen", "Elke ochtend kijkt Zonnestuur wat er gisteren aan zon wegliep en past zich aan: iets heter stoken op zon, of een boiler die 's middags vol werd ook 's ochtends als vol tellen. Alleen na bewijs, en nooit boven een veilige grens.", ZON.zelf_bijsturen)}
       ${(ZON.bijgestuurd || []).slice(0, 5).map((b) => `<p class="zon-regel"><b>${new Date(b.dag + "T12:00").toLocaleDateString("nl-NL", { day: "numeric", month: "short" })}:</b> ${esc(b.tekst)}</p>`).join("")}
       ${W ? `<div class="rij" style="--k:#34d399;cursor:default"><span class="ic">${svg("geld")}</span><span><b>Wat liep er nog weg?</b><span class="s">${esc(W.zin)}</span></span><span></span></div>
-        ${W.dagen.filter((d) => d.terug_kwh >= 0.2).slice(0, 7).map((d) => `<div class="zon-dag"><span>${new Date(d.dag + "T12:00").toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" })}</span>
+        <details class="weglek"><summary>Per dag bekijken</summary>${W.dagen.filter((d) => d.terug_kwh >= 0.2).slice(0, 7).map((d) => `<div class="zon-dag"><span>${new Date(d.dag + "T12:00").toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" })}</span>
           <span class="zon-balk" title="${nl(d.terug_kwh)} kWh teruggeleverd"><i style="width:${Math.round(100 * d.had_gekund_kwh / Math.max(0.1, d.terug_kwh))}%"></i></span>
-          <span>${nl(d.terug_kwh)} kWh terug${d.had_gekund_kwh >= 0.1 ? `, ${nl(d.had_gekund_kwh)} had gekund` : ""}${d.apparaten.length ? ` <span class="s">(${esc(d.apparaten.map((a) => a.naam + ": " + a.waarom).join("; "))})</span>` : ""}</span></div>`).join("")}` : ""}
+          <span>${nl(d.terug_kwh)} kWh terug${d.had_gekund_kwh >= 0.1 ? `, ${nl(d.had_gekund_kwh)} had gekund` : ""}${d.apparaten.length ? ` <span class="s">door ${esc(d.apparaten.map((a) => a.naam).join(", "))}</span>` : ""}</span></div>`).join("")}</details>` : ""}
     </div>`;
   }
   if (B) {

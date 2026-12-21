@@ -46,6 +46,8 @@
   .klopt-niet textarea { width: 100%; box-sizing: border-box; font: inherit; margin: 6px 0 10px; padding: 10px 12px; border-radius: 12px;
     border: 1.5px solid var(--zs-lijn); background: transparent; color: inherit; }
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .autopilot > summary { cursor: pointer; font: 650 17px/1.35 "Inter Tight", Inter, sans-serif; } .autopilot > summary span { display: block; font: 500 14px/1.4 Inter, sans-serif; color: var(--zs-ink2); }
+  .autopilot .standen { margin-top: 14px; }
 </style>
 <link rel="stylesheet" href="stijl.css">
 </head>
@@ -53,10 +55,10 @@
 <main>
   <header class="top"><a class="brand" href="./"><img src="zon.svg" alt="" width="28" height="28">Zonnestuur</a></header>
   <h1>Planning</h1>
-  <p class="intro">Eén plan voor de komende uren: batterij, auto, boiler, warmtepomp en je zonnepanelen samen, zodat ze elkaar niet in de weg zitten. Elk kwartier rekent Zonnestuur het opnieuw uit met de nieuwste prijzen en het weer. <a href="tarieven">Stroomprijzen bekijken</a></p>
-  <section class="kaart"><h2>Energie Autopilot</h2><div class="standen" id="standen"></div>
-    <p class="hint">Zelf alles uitzetten of alleen advies? Dat kies je bij <a href="sturing">Slimme sturing</a>.</p></section>
+  <p class="intro">Eén plan voor alles in huis, elk kwartier opnieuw uitgerekend. <a href="tarieven">Stroomprijzen bekijken</a></p>
   <div id="inhoud"><p class="intro">Laden…</p></div>
+  <details class="kaart autopilot"><summary>Waar moet Zonnestuur op letten? <span id="apNu"></span></summary><div class="standen" id="standen"></div>
+    <p class="hint">Zelf alles uitzetten of alleen advies? Dat kies je bij <a href="sturing">Slimme sturing</a>.</p></details>
 </main>
 <p class="melding" id="melding" role="status" hidden></p>
 <script>
@@ -82,6 +84,7 @@ let D = null;
 async function laad(nu) {
   try { D = await api("api/planning" + (nu ? "?nu=1" : "")); } catch (e) { $("inhoud").innerHTML = `<p class="intro">${esc(e.message)}</p>`; return; }
   $("standen").innerHTML = Object.entries(D.standen || {}).map(([k, v]) => `<label><input type="radio" name="ap" value="${k}" ${D.autopilot === k ? "checked" : ""}><span>${esc(v)}</span></label>`).join("");
+  $("apNu").textContent = String((D.standen || {})[D.autopilot] || "").split(/[:,(]/)[0].trim();
   const p = D.plan;
   if (!p) { $("inhoud").innerHTML = `<section class="kaart"><p>${esc(D.fout || "Nog geen plan.")}</p></section>`; return; }
   const S = p.gezamenlijk, A = p.apart, Z = p.zonder;

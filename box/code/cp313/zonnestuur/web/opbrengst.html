@@ -155,7 +155,7 @@ async function load() {
   $("eb").textContent = "Opbrengst " + r.jaar;
   $("tot").textContent = eur(r.totaal || 0);
   const lopend = r.jaar === new Date().getFullYear();
-  $("kop").textContent = r.totaal > 0 ? `Zonnestuur leverde je ${lopend ? "dit jaar" : "in " + r.jaar} ${eur(r.totaal)} op` : "Nog niets gemeten in dit jaar";
+  $("kop").textContent = r.totaal > 0 ? `Zoveel leverde Zonnestuur ${lopend ? "dit jaar" : "in " + r.jaar} op` : "Nog niets gemeten in dit jaar";
   $("sub").textContent = r.sinds ? `Gemeten sinds ${new Date(r.sinds + "T12:00").toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" })}.${lopend && r.per_jaar_schatting ? ` Over een heel jaar verwacht: ± ${eur(r.per_jaar_schatting)}.` : ""}` : "";
   $("terug").innerHTML = r.totaal > 0 && r.pro_prijs ? `<span class="terug">${r.terugverdiend >= 1 ? `${nl(r.terugverdiend, 1)} × de prijs van Pro (${eur(r.pro_prijs)} per jaar)` : `al ${nl(Math.max(1, r.terugverdiend * 100), 0)}% van de prijs van Pro (${eur(r.pro_prijs)} per jaar)`}</span>` : "";
   const M = r.maanden || [], mx = Math.max(0.5, ...M.map((m) => Math.max(0, m.eur)));
@@ -163,8 +163,8 @@ async function load() {
     const h = (v) => Math.max(0, v) / mx * 100;
     return `<div class="bar2" title="${n}: ${eur(m.eur)}"><div class="stk"><i class="a" style="height:${h(m.apparaten)}%"></i><i class="b" style="height:${h(m.batterij)}%"></i><i class="o" style="height:${h(m.omvormer)}%"></i><b style="order:-1">${m.eur >= 0.5 ? nl(m.eur, 0) : ""}</b></div><span>${n.slice(0, 3)}</span></div>`; }).join("");
   $("maanden").innerHTML = M.slice().reverse().filter((m) => m.eur || m.kwh).map((m) => `<div class="row"><b>${MAAND[Number(m.maand.slice(5)) - 1]}</b><b>${eur(m.eur)}</b>
-    <span class="muted">apparaten ${eur(m.apparaten)}${m.batterij ? ` · batterij ${eur(m.batterij)}` : ""}${m.omvormer ? ` · omvormer ${eur(m.omvormer)}` : ""} · ${nl(m.kwh_zon, 0)} kWh eigen zon</span></div>`).join("") || `<p class="muted">Nog geen maanden.</p>`;
-  $("apps").innerHTML = (r.apparaten || []).map((a) => `<div class="row"><b>${esc(a.naam)}</b><b>${eur(a.eur_saved)}</b><span class="muted">${nl(a.kwh, 0)} kWh, waarvan ${nl(a.kwh_solar, 0)} kWh eigen zon</span></div>`).join("") || `<p class="muted">Nog geen apparaten met opbrengst.</p>`;
+    <span class="muted">apparaten ${eur(m.apparaten)}${m.batterij ? ` · batterij ${eur(m.batterij)}` : ""}${m.omvormer ? ` · omvormer ${eur(m.omvormer)}` : ""}${m.kwh_zon >= .5 ? ` · ${nl(m.kwh_zon, 0)} kWh eigen zon` : ""}</span></div>`).join("") || `<p class="muted">Nog geen maanden.</p>`;
+  $("apps").innerHTML = (r.apparaten || []).map((a) => `<div class="row"><b>${esc(a.naam)}</b><b>${eur(a.eur_saved)}</b><span class="muted">${nl(a.kwh, 0)} kWh${a.kwh_solar >= .5 ? `, waarvan ${nl(a.kwh_solar, 0)} kWh eigen zon` : " in goedkope uren"}</span></div>`).join("") || `<p class="muted">Nog geen apparaten met opbrengst.</p>`;
 }
 $("vorig").onclick = () => { JAAR--; load(); }; $("volgend").onclick = () => { JAAR++; load(); };
 load().catch((e) => { $("kop").textContent = "Het overzicht kon niet geladen worden."; zsFout(e); });

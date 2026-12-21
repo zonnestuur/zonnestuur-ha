@@ -25,7 +25,7 @@
 .zb .label.wit{fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.25);stroke-width:3px}
 .zb .klein{font:600 11px/1 Inter,system-ui,sans-serif;fill:var(--zs-ink2,#475569)}
 .zb .hot{cursor:pointer;outline:none}
-.zb .hot .ring{fill:var(--zs-amber,#f59e0b);opacity:.95} .zb .hot .puls{fill:none;stroke:var(--zs-amber,#f59e0b);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:zbHint 2.4s ease-out infinite}
+.zb .hot .ring{fill:var(--zs-amber,#f59e0b);opacity:.8} .zb .hot .puls{fill:none;stroke:var(--zs-amber,#f59e0b);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:zbHint 2.4s ease-out infinite}
 .zb .hot:hover .ring,.zb .hot:focus-visible .ring{opacity:1;filter:drop-shadow(0 0 4px var(--zs-amber,#f59e0b))}
 .zb .hot.open .ring{fill:var(--zs-ink,#1f2937)}
 .zb-bel{position:absolute;z-index:5;max-width:min(300px,86%);padding:12px 14px 12px;border-radius:16px;background:var(--zs-kaart,#fff);color:var(--zs-ink,#1f2937);
@@ -35,7 +35,7 @@
 .zb-bel button{font:600 13px Inter,system-ui,sans-serif;padding:7px 11px;border-radius:99px;border:0;background:var(--zs-vlak2,#eef1f4);color:inherit;cursor:pointer}
 .zb-bel button.hoofd{background:var(--zs-knop,#f59e0b);color:var(--zs-knop-tekst,#1f1300)}
 .zb-bel .dicht{position:absolute;top:6px;right:8px;background:none;padding:4px 6px;font-size:16px;line-height:1}
-.zb-hint{position:absolute;left:50%;bottom:-16px;translate:-50% 0;font-size:12px;color:var(--zs-ink2,#475569);white-space:nowrap;pointer-events:none;opacity:.85}
+.zb-hint{position:absolute;left:50%;bottom:-16px;z-index:2;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--surface,#fff) 82%,transparent);translate:-50% 0;font-size:12px;color:var(--zs-ink2,#475569);white-space:nowrap;pointer-events:none;opacity:.85}
 @keyframes zbDraai{to{transform:rotate(360deg)}}
 @keyframes zbVloei{to{stroke-dashoffset:-14}}
 @keyframes zbGloei{0%,100%{opacity:.75}50%{opacity:1}}
@@ -71,6 +71,7 @@
   function soortVan(d) {
     const n = (d.name || "").toLowerCase();
     if (d.kind === "heatpump") return "warmtepomp";
+    if (d.kind === "ev") return "laadpaal";
     if (d.kind === "boiler" || /boiler|warm water|water/.test(n)) return "boiler";
     if (/droog|droger/.test(n)) return "droger";
     if (/vaat/.test(n)) return "vaat";
@@ -205,7 +206,7 @@ ${hot("vat", 204, 24, "De boiler")}${hot("element", 194, 128, "Verwarming")}${ho
 
   function machine(d, s) {
     const i = info(d, s), soort = soortVan(d);
-    const disp = i.aan ? "AAN" : d.next_ready ? tijd(d.next_ready) : "KLAAR?";
+    const disp = i.aan ? "AAN" : d.next_ready ? tijd(d.next_ready) : "--:--";
     const vaat = soort === "vaat";
     return `<svg viewBox="0 0 320 160">
 ${grond(96, 224)}
@@ -223,7 +224,7 @@ ${vaat ? `<rect class="romp2 ink" x="114" y="52" width="92" height="80" rx="8"/>
 <path d="M218 120Q250 120 258 134" fill="none" stroke="var(--zs-ink,#1f2937)" stroke-width="3" stroke-linecap="round"/>
 <rect class="romp ink" x="252" y="112" width="30" height="34" rx="7"/><circle cx="262" cy="127" r="2.3" fill="var(--zs-ink,#1f2937)"/><circle cx="272" cy="127" r="2.3" fill="var(--zs-ink,#1f2937)"/>
 <circle class="vonk" r="3.5" fill="#facc15" style="offset-path:path('M258 134Q250 120 218 120')"/>
-${hot("display", 196, 28, "Wanneer hij start")}${hot("deur", vaat ? 200 : 190, vaat ? 58 : 64, "Het apparaat")}${hot("stekker", 282, 112, "Stroom")}
+${hot("display", 230, 28, "Wanneer hij start")}${hot("deur", vaat ? 200 : 190, vaat ? 58 : 64, "Het apparaat")}${hot("stekker", 282, 112, "Stroom")}
 </svg>`;
   }
 
@@ -380,10 +381,14 @@ ${hot("accu", 186, 26, "De batterij")}${hot("stroom", i.naar === "huis" ? 222 : 
   }
   function bindBat(root, b, s) { bind(root, { id: "bat-" + b.id, name: b.name }, s, { delen: batDelen(b, s) }); }
 
+  // laadpaal zonder gekoppelde auto: dezelfde tekening, zonder percentage
+  const paalInfo = (d, s) => ({ naam: "De auto", soc: null, laadt: !!d.on && (d.power_w || 0) > 50, erin: d.plugged !== false && !!d.on, kw: (d.power_w || 0) / 1000,
+    klaar: d.next_ready ? tijd(d.next_ready) : null, prijs: s && s.price_now, zon: /zon/.test(d.reason || "") });
   function html(d, s, o) {
     stijl();
     o = o || {};
     const soort = soortVan(d);
+    if (soort === "laadpaal") return autoHtml(paalInfo(d, s), o);
     const svg = soort === "warmtepomp" ? warmtepomp(d, s) : soort === "boiler" ? boiler(d, s)
       : soort === "airco" ? airco(d, s) : soort === "stekker" ? stekker(d, s) : machine(d, s);
     const aan = !!d.on;
@@ -400,7 +405,7 @@ ${hot("accu", 186, 26, "De batterij")}${hot("stroom", i.naar === "huis" ? 222 : 
     el._zb = true;
     // de kaart wordt elke paar seconden opnieuw getekend: onthoud per apparaat welk wolkje open stond
     const host = OPEN, sleutel = String(d.id);
-    const dl = opts.delen || delen(d, s) || {};
+    const dl = opts.delen || (soortVan(d) === "laadpaal" ? autoDelen(paalInfo(d, s)) : delen(d, s)) || {};
     const sluit = () => { delete host[sleutel]; el.querySelectorAll(".zb-bel").forEach((b) => b.remove()); el.querySelectorAll(".hot.open").forEach((h) => h.classList.remove("open")); };
     const open = (h, stil) => {
       const was = h.classList.contains("open");

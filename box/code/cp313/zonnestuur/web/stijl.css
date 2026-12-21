@@ -244,7 +244,7 @@ a.rij:active, a.app-rij:active, a.kaart:active { transform: scale(.985); }
 
 /* 2. Kaarten komen zacht in beeld als je scrolt (draait in de grafische kaart, niet in de hoofdtaak).
       :where() = zwakste regel, dus pagina's met een eigen opkomst-animatie (Home) houden die. */
-@keyframes zs-op { from { translate: 0 26px; scale: .985; } }   /* zonder doorzichtig: onder de vouw blijft alles leesbaar (meekijken, controles) */
+@keyframes zs-op { from { translate: 0 10px; } }   /* zonder doorzichtig: onder de vouw blijft alles leesbaar (meekijken, controles) */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     :where(.card, .kaart, section.card) { animation: zs-op linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
@@ -416,3 +416,15 @@ details.gevorderd > summary::-webkit-details-marker { display: none; }
 details.gevorderd:not(.meer-inst) > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-left: auto;
   border-right: 2px solid var(--ink-3, currentColor); border-bottom: 2px solid var(--ink-3, currentColor); transform: rotate(45deg); transition: transform .25s ease; }
 details.gevorderd:not(.meer-inst)[open] > summary::after { transform: rotate(-135deg); }
+/* 0.132: testversie-balk op de telefoon één regel */
+@media (max-width: 560px) { .testfase .tf-lang { display: none; } }
+
+/* 0.132: rustige icoonvlakken (zachte tint met een inktkleur) in plaats van felle verlopen */
+.ic.paars, .mic.paars { --t: #7c3aed; } .ic.blauw, .mic.blauw { --t: #2563eb; } .ic.groen, .mic.groen { --t: #0f7a55; } .ic.indigo { --t: #3346c4; }
+.ic.amber { --t: #b45309; } .ic.rood { --t: #c2410c; } .ic.grijs, .mic.grijs { --t: #57534e; }
+:root[data-theme="dark"] :is(.ic, .mic).paars { --t: #b8a1ff; } :root[data-theme="dark"] :is(.ic, .mic).blauw { --t: #8ab8ff; } :root[data-theme="dark"] :is(.ic, .mic).groen { --t: #5fd6a4; }
+:root[data-theme="dark"] .ic.indigo { --t: #9fb0ff; } :root[data-theme="dark"] .ic.amber { --t: #ffb547; } :root[data-theme="dark"] .ic.rood { --t: #ff9d7a; } :root[data-theme="dark"] :is(.ic, .mic).grijs { --t: #c9c4bb; }
+:is(.ic, .mic):is(.paars, .blauw, .groen, .indigo, .amber, .rood, .grijs) { background: color-mix(in srgb, var(--t) 13%, transparent) !important; color: var(--t) !important; box-shadow: none !important; }
+/* 0.132: groene tekst op een groen vlakje goed leesbaar in het lichte thema (minstens 4,5:1) */
+:root[data-theme="light"] :is(.lbl.groen, .actief, .vr-prijs.ok) { color: #0c5a38; }
+:root[data-theme="light"] .st.ok, :root[data-theme="light"] .st.good { color: #0c5a38; }

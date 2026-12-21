@@ -103,6 +103,7 @@ html, body { overscroll-behavior-y: none; }
   .btn.rood { background: #b42318 !important; color: #fff !important; }
   .btn.rood:disabled { opacity: .4; }
   .acts { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+  .alles-lijst > summary { cursor: pointer; font-weight: 600; padding: 14px 2px 6px; } .alles-goed img { border-radius: 18px; }
 </style>
 <link rel="stylesheet" href="stijl.css">
 </head>
@@ -233,8 +234,8 @@ function checks(d) {
     "Je hoeft niets te doen: wij krijgen deze melding automatisch en lossen het op in een volgende versie.");
   add(true, "Versie", `${d.versie}${d.kanaal === "test" ? " (testkanaal)" : ""}`);
   const kop = mis ? `<p class="sam warn">${mis === 1 ? "1 punt vraagt" : mis + " punten vragen"} aandacht. Hieronder staat wat je kunt doen.</p>`
-    : `<div class="leegbeeld alles-goed"><img src="img/ill/alles-goed.svg" alt="" loading="lazy"><div class="in"><h2>Alles werkt zoals het hoort</h2><p>Meter, prijzen en apparaten zijn bereikbaar. Hieronder staat per onderdeel wat Zonnestuur controleerde.</p></div></div>`;
-  $("checks").innerHTML = kop + out.join("");
+    : `<div class="leegbeeld alles-goed"><img src="img/ill/alles-goed.svg" alt="" loading="lazy"><div class="in"><h2>Alles werkt zoals het hoort</h2><p>Meter, prijzen en apparaten zijn bereikbaar. </p></div></div>`;
+  $("checks").innerHTML = kop + (mis ? out.join("") : `<details class="alles-lijst"><summary>Alle ${out.length} controles bekijken</summary>${out.join("")}</details>`);
 }
 function wanneer(t) { if (!t) return "nog niet"; const m = Math.round((Date.now() / 1000 - t) / 60); return m < 2 ? "net" : m < 90 ? m + " minuten geleden" : Math.round(m / 60) + " uur geleden"; }
 let U0 = null;

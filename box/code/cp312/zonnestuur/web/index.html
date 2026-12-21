@@ -157,7 +157,7 @@ html, body { overscroll-behavior-y: none; }
   .gl > div { background: var(--chip); border-radius: 16px; padding: 12px 14px; }
   .gl b { display: block; font-size: 15px; line-height: 1.3; }
   .gl p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
-  .gl p.dus { color: var(--ink); } .gl p.dus::before { content: "Daardoor: "; font-weight: 650; color: #16733e; }
+  .gl p.dus { color: var(--ink); } .gl p.dus::before { content: "Daardoor: "; font-weight: 650; color: var(--zs-groen, #16733e); }
   .gl details > summary { cursor: pointer; font-size: 14px; color: var(--ink-2); padding: 8px 2px; min-height: 24px; }
   .c-welcome .opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .c-welcome .opts button, .btn-line { font: inherit; font-size: 14px; font-weight: 600; padding: 10px 16px; border-radius: 12px; cursor: pointer;
@@ -395,7 +395,8 @@ html, body { overscroll-behavior-y: none; }
   .c-hero { padding: 26px; overflow: hidden; }
   .deel { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13.5px; color: var(--ink-2); }
   .deel > span:first-child { flex: 1 1 220px; }
-  .deel-k { display: flex; gap: 6px; align-items: center; }
+  .deel-k { display: flex; gap: 6px; align-items: center; } .deel-k .btn { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+  .inz-tegels.een { grid-template-columns: 1fr; }
   .deel { grid-column: 1 / -1; }
   .deel .btn.sm { padding: 7px 14px; font-size: 13px; border-radius: 999px; text-decoration: none; display: inline-block; line-height: 1.2; }
   .deel-x { border: 0; background: none; color: var(--ink-3); font-size: 18px; cursor: pointer; padding: 2px 6px; }
@@ -1231,7 +1232,7 @@ html, body { overscroll-behavior-y: none; }
   .inz-t { display: grid; gap: 3px; align-content: start; padding: 16px !important; }
   .inz-t .ti { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 8px; color: #fff; }
   .inz-t .ti svg { width: 24px; height: 24px; }
-  .inz-t .ti.blad { background: linear-gradient(145deg, #047857, #34d399); } .inz-t .ti.co2 { background: linear-gradient(145deg, #15803d, #86efac); }
+  .inz-t .ti.blad, .inz-t .ti.co2 { background: color-mix(in srgb, var(--zs-groen) 14%, transparent); color: var(--zs-groen); }
   .inz-t .l { font-size: 14px; color: var(--zs-ink2); font-weight: 600; }
   .inz-t .v { font: 750 26px/1.15 "Inter Tight", Inter, sans-serif; letter-spacing: -.02em; }
   .inz-t .v small { font-size: .6em; }
@@ -1449,6 +1450,71 @@ html, body { overscroll-behavior-y: none; }
   body.v-vandaag .flow .hz { margin-bottom: 6%; }
   @media (max-width: 899px) { body.v-vandaag .flow { margin: 0 -16px; border-radius: 0 !important; } }
   @media (min-width: 900px) { body.v-vandaag .flow { border-radius: 30px 30px 0 0 !important; } }
+
+  /* ===== 0.132: rustiger beginscherm ===== */
+  .pil-rij { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+  .pil-rij:empty { display: none; }
+  .pil-rij .weer-kop, .pil-rij .status-pil { margin: 0; min-height: 40px; padding: 8px 14px 8px 12px; font-size: 14px; font-weight: 560; color: var(--zs-ink); background: var(--zs-kaart, var(--zs-vlak)); box-shadow: 0 0 0 1px var(--zs-lijn); }
+  .pil-rij .status-pil i { width: 9px; height: 9px; margin-left: 3px; }
+  body.v-apparaat .pil-rij, body.v-inzicht .pil-rij { display: none; }
+  .weer-kop svg.wx { margin: 0 !important; align-self: center; }
+  /* labels bij het huis: glas in de kleur van de pagina, dus altijd leesbaar */
+  .hchip { background: color-mix(in srgb, var(--zs-vlak) 90%, transparent); color: var(--zs-ink); box-shadow: 0 0 0 1px var(--zs-lijn), 0 12px 26px -16px rgba(20, 30, 50, .55); border-radius: 16px; }
+  .hchip small { color: var(--zs-ink2); }
+  .hchip .hi { background: color-mix(in srgb, var(--k) 16%, transparent); }
+  /* de lucht begint en eindigt in de kleur van de pagina */
+  @media (max-width: 899px) {
+    body.v-vandaag .flow { background: linear-gradient(180deg, var(--zs-dag) 0%, var(--lucht-a) 20%, var(--lucht-b) 76%, var(--zs-dag) 100%) !important; }
+    #hero[data-fase="nacht"] .flow, #hero[data-fase="schemer"] .flow { background: linear-gradient(180deg, var(--zs-dag) 0%, var(--lucht-a) 16%, var(--lucht-b) 80%, var(--zs-dag) 100%) !important; }
+  }
+  body.v-vandaag .flow .hz { margin-bottom: 0; }
+  @media (min-width: 1000px) { .vd { grid-template-rows: auto 1fr; } }
+  .gister { color: var(--zs-ink2); font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .tegel .vt { flex-direction: column; align-items: stretch; gap: 6px; } .tegel .vt .lijntje { max-width: none; flex: none; width: 100%; }
+  /* apparaatkaart op Home: naam, tekening, knoppen. De rest staat op de pagina van het apparaat. */
+  body.v-vandaag #apparatenBlok .fact.dub, body.v-vandaag #apparatenBlok .why.eerder { display: none; }
+  body.v-vandaag #apparatenBlok .facts:not(:has(.fact:not(.dub):not(.more))) { display: none; }
+  body.v-vandaag #apparatenBlok .devs { align-items: stretch !important; }
+  body.v-vandaag #apparatenBlok .devs > article { display: flex; flex-direction: column; border-radius: 24px; }
+  body.v-vandaag #apparatenBlok .devs > article > .dev-meer { margin-top: auto; }
+  body.v-vandaag #apparatenBlok .devs > article > .seg { margin: 12px 0 14px; }
+  body.v-vandaag #apparatenBlok .dev-beeld { margin: 8px 0 4px; }
+  body.v-vandaag #apparatenBlok .dev-beeld .zb { max-width: 320px; margin-inline: auto; }
+  body.v-vandaag #apparatenBlok .ready-row { justify-content: space-between; margin: 6px 0 0; }
+  body.v-vandaag #apparatenBlok .ready-row > .muted:first-child { margin-right: auto; }
+  .ev-found > span { flex: 1 1 100%; }
+  .ev-hand > summary { font-size: 14px; color: var(--zs-ink2); font-weight: 550; padding: 8px 0; cursor: pointer; }
+  .prog-row[hidden] { display: none; }
+  @media (max-width: 560px) { .wk-lang { display: none; } .pil-rij { flex-wrap: nowrap; } .pil-rij .status-pil { min-width: 0; } .pil-rij .weer-kop { flex: none; } }
+  body.v-vandaag #planList { display: none; }
+  body.v-vandaag:has(#vooruit[hidden]) #planList { display: grid; }
+  /* nieuw huis */
+  .start-kaart { display: grid; gap: 14px; margin: 0 0 16px; padding: 22px 20px !important; max-width: 720px; }
+  .start-kaart[hidden] { display: none; }
+  .start-kaart .btn { justify-self: start; min-width: 160px; text-align: center; }
+  .sk-lijst { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .sk-lijst li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .sk-lijst i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 15px/1 "Inter Tight", Inter, sans-serif; background: var(--zs-vlak2, var(--zs-zacht)); color: var(--zs-ink2); }
+  .sk-lijst .nu-stap i { background: var(--zs-knop); color: var(--zs-knop-ink); } .sk-lijst .ok i { background: color-mix(in srgb, var(--zs-groen) 16%, transparent); color: var(--zs-groen); }
+  .sk-lijst b { display: block; font-size: 16px; font-weight: 650; } .sk-lijst small { display: block; font-size: 14px; line-height: 1.4; color: var(--zs-ink2); }
+  body.nieuw-huis #apparatenBlok, body.nieuw-huis #vooruit, body.nieuw-huis #statusPil, body.nieuw-huis #evOffer, body.nieuw-huis .indeling-knop, body.nieuw-huis #huisStap { display: none !important; }
+  body.v-inzicht .c-bespaard { padding: 0 !important; overflow: hidden; } body.v-inzicht .hsave { margin: 0 !important; border: 0 !important; background: none !important; padding: 22px 20px !important; }
+  body.v-inzicht .c-bespaard .htips:not(:empty) { padding: 0 20px 18px; }
+  .inz-onder { grid-column: 1 / -1; }
+  body.v-apparaat .devs { display: grid; gap: 14px; } body.v-apparaat .devs > * { margin: 0 !important; }
+  /* wanneer aanzetten */
+  .wanneer { padding: 18px 16px 12px !important; display: grid; gap: 12px; } .wanneer[hidden] { display: none; }
+  .wanneer h2 { margin: 0; }
+  .wn-soort { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .wn-soort button { display: grid; justify-items: center; gap: 4px; padding: 10px 2px 8px; border: 0; border-radius: 16px; background: transparent; box-shadow: 0 0 0 1px var(--zs-lijn); color: var(--zs-ink2); font: 600 clamp(11px, 3vw, 12.5px)/1.2 Inter, sans-serif; cursor: pointer; min-height: 62px; overflow: hidden; }
+  .wn-soort button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .wn-soort button[aria-pressed="true"] { background: color-mix(in srgb, var(--zs-knop) 16%, transparent); box-shadow: 0 0 0 1.5px var(--zs-knop); color: var(--zs-ink); }
+  .wn-kop { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; } .wn-kop b { font: 760 34px/1 "Inter Tight", Inter, sans-serif; letter-spacing: -.03em; } .wn-kop.goed b { color: var(--zs-groen); } .wn-kop span { color: var(--zs-ink2); font-weight: 550; }
+  .wn-zin { margin: 8px 0 12px; font-size: 15px; line-height: 1.5; color: var(--zs-ink2); } .wn-zin b { color: var(--zs-ink); } .wn-zin b.groen { color: var(--zs-groen); }
+  .wn-meer > summary { font-size: 14px; color: var(--zs-ink2); font-weight: 550; padding: 8px 0; cursor: pointer; }
+  .wn-velden { display: grid; gap: 10px; padding: 4px 0 8px; } .wn-velden label { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14.5px; }
+  .wn-velden label.check-row { justify-content: flex-start; } .wn-velden input[type=number] { width: 84px; }
+  .linkknop { border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px 2px; }
 </style>
 <link rel="stylesheet" href="stijl.css">
 <!-- 0.112: pas tekenen als de hele pagina gelezen is (de laatste stand uit het geheugen staat er dan al); nodig voor de
@@ -1459,9 +1525,7 @@ html, body { overscroll-behavior-y: none; }
 <main>
   <header class="top kop-home">
     <a class="brand groot" href="./" aria-label="Zonnestuur, home">
-      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round">
-        <path d="M11 33a13 13 0 0 1 26 0"/><path d="M24 7v5M8.5 13.5l3.5 3.5M39.5 13.5 36 17M3 33h5M40 33h5"/><path d="M7 39h34" stroke-opacity=".55"/>
-      </svg>
+      <img class="logo" src="zon.svg" alt="" width="44" height="44">
       <span class="merk"><b>Zonnestuur</b><small id="merkSub">Slimme energie. Meer uit je zon.</small></span>
     </a>
     <div class="spacer"></div>
@@ -1471,21 +1535,27 @@ html, body { overscroll-behavior-y: none; }
     <button class="icon-btn" id="themeBtn" hidden aria-label="Wissel licht of donker"></button>
   </header>
   <section class="nu-zin nu" id="nuZin" hidden aria-live="polite"><h1 class="nz-kop" id="nzKop"></h1><p class="nz-sub" id="nzSub"></p></section>
+  <div class="pil-rij nu">
   <a class="weer-kop nu" id="weerKop" href="#vooruit" hidden><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span></span></a>
   <a class="status-pil nu" id="statusPil" href="hulp"><i></i><span>Even kijken…</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+  </div>
+
+  <section class="card start-kaart nu" id="startKaart" hidden aria-labelledby="skTitel">
+    <h2 class="sec" id="skTitel">In drie stappen klaar</h2>
+    <ol class="sk-lijst" id="skLijst"></ol>
+    <a class="btn" id="skKnop" href="apparaten?start=1">Beginnen</a>
+  </section>
 
   <div class="grid">
     <!-- Inzicht: paginakop -->
     <header class="pagina-kop adv"><h1 class="t">Inzichten</h1><p>Terugkijken: wat Zonnestuur opleverde, waar je stroom heen ging en wat hij over je huis leerde.</p></header>
+    <section class="card c-bespaard adv" aria-label="Bespaard"><div class="hsave" id="hSave" hidden></div><div class="htips" id="hTips"></div></section>
     <section class="inz-top adv" aria-label="Overzicht">
       <div class="seg3" role="group" aria-label="Periode" id="inzSeg"><button type="button" data-p="today" aria-pressed="true">Vandaag</button><button type="button" data-p="week" aria-pressed="false">Deze week</button><button type="button" data-p="month" aria-pressed="false">Deze maand</button><button type="button" data-p="year" aria-pressed="false">Dit jaar</button></div>
-      <a class="btn ghost inz-dl" id="inzDownload" href="api/download.csv?periode=today" download>Download voor Excel</a>
       <div class="card leegbeeld" id="inzMeten" hidden><img src="img/ill/meten.svg" alt="" loading="lazy"><div class="in"><h2>We zijn aan het meten</h2><p>Na een paar dagen zie je hier wat Zonnestuur opleverde: hoeveel eigen zon je gebruikte en wat je bespaarde.</p></div></div>
       <div class="card donutkaart" id="donutKaart"><h2 class="sec">Energieverdeling</h2><div class="donut-rij"><div class="donut" id="donut"></div><ul class="dlegenda" id="dLegenda"></ul></div><p class="small muted" id="donutNote"></p></div>
       <div class="inz-tegels"><div class="card inz-t" id="inzBesp"></div><div class="card inz-t" id="inzCo2"></div></div>
     </section>
-    <section class="card adv delen-buren" id="delenBuren" hidden aria-labelledby="delenKop"></section>
-    <section class="card c-bespaard adv" aria-label="Bespaard"><div class="hsave" id="hSave" hidden></div><div class="htips" id="hTips"></div></section>
     <nav class="inzicht-links adv" aria-label="Overzichten">
       <div class="il-groep"><h2>Wat levert het op?</h2>
         <a href="opbrengst"><b>Jaaroverzicht</b><span>per maand, per apparaat</span></a><a href="rapport"><b>Weekrapport</b><span>de laatste 7 dagen</span></a>
@@ -1495,6 +1565,8 @@ html, body { overscroll-behavior-y: none; }
       <div class="il-groep"><h2>Wat kan er nog bij?</h2>
         <a href="energielab"><b>Energielab</b><span>wat levert een batterij of auto op</span></a><a href="brein"><b>Wat Zonnestuur weet</b><span>geleerd over je huis</span></a></div>
     </nav>
+    <section class="card adv delen-buren" id="delenBuren" hidden aria-labelledby="delenKop"></section>
+    <div class="inz-onder adv"><a class="btn ghost inz-dl" id="inzDownload" href="api/download.csv?periode=today" download>Download voor Excel</a></div>
 
     <!-- Vandaag: nu -->
     <div class="vd nu">
@@ -1521,6 +1593,15 @@ html, body { overscroll-behavior-y: none; }
       <div class="aandacht" id="aandacht"><div class="pills" id="pills"></div><div class="htips" id="vTip"></div><div class="daytip" id="dayTip" hidden role="note"></div><div class="kpis" id="kpis" hidden></div></div>
       <div id="weg" hidden></div>
       <!-- Apparaten: nog één stap (alles wat gevonden is staat op de pagina Apparaten) -->
+    <section class="card wanneer" id="wanneer" hidden aria-labelledby="wnTitel">
+      <h2 class="sec" id="wnTitel">Wanneer aanzetten?</h2>
+      <div class="wn-soort" role="group" aria-label="Apparaat" id="wnSoort"></div>
+      <div class="wn-uit" id="wnUit" aria-live="polite"></div>
+      <details class="wn-meer"><summary>Aanpassen</summary><div class="wn-velden">
+        <label>Stroom per beurt<span><input id="wnKwh" type="number" inputmode="decimal" min="0.1" max="15" step="0.1"> kWh</span></label>
+        <label>Duurt<span><input id="wnUren" type="number" inputmode="decimal" min="0.25" max="12" step="0.25"> uur</span></label>
+        <label class="check-row"><input id="wnNacht" type="checkbox"> Mag ook 's nachts</label></div></details>
+    </section>
     <a class="card c-stap" id="huisStap" href="apparaten" hidden><span class="st-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg></span>
       <span><b id="hsTitel"></b><span class="small muted" id="hsSub"></span></span><span class="st-pijl" aria-hidden="true"></span></a>
     <section class="card c-delen" id="delenKaart" hidden aria-labelledby="delenTitel">
@@ -2141,7 +2222,9 @@ function renderStatus(s) {
   $("live").title = "Zonnestuur draait bij jou thuis, zonder cloud. " + (age != null ? `Laatste meterstand ${ageTxt}.` : "");
   $("heroDate").textContent = cap(now.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" })) + " · " + hhmm(now);
 
-  const [cls, head, sub] = heroState(s);
+  let [cls, head, sub] = heroState(s);
+  document.body.classList.toggle("nieuw-huis", !s.configured);
+  if (!s.configured) [cls, head, sub] = ["", "Welkom bij Zonnestuur", "Nog een paar kleine stappen en je huis gebruikt stroom op de slimste momenten."];
   $("hero").className = "card c-hero " + cls;
   $("headline").textContent = head;
   $("subline").textContent = sub;
@@ -2149,7 +2232,7 @@ function renderStatus(s) {
   if (VIEW === "vandaag") { const ht = $("hero").querySelector(".hero-tekst"); if (ht) ht.setAttribute("aria-hidden", "true"); }
   $("nuZin").hidden = !head; $("nuZin").className = "nu-zin nu " + cls; $("nzKop").textContent = head; $("nzSub").textContent = sub;
   { const u = now.getHours(); $("merkSub").textContent = (u < 6 ? "Goedenacht" : u < 12 ? "Goedemorgen" : u < 18 ? "Goedemiddag" : "Goedenavond") + " · "
-      + now.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" }); }
+      + now.toLocaleDateString("nl-NL", innerWidth < 560 ? { weekday: "short", day: "numeric", month: "long" } : { weekday: "long", day: "numeric", month: "long" }); }
   renderVerdict(s);
   renderPlan(s);
   renderDayTip(s);
@@ -2236,7 +2319,7 @@ function renderStatusPil(s) {
     return;
   }
   el.classList.toggle("let", warn.length > 0);
-  el.querySelector("span").textContent = warn.length ? warn[0].text : s.configured ? "Alles werkt zoals het hoort" : "Nog niet ingesteld: koppel je eerste apparaat";
+  el.querySelector("span").textContent = warn.length ? warn[0].text : s.configured ? (innerWidth < 560 ? "Alles werkt" : "Alles werkt zoals het hoort") : "Nog niet ingesteld: koppel je eerste apparaat";
   el.href = warn.length ? "hulp" : s.configured ? "hulp" : "apparaten";
 }
 function renderChips(s) {
@@ -2271,11 +2354,6 @@ function lijntje(vals, kleur) {
   const pts = v.map((x, i) => `${(i / (v.length - 1) * 60).toFixed(1)},${(18 - (x - lo) / sp * 16).toFixed(1)}`).join(" ");
   return `<svg class="lijntje" viewBox="0 0 60 20" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${kleur}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
 }
-function trend(nu, toen) {
-  if (nu == null || toen == null || toen <= 0.05) return "";
-  const p = Math.round((nu / toen - 1) * 100); if (!isFinite(p) || p === 0) return "";
-  return `<span class="trend ${p > 0 ? "op" : "af"}">${p > 0 ? "↑" : "↓"} ${Math.abs(p)}%</span>`;
-}
 function renderCijfers(s) {
   const el = $("cijfers"); if (!el) return;
   if (!s.configured) { el.hidden = true; return; }
@@ -2287,11 +2365,11 @@ function renderCijfers(s) {
     const t = sc ? sc.today : null;
     const verwacht = TODAY && TODAY.forecast ? TODAY.forecast.reduce((a, f) => a + (f.pv_w || 0), 0) / 1000 * ((TODAY.forecast[1] ? TODAY.forecast[1].ts - TODAY.forecast[0].ts : 3600) / 3600) : null;
     k.push(`<a class="tegel" href="inzicht"><span class="ti zon">${SVGI(HI.zon)}</span><span class="l">Zon vandaag</span><b class="v num">${t ? nl(t.pv_kwh, 1) : "–"}<small> kWh</small></b>
-      <span class="d">${verwacht != null ? `verwacht ${nl(verwacht, 1)}` : "&nbsp;"}</span><span class="vt">${trend(t && t.pv_kwh, gister && gister.pv_kwh)}${lijntje(dagen.slice(-7).map((x) => x.pv_kwh), "var(--e-zon)")}</span></a>`);
+      <span class="d">${verwacht != null ? `verwacht ${nl(verwacht, 1)}` : "&nbsp;"}</span><span class="vt">${gister ? `<small class="gister">gisteren ${nl(gister.pv_kwh || 0, 1)}</small>` : ""}${lijntje(dagen.slice(-8, -1).map((x) => x.pv_kwh), "var(--e-zon)")}</span></a>`);
   }
   const tv = sc ? sc.today : null, verbruik = tv ? (tv.import_kwh || 0) + (tv.own_kwh || 0) : null;
   k.push(`<a class="tegel" href="inzicht"><span class="ti huis">${SVGI(HI.huis)}</span><span class="l">Verbruik</span><b class="v num">${verbruik != null ? nl(verbruik, 1) : "–"}<small> kWh</small></b>
-    <span class="d">${tv ? `${nl(tv.import_kwh || 0, 1)} van het net` : "&nbsp;"}</span><span class="vt">${trend(verbruik, gister ? (gister.import_kwh || 0) + (gister.own_kwh || 0) : null)}${lijntje(dagen.slice(-7).map((x) => (x.import_kwh || 0) + (x.own_kwh || 0)), "var(--e-huis)")}</span></a>`);
+    <span class="d">${tv ? `${nl(tv.import_kwh || 0, 1)} van het net` : "&nbsp;"}</span><span class="vt">${gister ? `<small class="gister">gisteren ${nl((gister.import_kwh || 0) + (gister.own_kwh || 0), 1)}</small>` : ""}${lijntje(dagen.slice(-8, -1).map((x) => (x.import_kwh || 0) + (x.own_kwh || 0)), "var(--e-huis)")}</span></a>`);
   const bat = (s.batteries || [])[0];
   if (bat) {
     const soc = Math.max(0, Math.min(100, bat.soc || 0));
@@ -2458,7 +2536,7 @@ function renderVooruit() {
   if (kop) {
     kop.hidden = !(V && V.kop) || VIEW !== "vandaag";
     if (V && V.kop) { const w = (V.kop.split(" · ")[1] || ""); const n = new Date().getHours();
-      kop.querySelector("svg").outerHTML = wxIcoon(w, n < 7 || n >= 18); kop.querySelector("span").textContent = V.kop; }
+      kop.querySelector("svg").outerHTML = wxIcoon(w, n < 7 || n >= 18); const [w1, w2, ...r] = V.kop.split(" · "); kop.querySelector("span").innerHTML = esc([w1, w2].filter(Boolean).join(" · ")) + (r.length ? `<span class="wk-lang"> · ${esc(r.join(" · "))}</span>` : ""); }
   }
   if (!el) return;
   if (!V || !V.dagen || !V.dagen.length) { el.hidden = true; return; }
@@ -2757,6 +2835,14 @@ const DEV_ICONS = {
   heatpump: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="10" cy="12" r="4"/><path d="M10 8v8M6 12h8M17 9v6"/>',
   generic: '<path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/>',
 };
+Object.assign(DEV_ICONS, {
+  was: '<rect x="4.5" y="3" width="15" height="18" rx="3"/><circle cx="12" cy="13.5" r="4.3"/><path d="M7.5 6.3h3M15.5 6.3h.5M9.3 14.2c1.6-1.4 3.2 1 5.3-.4"/>',
+  droger: '<rect x="4.5" y="3" width="15" height="18" rx="3"/><circle cx="12" cy="13.5" r="4.3"/><path d="M7.5 6.3h3M10.8 15.5c-.8-1.2.8-2 0-3.4M13.4 15.5c-.8-1.2.8-2 0-3.4"/>',
+  vaat: '<rect x="4.5" y="3" width="15" height="18" rx="3"/><path d="M4.5 8h15M8 5.5h2M8.5 18v-4.5M12 18v-6M15.5 18v-4.5"/>',
+  oven: '<rect x="3.5" y="4" width="17" height="16.5" rx="3"/><path d="M3.5 9h17M7 6.5h.01M10 6.5h.01M17 6.5h.01"/><rect x="7" y="12" width="10" height="5.5" rx="1.5"/>',
+  airco: '<rect x="3" y="5" width="18" height="8" rx="2.5"/><path d="M6.5 10h11M8 16c0 1.6-1.5 1.6-1.5 3M12.5 16c0 1.6-1.5 1.6-1.5 3M17 16c0 1.6-1.5 1.6-1.5 3"/>',
+});
+const devIcoon = (d) => (d.kind === "generic" && window.zsBeeld && DEV_ICONS[zsBeeld.soortVan(d)]) || DEV_ICONS[d.kind] || DEV_ICONS.generic;
 const RUNNING_WORD = { boiler: "Verwarmt", ev: "Laadt", heatpump: "Draait extra", generic: "Aan" };
 const READY_WORD = { boiler: "Warm water", ev: "Auto geladen", heatpump: "Klaar", generic: "Klaar" };
 
@@ -2806,7 +2892,7 @@ function profBadges(wrap) {
       ? { aan: true, leert: ["leert de echte capaciteit en het rendement", "kijkt naar de stroomprijs en de zon van morgen"] } : null;
     const plek = el.querySelector(".evc-name, .dev-name");
     if (!slim || !plek || plek.querySelector(".zs-slim")) return;
-    plek.insertAdjacentHTML("beforeend", zsProfBadge(slim));
+    plek.insertAdjacentHTML("beforeend", zsProfBadge(slim, true));
   });
 }
 // De pagina van één apparaat: alleen die kaart, met de naam als kop
@@ -3197,7 +3283,7 @@ function renderDevices(s) {
     const readyTxt = d.next_ready ? d.next_ready.slice(11, 16) : null;
     el.innerHTML = isEvCard ? evCard(s, d) : `
       <div class="dev-head">
-        <div class="dev-ico"><svg viewBox="0 0 24 24">${DEV_ICONS[d.kind] || DEV_ICONS.generic}</svg></div>
+        <div class="dev-ico"><svg viewBox="0 0 24 24">${devIcoon(d)}</svg></div>
         <div style="min-width:0"><div class="dev-name"><i class="lamp ${d.online || (d.reason || "").startsWith("wacht") ? "ok" : "uit"}" title="${d.online ? "Verbonden" : "Niet bereikbaar"}"></i>${esc(d.name)}</div><div class="dev-state">${esc(korteStand(s, d, state))}</div></div>
         ${running || VIEW !== "vandaag" ? `<div class="dev-power"><div class="v num">${kw(d.power_w)}</div><div class="small muted">kW</div></div>` : ""}
       </div>
@@ -3210,8 +3296,8 @@ function renderDevices(s) {
         ${d.volgt && d.volgt.pct < 90 && d.volgt.tekst ? `<div class="fact"><i class="dot" style="background:var(--sun)"></i><span><b>Deed ${d.volgt.pct}% van de tijd wat Zonnestuur vroeg.</b> ${esc(d.volgt.tekst)}</span></div>` : ""}
         ${d.reageert === "wacht" ? `<div class="fact"><i class="dot" style="background:var(--sun)"></i><span>Aanzetten gevraagd; het apparaat reageert nog niet.</span></div>`
           : d.reageert === "weigert" ? `<div class="fact"><i class="dot" style="background:var(--dear, #c2410c)"></i><span><b>Gaat niet aan.</b> Misschien is hij al vol of wacht hij zelf. Zonnestuur probeert het over 15 minuten opnieuw.</span></div>` : ""}
-        ${bestTxt ? `<div class="fact"><i class="dot" style="background:var(--glow)"></i><span>${PRICE ? "Goedkoopste uren gepland" : "Gepland vandaag"} <b>${bestTxt}</b></span></div>` : ""}
-        ${readyTxt ? `<div class="fact"><i class="dot" style="background:${d.next_ready_ok ? "var(--good)" : "var(--ink)"}"></i><span>${
+        ${bestTxt ? `<div class="fact dub"><i class="dot" style="background:var(--glow)"></i><span>${PRICE ? "Goedkoopste uren gepland" : "Gepland vandaag"} <b>${bestTxt}</b></span></div>` : ""}
+        ${readyTxt ? `<div class="fact dub"><i class="dot" style="background:${d.next_ready_ok ? "var(--good)" : "var(--ink)"}"></i><span>${
           d.next_ready_ok ? `${READY_WORD[d.kind] || "Klaar"} voor <b>${readyTxt}</b>: gelukt` : d.ev && d.ev.short ? `Om <b>${readyTxt}</b> ± ${d.ev.short.pct}%: zo veel als er nog in past` : `${READY_WORD[d.kind] || "Klaar"} voor <b>${readyTxt}</b> gegarandeerd`}</span></div>` : ""}
         ${d.modulating ? `<div class="fact"><i class="dot" style="background:var(--sun)"></i><span>${d.on && d.setpoint_w
           ? (d.ev && d.ev.kw ? `Laadt met <b>${nl(Math.min(d.ev.kw, d.setpoint_w / 1000), 1)} kW</b>: zoveel kan de ${esc((d.ev.cars.find((c) => c.id === d.ev.active) || {}).name || "auto")} hier aan`
@@ -3225,7 +3311,7 @@ function renderDevices(s) {
       ${d.ev ? evPanel(d) : ""}
       ${perDag(d) && !(d.ev && d.ev.cars.length) ? `<div class="ready-row"><span class="muted">${d.kind === "ev" ? "Vol om" : "Klaar om"}</span><b class="num">${esc(eersteKlaar(d) || "geen")}</b><span class="muted small">per dag ingesteld</span></div>` : (d.kind === "ev" && !(d.ev && d.ev.cars.length)) || (d.kind !== "ev" && (d.ready_times || []).length) ? `<div class="ready-row"><span class="muted">${d.kind === "ev" ? "Vol om" : "Klaar om"}</span><button data-rd="-30" aria-label="Eerder">−</button><b class="num">${esc((d.ready_times || [])[0] || "geen")}</b><button data-rd="30" aria-label="Later">+</button></div>` : ""}
       ${d.driver === "ha_start_button" ? progRow(d) : ""}
-      ${d.last_event ? `<div class="why"><b>Waarom?</b> ${esc(d.last_event.text)}${d.last_event.outcome ? ` <span class="muted">${d.last_event.running ? "Tot nu: " : ""}${esc(d.last_event.outcome)}</span>` : ""}</div>` : ""}
+      ${d.last_event ? `<div class="why${d.last_event.running ? "" : " eerder"}"><b>${d.last_event.running ? "Waarom?" : "Vorige keer:"}</b> ${esc(d.last_event.text)}${d.last_event.outcome ? ` <span class="muted">${d.last_event.running ? "Tot nu: " : ""}${esc(d.last_event.outcome)}</span>` : ""}</div>` : ""}
       <div class="seg" role="group" aria-label="Bediening ${esc(d.name)}">
         <button data-mode="auto" class="${d.mode === "auto" && !(d.ev && d.ev.mode === "vol") ? "active" : ""}" title="Zonnestuur kiest de zonnigste of goedkoopste tijd">Slim</button>
         ${d.ev && d.ev.cars.length ? `<button data-evmode="vol" class="${d.ev.mode === "vol" && d.mode === "auto" ? "active" : ""}" title="Meteen laden tot vol">Direct</button>`
@@ -3282,13 +3368,13 @@ function progRow(d) {
   const sel = P && P.selected != null ? String(P.selected) : "";
   const opts = P && P.programs.length ? P.programs.map((x) => `<option value="${esc(String(x.id))}" ${String(x.id) === sel ? "selected" : ""}>${esc(x.name)}</option>`).join("")
     : (d.program ? `<option value="" selected>${esc(d.program)}</option>` : "");
-  return `<div class="prog-row"><label><span>Programma</span><select data-prog aria-label="Programma van ${esc(d.name)}">
+  return `<div class="prog-row"${P && !P.programs.length && !d.program ? " hidden" : ""}><label><span>Programma</span><select data-prog aria-label="Programma van ${esc(d.name)}">
       <option value="">${P && !P.programs.length ? "Kies op de machine (geen lijst beschikbaar)" : "Kies op de machine"}</option>${opts}</select></label>
     ${d.program || sel ? `<label class="keep"><input type="checkbox" data-keep ${d.program_keep ? "checked" : ""}> altijd dit programma</label>` : ""}</div>
     ${(d.twindos || []).length ? `<div class="tw-row">${d.twindos.map((t) => `<span class="tw ${t.pct <= 5 ? "empty" : t.pct <= 15 ? "low" : ""}" title="${esc(t.name)}: ${t.pct}%">
       <i style="width:${Math.max(0, Math.min(100, t.pct))}%"></i><b>${esc(t.name)}</b> ${t.pct <= 5 ? "leeg" : t.pct + "%"}</span>`).join("")}</div>` : ""}
     <div class="small muted" style="margin:-4px 0 10px">${d.program ? `Zonnestuur start de ${esc(d.name.toLowerCase())} met <b style="color:var(--ink)">${esc(d.program)}</b>${d.program_keep ? "" : " (alleen voor deze keer)"}. Vul de machine en zet start op afstand aan.`
-      : "Vul de machine, zet start op afstand aan en kies hier of op de machine het programma."}</div>`;
+      : (P && !P.programs.length) ? "Vul de machine, kies het programma en zet start op afstand aan." : "Vul de machine, zet start op afstand aan en kies hier of op de machine het programma."}</div>`;
 }
 function bindProg(el, d) {
   const sel = el.querySelector("[data-prog]"), keep = el.querySelector("[data-keep]");
@@ -3357,11 +3443,76 @@ async function delenKaart() {
   const kies = async (aan) => { try { await api("api/data/delen", { method: "POST", body: JSON.stringify({ aan }) }); } catch (e) {} el.hidden = true; };
   $("delenJa").onclick = () => kies(true); $("delenNee").onclick = () => kies(false);
 }
+// Nieuw huis: één kaart met drie stappen, tot alles klaar is
+function startStappen(h, mee, n) {
+  const el = $("startKaart"), S = STATUS || {};
+  if (VIEW !== "vandaag" || S.configured) { el.hidden = true; return; }
+  const meter = !!((h.basis || []).find((b) => b.soort === "meter") || {}).ok;
+  const st = [[!!h.vragen_klaar, "Beantwoord drie korte vragen", "Je contract, je zonnepanelen en je provincie. Dat duurt een minuut."],
+    [meter, "Koppel je slimme meter", "Dan ziet Zonnestuur wat je verbruikt en teruglevert."],
+    [mee > 0, "Voeg je eerste apparaat toe", n ? `Al gevonden in je huis: ${(h.gevonden || []).slice(0, 3).map((g) => g.naam).join(", ")}.` : "Een boiler, warmtepomp, laadpaal of thuisbatterij."]];
+  const eerste = st.findIndex((x) => !x[0]);
+  $("skLijst").innerHTML = st.map(([ok, t, u], i) => `<li class="${ok ? "ok" : i === eerste ? "nu-stap" : ""}"><i aria-hidden="true">${ok ? "✓" : i + 1}</i><span><b>${esc(t)}</b><small>${ok ? "Klaar" : esc(u)}</small></span></li>`).join("");
+  $("skKnop").href = eerste === 0 ? "apparaten?start=1" : "apparaten"; $("skKnop").textContent = eerste > 0 ? "Verder" : "Beginnen";
+  el.hidden = eerste < 0; if (eerste >= 0) $("huisStap").hidden = true;
+}
+// Wanneer aanzetten? Beste moment voor een beurt van een apparaat dat je zelf aanzet
+const WN = { soort: "was", eigen: {}, nacht: false, at: 0, d: null };
+try { Object.assign(WN, JSON.parse(localStorage.getItem("zs_wanneer") || "{}"), { at: 0, d: null }); } catch (e) {}
+async function wanneerKaart(nu) {
+  const el = $("wanneer"); if (VIEW !== "vandaag" || !el || !STATUS || !STATUS.configured) return;
+  if (!nu && Date.now() - WN.at < 120000) return; WN.at = Date.now();
+  const e = WN.eigen[WN.soort] || {};
+  let d; try { d = await api(`api/wanneer?soort=${WN.soort}&nacht=${WN.nacht ? 1 : 0}${e.kwh ? "&kwh=" + e.kwh : ""}${e.uren ? "&uren=" + e.uren : ""}`); } catch (x) { return; }
+  WN.d = d; wanneerTeken();
+}
+function wanneerTeken(fout) {
+  const d = WN.d, el = $("wanneer"); if (!d) return;
+  el.dataset.klaar = "1"; el.hidden = false; try { homeToepassen(); } catch (e) {}
+  $("wnSoort").innerHTML = Object.entries(d.beurten).map(([k, b]) => `<button type="button" data-wn="${k}" aria-pressed="${k === WN.soort}"><svg viewBox="0 0 24 24" aria-hidden="true">${DEV_ICONS[k]}</svg>${esc(b.naam)}</button>`).join("");
+  const act = document.activeElement;
+  if (act !== $("wnKwh")) $("wnKwh").value = d.kwh; if (act !== $("wnUren")) $("wnUren").value = d.uren; $("wnNacht").checked = d.nacht;
+  const u = $("wnUit");
+  if (!d.ok) { u.innerHTML = `<p class="small muted">${esc(d.zin)}</p>`; }
+  else {
+    const a = new Date(d.beste.start), dag = a.toDateString() === new Date(STATUS.now).toDateString() ? "vandaag" : "morgen", naam = d.beurten[d.soort].naam.toLowerCase();
+    const geld = (v) => v < 0.015 ? "vrijwel niets" : "± " + eur(v);
+    const zon = d.beste.zon_pct >= 20 ? `, ${d.beste.zon_pct}% op je eigen zon` : "";
+    const nuKop = d.nu_goed || d.vlak;
+    u.innerHTML = `<div class="wn-kop ${nuKop ? "goed" : ""}"><b class="num">${nuKop ? "Nu" : hhmm(a)}</b><span>${nuKop ? (d.vlak ? "Het maakt nu weinig uit wanneer je start" : "Dit is een goed moment") : `${dag}, klaar om ${hhmm(new Date(d.beste.eind))}`}</span></div>
+      <p class="wn-zin">${d.vlak ? `Een beurt kost <b>${geld(d.nu.eur)}</b>.` : nuKop ? `Een beurt kost nu <b>${geld(d.nu.eur)}</b>${zon}. Op het duurste moment ± ${eur(d.duurste.eur)}.`
+        : `Kost dan <b>${geld(d.beste.eur)}</b>${zon}. Nu starten kost ${geld(d.nu.eur)}, dus wachten scheelt <b class="groen">${eur(d.scheelt)}</b>.`}</p>
+      ${nuKop ? "" : d.herinnering ? `<p class="small wn-her">Je krijgt een seintje om ${hhmm(new Date(new Date(d.herinnering) - 3e5))}. <button type="button" class="linkknop" data-wnweg>Toch niet</button></p>`
+        : `<button type="button" class="btn ghost" data-wnher>Geef me een seintje</button>`}
+      ${fout ? `<p class="small" role="alert">${esc(fout)} ${d.meldingen ? "" : `<a href="meldingen">Naar meldingen</a>`}</p>` : ""}`;
+    void naam;
+  }
+}
+$("wanneer").addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const bewaar = () => { try { localStorage.setItem("zs_wanneer", JSON.stringify({ soort: WN.soort, eigen: WN.eigen, nacht: WN.nacht })); } catch (x) {} };
+  if (b.dataset.wn) { WN.soort = b.dataset.wn; bewaar(); await wanneerKaart(true); const n = $("wnSoort").querySelector(`[data-wn="${WN.soort}"]`); if (n) n.focus({ preventScroll: true }); return; }
+  try {
+    if ("wnher" in b.dataset) await api("api/wanneer", { method: "POST", body: JSON.stringify({ soort: WN.soort, at: WN.d.beste.start }) });
+    else if ("wnweg" in b.dataset) await api("api/wanneer", { method: "POST", body: JSON.stringify({ soort: WN.soort, weg: true }) });
+    else return;
+    wanneerKaart(true);
+  } catch (x) { wanneerTeken(x.message); }
+});
+$("wanneer").addEventListener("change", (e) => {
+  const id = e.target.id, v = Number(e.target.value);
+  if (id === "wnNacht") WN.nacht = e.target.checked;
+  else if (v > 0) (WN.eigen[WN.soort] = WN.eigen[WN.soort] || {})[id === "wnKwh" ? "kwh" : "uren"] = v;
+  try { localStorage.setItem("zs_wanneer", JSON.stringify({ soort: WN.soort, eigen: WN.eigen, nacht: WN.nacht })); } catch (x) {}
+  e.target.blur(); wanneerKaart(true);
+});
 async function huisStapKaart() {
+  wanneerKaart();
   delenKaart();
   if (Date.now() - HS_AT < 600000) return; HS_AT = Date.now();
   let h; try { h = await api("api/koppel/huis"); } catch (e) { return; }
   const n = (h.gevonden || []).length, mee = (h.doet_mee || []).length;
+  startStappen(h, mee, n);
   const el = $("huisStap");
   if (!n && mee) { el.hidden = true; return; }
   $("hsTitel").textContent = n ? `${n} ${n === 1 ? "apparaat" : "apparaten"} gevonden` : "Nog geen apparaten";
@@ -3453,10 +3604,10 @@ async function geleerdKaart() {
 function evPanel(d) {
   const E = d.ev;
   if (!E.cars.length) {
-    const hand = `<div class="ev-found">Heeft je auto geen app of koppeling? Voeg hem toe en vul zelf in hoe vol hij is.
+    const hand = `<details class="ev-hand"><summary>Auto zonder app toevoegen</summary><div class="ev-found">Voeg hem toe en vul zelf in hoe vol hij is.
       <span class="hand-add"><select data-evhand-model aria-label="Model">${(MODELS.length ? MODELS : [{ key: "other", name: "Ander model" }]).map((m) => `<option value="${m.key}">${esc(m.name)}</option>`).join("")}</select>
-      <button class="btn-line" data-evhand>Auto toevoegen</button></span></div>`;
-    return `<div class="evp">${E.found.length ? `<div class="ev-found">Gevonden: <b>${E.found.map((f) => esc(f.name)).join(", ")}</b>.
+      <button class="btn-line" data-evhand>Auto toevoegen</button></span></div></details>`;
+    return `<div class="evp">${E.found.length ? `<div class="ev-found"><span>Gevonden: <b>${E.found.map((f) => esc(f.name)).join(" en ")}</b>.
       Koppel ${E.found.length > 1 ? "ze" : "hem"}, dan laadt Zonnestuur precies tot het percentage dat je wilt.
       <button class="btn-line on-sun" data-evadd="${esc(E.found.map((f) => f.id).join(","))}">Koppelen</button></div>` : ""}${hand}</div>`;
   }
@@ -3474,7 +3625,8 @@ function evPanel(d) {
     if (E.mode === "vol") plan += `<br><b>Laadt nu meteen vol</b>`;
     else if (E.short) plan += `<br>Om ${E.short.ready} ± <b>${E.short.pct}%</b>: laadt nu door`;
     else if (E.plan) plan += `<br>Gepland <b>${E.plan[0]}–${E.done_at}</b> · <b>${eur(E.cost)}</b>${E.cost_direct > E.cost + 0.05 ? ` <span class="save-t">${eur(E.cost_direct - E.cost)} goedkoper dan meteen</span>` : ""}`;
-  } else if (soc != null) plan = `Doel van ${Math.round(E.target ?? car.target_pct)}% gehaald. ${car.car_limit && car.car_limit < car.target_pct ? `De auto zelf stopt bij ${car.car_limit}%.` : ""}`;
+  } else if (soc != null && E.need_min == null && soc < (E.target ?? car.target_pct) - 0.5) plan = "Hangt hij aan de lader, dan kiest Zonnestuur de beste uren.";
+  else if (soc != null) plan = `Doel van ${Math.round(E.target ?? car.target_pct)}% gehaald. ${car.car_limit && car.car_limit < car.target_pct ? `De auto zelf stopt bij ${car.car_limit}%.` : ""}`;
   const warn = [];
   if (!car.handmatig && car.stale_days != null && car.stale_days >= 2) warn.push(`Het percentage van de ${esc(car.name)} is ${Math.round(car.stale_days)} dagen oud.`);
   if (car.conn === false) warn.push(`Er is nu geen verbinding met de ${esc(car.name)}. Zit de auto in de Tibber- of autofabrikant-app nog gekoppeld? Tot die tijd rekent Zonnestuur met het laatst bekende percentage en wat er sindsdien geladen is.`);
@@ -3535,7 +3687,8 @@ function evCard(s, d) {
   const soc = car.soc, tgt = G ? 100 : Math.round(E.target ?? ((vt && vt.pct) || car.target_pct));
   const plugged = car.plug === true || (car.plug == null && d.on), charging = d.on && (d.power_w || 0) > 50;
   const ready = G && G.klaar ? dagTijd(G.klaar, s.now) : vt ? dagTijd(vt.at, s.now) : eersteKlaar(d, s.now);
-  const reached = G ? !(E.need_min > 0) : soc != null && !(E.need_min > 0);
+  const reached = G ? !(E.need_min > 0) : soc != null && (E.need_min != null ? !(E.need_min > 0) : soc >= tgt - 0.5);
+  const wacht = !G && !reached && E.need_min == null && soc != null;          // nog niet gezien aan de lader: er is nog geen plan
   const st = charging ? `Laadt nu met ${nl((d.power_w || 0) / 1000, 1)} kW` : plugged ? "Stekker erin" : car.plug === false ? "Stekker eruit" : "Wacht op de auto";
   const chips = E.cars.length > 1 ? `<div class="ev-cars" role="group" aria-label="Welke auto hangt aan de lader?">${E.cars.map((c) =>
     `<button class="ev-car ${c.id === car.id ? "on" : ""}" data-evcar="${esc(c.id)}">${esc(c.name)}<small>${c.soc != null ? Math.round(c.soc) + "%" : "?"}</small></button>`).join("")}</div>` : "";
@@ -3557,6 +3710,8 @@ function evCard(s, d) {
     const a = E.plan_iso ? dagTijd(E.plan_iso[0], s.now) : E.plan[0], z = E.done_iso ? dagTijd(E.done_iso, s.now) : E.done_at;
     const days = new Set((E.plan_iso || []).map((x) => x.slice(0, 10))).size;
     q2 = ["Laadt", days > 1 ? `vanaf ${a}` : `${a}–${E.done_at}`, `${hm(E.need_min || 0)} laden${days > 1 ? `, verdeeld over ${days} dagen` : rg.length > 1 ? `, in ${rg.length} delen` : ""} · klaar ${z}`]; }
+  else if (wacht) q2 = ["Laden", "Zodra hij aan de lader hangt", "dan kiest Zonnestuur de beste uren"];
+  else if (soc != null && s.has_panels && /overschot|zon/i.test(d.reason || "")) q2 = ["Laden", "Zodra je zon over hebt", "lukt dat niet op tijd, dan in de goedkoopste uren"];
   else q2 = ["Laden", soc == null && !G ? "Onbekend" : "Wordt gepland", soc == null && !G ? "accupercentage onbekend" : "zodra de prijzen er zijn"];
   // 3. kosten
   const saved = E.cost != null && E.cost_direct != null ? E.cost_direct - E.cost : 0;
@@ -4449,7 +4604,7 @@ function drawCoach() {
 // ---------- kennismaking ----------
 let WEL_HIDE = false;
 function renderWelcome(s) {
-  $("leeg").hidden = !!s.configured;
+  $("leeg").hidden = true;
   vanzelfKaart();
   vermoedKaart();
   geleerdKaart();
@@ -4600,7 +4755,7 @@ document.querySelectorAll("#inzSeg button").forEach((b) => b.setAttribute("aria-
   const kaart = $("donutKaart");
   // nog (bijna) niets gemeten deze maand: een getekend beeld in plaats van lege kaarten met € 0,00
   const m = sc && sc.month, leeg = !m || ((m.import_kwh || 0) + (m.pv_kwh || 0) + (m.export_kwh || 0)) < 0.5;
-  $("inzMeten").hidden = !leeg; kaart.hidden = leeg; document.querySelector(".inz-tegels").hidden = leeg;
+  $("inzMeten").hidden = !leeg; kaart.hidden = leeg || !s.has_panels; $("inzCo2").hidden = !s.has_panels; document.querySelector(".inz-tegels").classList.toggle("een", !s.has_panels); document.querySelector(".inz-tegels").hidden = leeg;
   if (!s.has_panels || !t || !(t.pv_kwh > 0.05)) {
     kaart.querySelector("#donut").innerHTML = ""; $("dLegenda").innerHTML = "";
     $("donutNote").textContent = s.has_panels ? "Nog geen zonnestroom in deze periode." : "Zonder zonnepanelen is er geen opbrengst om te verdelen.";
@@ -4622,7 +4777,7 @@ document.querySelectorAll("#inzSeg button").forEach((b) => b.setAttribute("aria-
   const som = (a, b) => H.slice(a, b).reduce((x, d) => x + (d.eur_saved || 0), 0);
   const nu = P === "today" ? (V.today || {}).eur : P === "month" ? (V.month || {}).eur : P === "year" ? (V.year || {}).eur : som(-7);
   $("inzDownload").href = "api/download.csv?periode=" + P + (token ? "&token=" + encodeURIComponent(token) : "");
-  const toen = P === "today" ? (H.length > 1 ? H[H.length - 2].eur_saved : null) : P === "week" ? (H.length >= 14 ? som(-14, -7) : null) : null;
+  const toen = P === "week" ? (H.length >= 14 ? som(-14, -7) : null) : null;
   const vgl = { today: "t.o.v. gisteren", week: "t.o.v. vorige week", month: "", year: "" }[P];
   const pct = toen != null && toen > 0.05 && nu != null ? Math.round((nu / toen - 1) * 100) : null;
   $("inzBesp").innerHTML = `<span class="ti blad">${SVGI(HI.blad)}</span><span class="l">Besparing</span><b class="v num">${eur(nu || 0)}</b>
@@ -4647,6 +4802,7 @@ if (VIEW === "vandaag") {
   }
 }
 const HOME_KAARTEN = [["cijfers", "Kerncijfers", "Opbrengst, verbruik en batterij"], ["apparatenBlok", "Je apparaten", "Elk apparaat met zijn knoppen"], ["tarKaart", "Stroomprijs", "Prijs nu en de goedkoopste uren"],
+  ["wanneer", "Wanneer aanzetten?", "Beste moment voor was, droger en vaatwasser"],
   ["vooruit", "Vandaag en morgen", "Weer, zon en prijs per dagdeel"],
   ["aandacht", "Tips", "Wat je nu kunt doen"], ["planCard", "De komende 24 uur", "Wat Zonnestuur heeft gepland", true]];
 function homeIndeling() {

@@ -1893,7 +1893,7 @@ function groepeer() {
   const KORT = [[/^Energiecontract/, () => (C.type === "dynamic" ? "Dynamisch" + (((SUP && SUP.dynamic[C.supplier]) || {}).name ? " · " + SUP.dynamic[C.supplier].name : "") : C.dal_price ? "Dag- en nachttarief" : "Vast" + (C.import_price ? " · " + EUR(C.import_price) + " per kWh" : ""))],
     [/^Jouw doel/, "Besparen, eigen zon gebruiken of het net ontzien"], [/^Meten wat/, "Eerlijk meten wat sturen oplevert"],
     [/^Apparaten/, () => { const n = (CFG.devices || []).length; return n ? n + (n === 1 ? " apparaat" : " apparaten") + " · toevoegen en aanpassen" : "Nog geen apparaten · voeg er een toe"; }],
-    [/^Zonnepanelen/, () => (CFG.solar && CFG.solar.kwp ? String(CFG.solar.kwp).replace(".", ",") + " kWp" : "Hoeveel panelen en welke kant op")],
+    [/^Zonnepanelen/, () => (CFG.solar && CFG.solar.has_panels === false ? "Geen zonnepanelen" : CFG.solar && CFG.solar.kwp ? String(CFG.solar.kwp).replace(".", ",") + " kWp" : "Hoeveel panelen en welke kant op")],
     [/^Thuisbatterij/, () => ((CFG.batteries || []).length ? (CFG.batteries[0].name || "Batterij") + " · zo gebruikt Zonnestuur hem" : "Nog geen batterij")],
     [/^Meekijken/, "Laat een andere partij laden; Zonnestuur kijkt mee"], [/^Omvormer/, "Zien wat je panelen nu opwekken"],
     [/^Meter/, "Waar Zonnestuur je verbruik afleest"], [/^Meldingen/, "Wanneer en waar je een bericht krijgt"],

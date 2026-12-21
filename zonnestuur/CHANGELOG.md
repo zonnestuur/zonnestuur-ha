@@ -1,5 +1,15 @@
 # Wijzigingen
 
+## 0.132.0
+- Rustiger en mooier: het huis loopt over in de pagina, kleinere en duidelijkere kaarten, rustige gekleurde icoontjes en op de telefoon minder tekst.
+- Nieuw op Home: 'Wanneer aanzetten?'. Kies was, droger, vaatwasser of oven en zie het beste moment, wat een beurt dan kost en wat het scheelt. Je kunt een seintje vragen.
+- Nieuw huis? Home laat nu drie duidelijke stappen zien om te beginnen.
+- Planning toont eerst het plan; Hulp zegt in één zin of alles werkt.
+- Cijfers kloppen beter in huizen zonder zonnepanelen: geen 'eigen zon' meer, verbruik en kosten staan er weer, en lege kaarten zijn weg.
+- Een warmtepomp die ook het huis verwarmt telt alleen nog als 'warm water' als het water echt warmer wordt. Eerder werd dat te hoog geschat.
+- De autokaart zei soms 'Al klaar' terwijl de auto nog moest laden. Opgelost.
+- De zonverwachting blijft staan als je een instelling wijzigt.
+
 ## 0.131.0
 - Verwarming: nieuw onderdeel "Vloer en vat" bij elke ruimte met vloerverwarming en een warmtepomp met buffervat. Zonnestuur meet hoeveel warmte de vloer uit het vat haalt (kW), hoe snel het vat zakt als de vloerpomp draait en hoe lang een warm vat het volhoudt.
 - Met voelers op de aanvoer- en retourbuis van de vloer ziet Zonnestuur ook hoe warm het water de vloer in gaat, hoeveel kouder het terugkomt en hoeveel water er per uur doorheen gaat, met advies over de menger en de pompstand. Noem de voelers "Vloer aanvoer" en "Vloer retour", dan vindt Zonnestuur ze zelf.
