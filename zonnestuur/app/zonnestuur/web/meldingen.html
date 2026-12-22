@@ -36,6 +36,17 @@
   .rij { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--zs-lijn); }
   .rij:first-of-type { border-top: 0; }
   .rij small { color: var(--zs-ink2); grid-column: 1 / -1; }
+  .veld { display: grid; gap: 5px; font-size: 13.5px; font-weight: 600; color: var(--zs-ink2); min-width: 0; }
+  .veld :is(input, select) { font: inherit; font-size: 15px; font-weight: 500; width: 100%; min-width: 0; min-height: 46px; padding: 8px 12px; border: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--zs-lijn); background: var(--zs-vlak2, var(--zs-vlak)); color: var(--zs-ink); }
+  .velden { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
+  .kop { display: flex; align-items: center; justify-content: space-between; gap: 14px; } .kop h2 { margin: 0; }
+  .cat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; align-items: start; padding: 12px 0; border-top: 1px solid var(--zs-lijn); }
+  .cat:first-of-type { border-top: 0; } .cat > .schakel { margin-top: 6px; }
+  .cat summary { list-style: none; cursor: pointer; min-height: 40px; } .cat summary::-webkit-details-marker { display: none; }
+  .cat summary b { display: block; font-weight: 650; } .cat summary small { color: var(--zs-ink2); font-size: 13.5px; }
+  .cat summary small::after { content: " · Aanpassen"; color: var(--zs-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--zs-lijn); }
+  .cat details[open] summary small::after { content: " · Sluiten"; }
+  .cat .velden { margin: 10px 0 6px; } .cat .extra { display: flex; gap: 10px; align-items: center; font-size: 14.5px; margin: 8px 0 4px; cursor: pointer; }
   .hint { font-size: 13px; color: var(--zs-ink2); margin: 8px 0 0; }
   .melding { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--zs-vlak); color: var(--zs-ink);
     padding: 10px 16px; border-radius: 99px; box-shadow: 0 0 0 1px var(--zs-lijn), 0 12px 30px -12px rgba(0,0,0,.6); font-weight: 600; font-size: 14px; z-index: 60; }
@@ -71,7 +82,7 @@ let mt = null;
 function melding(t) { const m = $("melding"); m.textContent = t; m.hidden = false; clearTimeout(mt); mt = setTimeout(() => { m.hidden = true; }, 2600); }
 const NIV = { info: "Alles", advies: "Advies en hoger", waarschuwing: "Waarschuwingen en hoger", kritiek: "Alleen kritiek" };
 const KAN = { ha: "App van de koppelmotor", ntfy: "ntfy", telegram: "Telegram", email: "E-mail", push: "Telefoon (zonnestuur.nl/app)" };
-const inp = 'style="font:inherit;padding:8px;border-radius:10px;border:0;box-shadow:inset 0 0 0 1.5px var(--zs-lijn);background:var(--zs-vlak);color:inherit;width:100%"';
+const HER = [[0, "elke keer"], [6, "hoogstens elke 6 uur"], [24, "hoogstens 1× per dag"], [168, "hoogstens 1× per week"]];
 let D = null, C = null;
 async function laad() {
   D = await api("api/meldingen");
@@ -80,22 +91,26 @@ async function laad() {
 }
 function teken() {
   const s = C.stille_uren;
-  $("stil").innerHTML = `<h2>Stille uren</h2><div class="standen"><label><input type="checkbox" id="s_aan" ${s.aan ? "checked" : ""}><span>Tussen <input id="s_van" type="time" value="${esc(s.van)}" style="font:inherit"> en <input id="s_tot" type="time" value="${esc(s.tot)}" style="font:inherit"> alleen kritieke meldingen (storingen die direct iets kosten). Waarschuwingen komen daarna.</span></label></div>
-    <label style="display:grid;gap:4px;margin-top:10px">Gesproken meldingen op een speaker (bijv. Nest Hub), alleen kritiek<input id="s_spr" ${inp} placeholder="media_player.huiskamer" value="${esc(C.spreker || "")}"></label>`;
+  $("stil").innerHTML = `<div class="kop"><h2>Stille uren</h2><span class="schakel"><input type="checkbox" id="s_aan" aria-label="Stille uren aan" ${s.aan ? "checked" : ""}></span></div>
+    <p class="hint">In deze uren krijg je alleen storingen die direct iets kosten. De rest komt daarna.</p>
+    <div class="velden" style="grid-template-columns:repeat(2,minmax(0,1fr))"><label class="veld">Van<input id="s_van" type="time" value="${esc(s.van)}"></label><label class="veld">Tot<input id="s_tot" type="time" value="${esc(s.tot)}"></label></div>
+    <details style="margin-top:14px"${C.spreker ? " open" : ""}><summary>Storingen ook laten uitspreken</summary><div class="velden"><label class="veld">Welke speaker (naam in de koppelmotor)<input id="s_spr" placeholder="media_player.huiskamer" value="${esc(C.spreker || "")}"></label></div></details>`;
   $("ontv").innerHTML = `<h2>Wie krijgt wat</h2>${(C.ontvangers || []).map((o, i) => `<div class="rij" style="grid-template-columns:minmax(0,1fr) auto"><b>${esc(o.naam)}</b><span><button class="btn ghost small" type="button" data-test="${i}">Test</button> <button class="btn ghost small" type="button" data-weg="${i}">Weg</button></span>
       <small>${o.rol === "beheerder" ? "Beheerder" : "Huisgenoot"} · ${esc(KAN[o.kanaal] || o.kanaal)}${o.adres ? " (" + esc(o.adres) + ")" : ""} · ${esc(NIV[o.vanaf])}</small></div>`).join("") || `<p class="hint">Nog niemand apart: alle meldingen gaan naar alle ingestelde kanalen.</p>`}
-    <div class="standen" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px">
-      <label style="display:grid">Naam<input id="o_naam" ${inp} placeholder="bijv. Judith"></label>
-      <label style="display:grid">Rol<select id="o_rol"><option value="huisgenoot">Huisgenoot (alleen belangrijke)</option><option value="beheerder">Beheerder (alles)</option></select></label>
-      <label style="display:grid">Kanaal<select id="o_kan">${(D.kanalen.length ? D.kanalen : Object.keys(KAN)).map((k) => `<option value="${k}">${esc(KAN[k] || k)}</option>`).join("")}</select></label>
-      <label style="display:grid">Eigen adres (e-mail, ntfy-onderwerp, Telegram-chat)<input id="o_adres" ${inp}></label></div>
-    <button class="btn ghost" type="button" id="o_plus" style="margin-top:10px">Ontvanger toevoegen</button>`;
+    <details style="margin-top:12px"><summary>Iemand toevoegen</summary><div class="velden">
+      <label class="veld">Naam<input id="o_naam" placeholder="bijv. Judith" autocomplete="off"></label>
+      <label class="veld">Wat krijgt diegene<select id="o_rol"><option value="huisgenoot">Alleen belangrijke meldingen</option><option value="beheerder">Alle meldingen</option></select></label>
+      <label class="veld">Hoe<select id="o_kan">${(D.kanalen.length ? D.kanalen : Object.keys(KAN)).map((k) => `<option value="${k}">${esc(KAN[k] || k)}</option>`).join("")}</select></label>
+      <label class="veld">Eigen adres (e-mail, ntfy of Telegram)<input id="o_adres" autocomplete="off"></label></div>
+    <button class="btn ghost" type="button" id="o_plus" style="margin-top:12px">Toevoegen</button></details>`;
   $("cats").innerHTML = `<h2>Per onderwerp</h2>${Object.entries(D.categorieen).map(([k, n]) => { const r = C.categorieen[k] || { aan: true, vanaf: "info", kanalen: [], herhaal_uren: 0 };
-      return `<div class="rij" style="grid-template-columns:minmax(0,1fr) auto"><b>${esc(n)}</b><label><input type="checkbox" data-c="${k}" data-v="aan" ${r.aan !== false ? "checked" : ""}> aan</label>
-        <small><select data-c="${k}" data-v="vanaf" aria-label="${esc(n)}: vanaf welk niveau">${Object.entries(NIV).map(([v, t]) => `<option value="${v}" ${r.vanaf === v ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
-        <select data-c="${k}" data-v="herhaal_uren" aria-label="${esc(n)}: hoe vaak">${[[0, "steeds"], [6, "hoogstens elke 6 uur"], [24, "hoogstens 1× per dag"], [168, "hoogstens 1× per week"]].map(([v, t]) => `<option value="${v}" ${Number(r.herhaal_uren || 0) === v ? "selected" : ""}>${t}</option>`).join("")}</select>
-        <label><input type="checkbox" data-c="${k}" data-v="spreken" ${r.spreken ? "checked" : ""}> ook uitspreken</label></small></div>`; }).join("")}
-    <div style="margin-top:14px"><button class="btn" type="button" id="bewaar" style="background:var(--zs-knop);color:#fff">Opslaan</button></div>`;
+      const her = HER.find(([v]) => v === Number(r.herhaal_uren || 0)) || HER[0];
+      return `<div class="cat"><details><summary><b>${esc(n)}</b><small>${esc(NIV[r.vanaf] || NIV.info)}, ${her[1]}${r.spreken ? ", ook uitspreken" : ""}</small></summary>
+        <div class="velden"><label class="veld">Welke meldingen<select data-c="${k}" data-v="vanaf">${Object.entries(NIV).map(([v, t]) => `<option value="${v}" ${r.vanaf === v ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
+        <label class="veld">Hoe vaak<select data-c="${k}" data-v="herhaal_uren">${HER.map(([v, t]) => `<option value="${v}" ${v === her[0] ? "selected" : ""}>${t}</option>`).join("")}</select></label></div>
+        <label class="extra"><input type="checkbox" data-c="${k}" data-v="spreken" ${r.spreken ? "checked" : ""}> Ook uitspreken op de speaker</label></details>
+        <span class="schakel"><input type="checkbox" data-c="${k}" data-v="aan" aria-label="${esc(n)} aan" ${r.aan !== false ? "checked" : ""}></span></div>`; }).join("")}
+    <div style="margin-top:14px"><button class="btn" type="button" id="bewaar" style="background:var(--zs-knop);color:var(--zs-knop-ink);width:100%">Opslaan</button></div>`;
   $("log").innerHTML = (D.log || []).length ? D.log.map((x) => `<div class="rij" style="grid-template-columns:minmax(0,1fr) auto"><b>${esc(x.titel)}</b><span class="hint" style="margin:0">${esc(x.niveau)}</span>
       <small>${esc((x.t || "").replace("T", " "))} · ${esc(D.categorieen[x.categorie] || x.categorie)} · ${esc(x.status)}${x.gezien ? " · gezien" : ""}<br>${esc(x.tekst)}
       <br><a href="${esc(x.klik)}">Bekijken</a>${!x.gezien ? ` · <a href="#" data-gezien="${esc(x.id)}">Gezien</a>` : ""}</small></div>`).join("") : `<p class="hint">Nog geen meldingen.</p>`;

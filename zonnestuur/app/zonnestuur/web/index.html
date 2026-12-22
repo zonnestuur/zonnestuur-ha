@@ -261,7 +261,7 @@ html, body { overscroll-behavior-y: none; }
   .hz .hz-stroom { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 2 12; animation: dash 1s linear infinite; }
   .hz .hz-stroom.zon { stroke: #ffb224; } .hz .hz-stroom.in { stroke: #2659c4; } .hz .hz-stroom.uit { stroke: #ffb224; } .hz .hz-stroom.laad { stroke: #2bb673; }
   .hz .hz-straal { stroke: #ffd56b; stroke-width: 10; stroke-linecap: round; stroke-opacity: .35; fill: none; }
-  .hz .hz-paneel.aan path { fill: #2d5a9e; animation: hzGlans 3s ease-in-out infinite alternate; }
+  .hz .hz-paneel.aan path { fill: #24467c; animation: hzGlans 3s ease-in-out infinite alternate; }
   .hz .hz-aan { fill: #ffd27a; opacity: .45; animation: hzAan 1.6s ease-in-out infinite alternate; }
   .hz .hz-aan.bat { fill: #8fe0b5; }
   .hz .hz-fan { animation: hzDraai 1s linear infinite; }
@@ -272,7 +272,7 @@ html, body { overscroll-behavior-y: none; }
   @keyframes hzTwinkel { from { opacity: .25; } to { opacity: 1; } }
   @keyframes hzVal { from { transform: translateY(0); } to { transform: translateY(40px); } }
   @keyframes hzGloed { from { transform: scale(.92); } to { transform: scale(1.08); } }
-  @keyframes hzGlans { from { fill: #23406e; } to { fill: #3b6fbf; } }
+  @keyframes hzGlans { from { fill: #1d3257; } to { fill: #2d5590; } }
   @keyframes hzAan { from { opacity: .2; } to { opacity: .55; } }
   @keyframes hzDraai { to { transform: rotate(360deg); } }
   @keyframes hzDamp { 0% { transform: translateY(2px); opacity: 0; } 50% { opacity: .6; } 100% { transform: translateY(-6px); opacity: 0; } }
@@ -815,20 +815,17 @@ html, body { overscroll-behavior-y: none; }
   .evc-stage .evc-pic { margin: 2px 8px 0; }
   .evc-stage .evc-pic.los::after { display: none; }
   .evc-stage.los .evc-pic img { filter: saturate(.75) opacity(.88); }
-  .evc-stroom { position: absolute; left: 9%; right: 9%; bottom: 3%; height: 3px; border-radius: 3px; opacity: 0;
-    background: repeating-linear-gradient(90deg, var(--glow) 0 14px, transparent 14px 30px); background-size: 30px 3px; }
-  .evc-stage.laadt .evc-stroom { opacity: .9; animation: evcstroom .7s linear infinite; }
-  @keyframes evcstroom { to { background-position: 30px 0; } }
   .evc-accu { margin: 10px 18px 0; }
-  .evc-accu .baan { position: relative; height: 30px; border-radius: 11px; background: color-mix(in srgb, var(--zs-ink) 9%, transparent); overflow: hidden; }
-  .evc-accu .vol { position: absolute; inset: 0 auto 0 0; border-radius: 11px 5px 5px 11px; min-width: 10px;
+  .evc-noot { margin: 10px 18px 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
+  .evc-accu .baan { position: relative; height: 14px; border-radius: 99px; background: color-mix(in srgb, var(--zs-ink) 9%, transparent); overflow: hidden; }
+  .evc-accu .vol { position: absolute; inset: 0 auto 0 0; border-radius: 99px; min-width: 14px;
     background: linear-gradient(90deg, color-mix(in srgb, var(--e-auto) 78%, #fff 0%), var(--e-auto)); transition: width .8s var(--zs-veer, ease); }
   .evc-accu .bij { position: absolute; top: 0; bottom: 0; opacity: .5;
     background: repeating-linear-gradient(115deg, var(--e-auto) 0 5px, transparent 5px 12px); background-size: 34px 30px; }
   .evc-accu.laadt .bij { opacity: .75; animation: evcbij 1.1s linear infinite; }
   @keyframes evcbij { to { background-position: 34px 0; } }
   .evc-accu .baan b { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--zs-ink); border-radius: 2px; }
-  .evc-accu .baan em { position: absolute; top: 9px; bottom: 9px; width: 2px; margin-left: -1px; background: var(--ink-3); border-radius: 2px; opacity: .7; }
+  .evc-accu .baan em { position: absolute; top: 3px; bottom: 3px; width: 2px; margin-left: -1px; background: var(--ink-3); border-radius: 2px; opacity: .7; }
   .evc-accu .voet { position: relative; display: flex; justify-content: space-between; gap: 10px; margin-top: 7px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
   .evc-accu .voet .doel { color: var(--ink); text-align: right; }
   .evc-strook { margin: 16px 20px 0; }
@@ -850,12 +847,12 @@ html, body { overscroll-behavior-y: none; }
   body.v-vandaag #apparatenBlok .devs .evc-stage { margin: 0; }
   body.v-vandaag #apparatenBlok .devs .evcard .evc-story, body.v-vandaag #apparatenBlok .devs .evcard .evc-strook,
   body.v-vandaag #apparatenBlok .devs .evcard .evc-vertrek { margin-left: 0; margin-right: 0; }
-  @media (prefers-reduced-motion: reduce) { .evc-stage.laadt::before, .evc-stage.laadt .evc-sub > i, .evc-stage.laadt .evc-stroom, .evc-accu.laadt .bij { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .evc-stage.laadt::before, .evc-stage.laadt .evc-sub > i, .evc-accu.laadt .bij { animation: none; } }
 
   .evc-q { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 0 12px; align-items: baseline; padding: 12px 0; min-width: 0; }
   .evc-q + .evc-q { border-top: 1px solid var(--card-line); }
   .evc-q span { font-size: 13.5px; color: var(--ink-2); font-weight: 600; }
-  .evc-q b { font: 700 22px/1.15 "Inter Tight", Inter, sans-serif; letter-spacing: -.03em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .evc-q b { font: 680 20px/1.2 "Inter Tight", Inter, sans-serif; letter-spacing: -.012em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .evc-q small { grid-column: 2; display: block; font-size: 13px; color: var(--ink-2); margin-top: 3px; line-height: 1.35; }
   .evc-q small.goed { color: var(--save); font-weight: 600; }
   .evc-tl { margin: 2px 20px 0; position: relative; height: 26px; }
@@ -1255,6 +1252,8 @@ html, body { overscroll-behavior-y: none; }
   body.v-vandaag #apparatenBlok .devs .evc-pic img { max-height: 150px; width: auto; margin: 0 auto; display: block; }
   body.v-vandaag #apparatenBlok .devs .evc-pic { max-height: none; overflow: visible; }
   .evc-pic .zb { max-width: none; }
+  /* 0.133: op Home is de tekening rustig; de puntjes staan op de pagina van het apparaat */
+  body.v-vandaag #apparatenBlok .zb .hot { display: none; }
   body.v-vandaag #apparatenBlok .devs .seg { margin-top: 10px; }
   .dev-meer { display: flex; align-items: center; justify-content: space-between; margin: 12px -4px -4px; padding: 10px 4px 2px; border-top: 1px solid var(--zs-lijn);
     color: var(--zs-ink2); font-size: 14px; font-weight: 600; text-decoration: none; min-height: 32px; }
@@ -1364,7 +1363,6 @@ html, body { overscroll-behavior-y: none; }
   .lbl.amber { background: color-mix(in srgb, var(--zs-amber) 18%, transparent); color: var(--zs-amber); }
   .lbl.rood { background: color-mix(in srgb, #f87171 18%, transparent); color: var(--t-rood, #f87171); }
   .mw { font: 700 15px/1 "Inter Tight", Inter, sans-serif; white-space: nowrap; }
-  .evc-oud { margin: 6px 16px 0; padding: 9px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.4; background: color-mix(in srgb, var(--zs-amber, #d97706) 14%, transparent); color: var(--zs-ink); }
   .mrij .pijl { width: 8px; height: 8px; border-right: 2px solid var(--zs-ink3); border-top: 2px solid var(--zs-ink3); transform: rotate(45deg); }
   .bediening .bd-rij { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--zs-lijn, var(--line)); }
   .bediening .bd-stap { display: inline-flex; align-items: center; gap: 10px; }
@@ -1428,7 +1426,7 @@ html, body { overscroll-behavior-y: none; }
   .app-held .ah-beeld { min-width: 0; margin: 4px -6px -8px; }
   @container (min-width: 620px) { .app-held .ah-beeld { margin: 0; } }
   @media (min-width: 1000px) { .app-held.met-beeld { align-content: start; } }
-  .dev-beeld { overflow-x: clip; margin: 10px -4px 2px; padding: 8px 6px 0; border-radius: 18px; background: radial-gradient(80% 90% at 50% 100%, color-mix(in srgb, var(--zs-zon, #f59e0b) 12%, transparent), transparent 70%); }
+  .dev-beeld { overflow-x: clip; margin: 12px 0 4px; padding: 16px 10px 12px; border-radius: 20px; background: linear-gradient(180deg, color-mix(in srgb, var(--zs-zon, #f59e0b) 5%, var(--zs-vlak2)), var(--zs-vlak2)); }
   .dev-beeld .zb { max-width: 360px; }
   .ah-ring { width: 170px; height: 170px; } .ah-ring circle { fill: none; stroke-width: 14; stroke-linecap: round; }
   .ah-ring .spoor { stroke: var(--zs-vlak2); } .ah-ring .vul { stroke: var(--e-auto); } .ah-ring .doel { fill: var(--zs-ink); stroke: none; }
@@ -1478,7 +1476,7 @@ html, body { overscroll-behavior-y: none; }
   body.v-vandaag #apparatenBlok .devs > article { display: flex; flex-direction: column; border-radius: 24px; }
   body.v-vandaag #apparatenBlok .devs > article > .dev-meer { margin-top: auto; }
   body.v-vandaag #apparatenBlok .devs > article > .seg { margin: 12px 0 14px; }
-  body.v-vandaag #apparatenBlok .dev-beeld { margin: 8px 0 4px; }
+  body.v-vandaag #apparatenBlok .dev-beeld { margin: 12px 0 4px; }
   body.v-vandaag #apparatenBlok .dev-beeld .zb { max-width: 320px; margin-inline: auto; }
   body.v-vandaag #apparatenBlok .ready-row { justify-content: space-between; margin: 6px 0 0; }
   body.v-vandaag #apparatenBlok .ready-row > .muted:first-child { margin-right: auto; }
@@ -2735,9 +2733,7 @@ function obsFill(el, w) {
   const q = (a, b, c, cls) => `<div class="evc-q"><span>${a}</span><b>${esc(b)}</b><small class="${cls || ""}">${esc(c)}</small></div>`;
   const zs = w.zs || "Zonnestuur rekent elke nacht uit wat hij zelf had gedaan.";
   el.querySelector('[data-o="hero"]').innerHTML = `<div class="evc-name">${esc(w.naam)}</div><div class="evc-sub"><i></i>${st}</div>
-    <div class="evc-soc">${w.soc != null ? Math.round(w.soc) + "%" : laadt ? nl(pw / 1000, 1) + "<small>kW</small>" : "–"}${w.soc != null ? `<small>accu</small>` : ""}</div>
-    ${w.soc != null && w.soc_geschat ? `<div class="evc-oud">Geschat: de auto gaf ${oudTekst(w.soc_oud_u)} geleden ${nl(w.soc_gemeten)}% door. Zonnestuur telt erbij wat er sindsdien geladen is.</div>`
-      : w.soc != null && w.soc_oud_u >= 12 ? `<div class="evc-oud">Dit percentage is ${oudTekst(w.soc_oud_u)} oud: ${esc(w.wie)} kreeg sindsdien niets nieuws van de auto. Open de app van je auto om het te verversen.</div>` : ""}`;
+    <div class="evc-soc">${w.soc != null ? Math.round(w.soc) + "%" : laadt ? nl(pw / 1000, 1) + "<small>kW</small>" : "–"}${w.soc != null ? `<small>accu</small>` : ""}</div>`;
   const pic = el.querySelector('[data-o="pic"]');
   pic.className = "evc-pic " + (laadt ? "laadt" : erin ? "erin" : "los");
   const ai = { naam: w.naam, soc: w.soc, km: w.bereik_km, laadt, erin, kw: pw / 1000, klaar: w.klaar, wie: w.wie, prijs: w.prijs_nu, zon: w.zon };
@@ -2748,7 +2744,9 @@ function obsFill(el, w) {
     if (window.zsBeeld) zsBeeld.bindAuto(pic, ai);
   }
   el.querySelector('[data-o="stage"]').className = "evc-stage " + (laadt ? "laadt" : erin ? "erin" : "los");
-  el.querySelector('[data-o="bat"]').innerHTML = accuHtml(w.soc, null, null, w.bereik_km, laadt);
+  el.querySelector('[data-o="bat"]').innerHTML = accuHtml(w.soc, null, null, w.bereik_km, laadt)
+    + (w.soc != null && w.soc_geschat ? `<div class="evc-noot">Schatting: ${oudTekst(w.soc_oud_u)} geleden gaf de auto ${nl(w.soc_gemeten)}% door. Wat er sindsdien geladen is, telt Zonnestuur erbij.</div>`
+      : w.soc != null && w.soc_oud_u >= 12 ? `<div class="evc-noot">Dit percentage is ${oudTekst(w.soc_oud_u)} oud. Open de app van je auto om het te verversen.</div>` : "");
   el.querySelector('[data-o="story"]').innerHTML =
     q("Nu", laadt ? `${nl(pw / 1000, 1)} kW` : "Niet aan het laden", `via ${w.wie} · stroom nu ${eur3(w.prijs_nu)} per kWh`)
     + q("Sinds 12:00", `${nl(w.kwh, 1)} kWh`, w.kwh > 0.05 ? `± ${eur(w.kosten)} · klaar om ${w.klaar}` : `nog niets geladen · klaar om ${w.klaar}`)

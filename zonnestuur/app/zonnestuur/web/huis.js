@@ -1,5 +1,5 @@
 /* Zonnestuur huis — een tekening van jouw huis van nu: het weer, de zon of de maan op de echte plek,
- * en binnen de apparaten die Zonnestuur kent. Een doorsnede zoals een bouwtekening (plat, met inktlijn),
+ * en binnen de apparaten die Zonnestuur kent. Een doorsnede zoals een bouwtekening (licht en schaduw, zonder omlijning; 0.133),
  * met een groen netkastje in de straat: zo gaat stroom in Nederland onder de grond naar je huis.
  * Gebruik: zsHuis.teken(svgElement, status, onderschriftElement). */
 (function () {
@@ -13,7 +13,7 @@
 
   // ---------- kleuren per moment van de dag ----------
   var KLEUR = {
-    dag:     { lucht: ["#9fd0f0", "#e4f2fb"], grond: "#bfd3a6", grond2: "#a9c28e", inkt: "#13202b", muur: "#fbf7ef", kamer: "#f3ede2", licht: "#f3ede2", wolk: "#ffffff", ster: 0 },
+    dag:     { lucht: ["#9fd0f0", "#e4f2fb"], grond: "#a9cc88", grond2: "#93ba72", inkt: "#13202b", muur: "#fbf7ef", kamer: "#f3ede2", licht: "#f3ede2", wolk: "#ffffff", ster: 0 },
     grijs:   { lucht: ["#b8c4ce", "#e2e8ec"], grond: "#b4c2a3", grond2: "#9fb08c", inkt: "#13202b", muur: "#f6f3ec", kamer: "#ece7dd", licht: "#f3e6c8", wolk: "#f1f4f6", ster: 0 },
     schemer: { lucht: ["#3a4a7a", "#f2a66e"], grond: "#7f8f6c", grond2: "#6d7c5c", inkt: "#13202b", muur: "#efe6d8", kamer: "#e5d9c4", licht: "#ffd58a", wolk: "#d9c3c6", ster: 0.4 },
     nacht:   { lucht: ["#0b1630", "#26375f"], grond: "#2b3b33", grond2: "#24322b", inkt: "#0a111c", muur: "#c9cdd6", kamer: "#3a4458", licht: "#ffcf6e", wolk: "#55627a", ster: 1 }
@@ -36,14 +36,16 @@
     var d = "M" + (x - 34 * s) + " " + y + "a" + 14 * s + " " + 14 * s + " 0 0 1 " + 16 * s + " -" + 13 * s +
       "a" + 19 * s + " " + 19 * s + " 0 0 1 " + 34 * s + " -" + 4 * s + "a" + 13 * s + " " + 13 * s + " 0 0 1 " + 18 * s + " " + 17 * s + "z";
     return '<g class="hz-wolk" style="animation-duration:' + (46 + i * 13) + 's;animation-delay:-' + (i * 9) + 's"><path d="' + d +
-      '" fill="' + kleur + '" stroke="' + inkt + '" stroke-opacity=".35" stroke-width="1.2" stroke-linejoin="round"/></g>';
+      '" fill="' + kleur + '" opacity=".94"/></g>';
   }
   function boom(x, s, inkt, kleur, wind, i) {
     var a = clamp((wind || 0) / 9, 0.6, 5);
     return '<g class="hz-boom" style="transform-origin:' + x + 'px ' + GR + 'px;--a:' + a.toFixed(1) + 'deg;animation-duration:' + (2.6 + i * .7) + 's">' +
-      '<path d="M' + x + ' ' + GR + 'V' + (GR - 26 * s) + '" stroke="' + inkt + '" stroke-width="' + 2.4 * s + '" stroke-linecap="round"/>' +
-      '<circle cx="' + x + '" cy="' + (GR - 38 * s) + '" r="' + 17 * s + '" fill="' + kleur + '" stroke="' + inkt + '" stroke-width="1.4"/>' +
-      '<circle cx="' + (x - 9 * s) + '" cy="' + (GR - 30 * s) + '" r="' + 10 * s + '" fill="' + kleur + '" stroke="' + inkt + '" stroke-width="1.4"/></g>';
+      '<ellipse cx="' + x + '" cy="' + GR + '" rx="' + 14 * s + '" ry="' + 2.4 * s + '" fill="#0b1016" opacity=".16"/>' +
+      '<path d="M' + (x - 2 * s) + ' ' + GR + 'L' + (x - 1.1 * s) + ' ' + (GR - 34 * s) + 'h' + 2.2 * s + 'L' + (x + 2 * s) + ' ' + GR + 'z" fill="#7a5a44"/>' +
+      '<circle cx="' + x + '" cy="' + (GR - 40 * s) + '" r="' + 17 * s + '" fill="' + kleur + '"/>' +
+      '<circle cx="' + (x - 9 * s) + '" cy="' + (GR - 31 * s) + '" r="' + 11 * s + '" fill="' + kleur + '"/><circle cx="' + (x + 9 * s) + '" cy="' + (GR - 32 * s) + '" r="' + 10 * s + '" fill="' + kleur + '"/>' +
+      '<circle cx="' + (x - 5 * s) + '" cy="' + (GR - 46 * s) + '" r="' + 9 * s + '" fill="#fff" opacity=".13"/></g>';
   }
   function maan(x, y, fase, inkt) {
     // verlicht deel: 0 nieuw, 0,5 vol
@@ -74,51 +76,53 @@
     return h + "</g></g>";
   }
 
-  // icoontjes in de kamers (getekend op 0,0 = midden onder)
+  // apparaten in de kamers (getekend op 0,0 = midden onder): wit met een zachte schaduwkant
+  var RAND = ' stroke="#0f172a" stroke-opacity=".16" stroke-width=".8"';
+  function kast(x, y, w, h, r) {
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="#fbfcfd"' + RAND + '/>' +
+      '<path d="M' + (x + w * .66) + ' ' + (y + .4) + 'h' + (w * .34 - r) + 'q' + r + ' 0 ' + r + ' ' + r + 'v' + (h - 2 * r - .8) + 'q0 ' + r + ' ' + -r + ' ' + r + 'h' + -(w * .34 - r) + 'z" fill="#0f172a" opacity=".07"/>';
+  }
   function icoon(soort, aan, inkt, extra) {
-    var st = 'stroke="' + inkt + '" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"';
-    var vul = aan ? "#ffd27a" : "#ffffff";
+    var led = '<circle cx="8.5" cy="-24.6" r="1.1" fill="' + (aan ? "#22c55e" : "#aeb7c2") + '"/>';
     switch (soort) {
       case "boiler": {
         var lvl = aan ? 0.6 : 0.85;
-        return '<rect x="-10" y="-40" width="20" height="38" rx="9" fill="#fff" stroke="' + inkt + '" stroke-width="1.5"/>' +
-          '<rect x="-6" y="' + (-36 + 30 * (1 - lvl)) + '" width="12" height="' + (30 * lvl) + '" rx="5" fill="' + (aan ? "#ff8a3d" : "#7fb3e6") + '" opacity=".85"/>' +
-          (aan ? '<path class="hz-damp" d="M-4 -46c-3-4 3-6 0-10M4 -46c-3-4 3-6 0-10" ' + st + '/>' : "") +
-          '<path d="M-5 -2v3M5 -2v3" ' + st + "/>";
+        return '<path d="M-5 -3v4M5 -3v4" stroke="#6b7684" stroke-width="2" stroke-linecap="round"/>' + kast(-10.5, -40, 21, 38, 8) +
+          '<rect x="-6" y="-34" width="4" height="26" rx="2" fill="#1b2430"/><rect x="-6" y="' + (-34 + 26 * (1 - lvl)) + '" width="4" height="' + (26 * lvl) + '" rx="2" fill="' + (aan ? "#ff9a4d" : "#63b3ee") + '"/>' +
+          '<rect x="0" y="-31" width="7.5" height="5" rx="1.6" fill="#222d3a"/>' +
+          (aan ? '<path class="hz-damp" d="M-4 -44c-3-3 3-5 0-8M4 -44c-3-3 3-5 0-8" stroke="#94a3b8" stroke-width="1.3" fill="none" stroke-linecap="round"/>' : "");
       }
       case "was": case "droger": case "vaat":
-        return '<rect x="-13" y="-28" width="26" height="28" rx="3" fill="' + vul + '" stroke="' + inkt + '" stroke-width="1.5"/>' +
-          '<path d="M-13 -22h26" ' + st + "/>" +
-          (soort === "vaat" ? '<path d="M-7 -14h14M-7 -9h14" ' + st + "/>" :
-            '<circle cx="0" cy="-11" r="7" fill="#fff" stroke="' + inkt + '" stroke-width="1.5"/>' +
-            '<g class="' + (aan ? "hz-trommel" : "") + '"><path d="M-4 -11a4 4 0 0 1 8 0" ' + st + '/></g>');
+        return kast(-13, -28, 26, 28, 2.6) + '<path d="M-13 -21h26" stroke="#0f172a" stroke-opacity=".12" stroke-width=".8"/><rect x="-5" y="-26.3" width="9" height="3.4" rx="1.2" fill="#222d3a"/>' + led +
+          (soort === "vaat" ? '<rect x="-10" y="-18.5" width="20" height="15" rx="1.8" fill="#e9edf2"' + RAND + '/><rect x="-6" y="-16.5" width="12" height="1.8" rx=".9" fill="#9aa6b4"/>' :
+            '<circle cx="0" cy="-11" r="7.6" fill="#c3ccd6"/><circle cx="0" cy="-11" r="5.9" fill="#25323f"/>' +
+            '<g class="' + (aan ? "hz-trommel" : "") + '"><circle cx="0" cy="-11" r="5.9" fill="none"/><path d="M-4.5 -9.5q4 -4 9 0q-1.5 4 -4.5 4t-4.5 -4z" fill="' + (soort === "droger" ? "#e9a15b" : "#6f8fd8") + '"/></g>' +
+            '<path d="M-4 -13.5a5 5 0 0 1 3 -2" stroke="#fff" stroke-opacity=".6" stroke-width="1" fill="none" stroke-linecap="round"/>');
       case "warmtepomp":
-        return '<rect x="-17" y="-24" width="34" height="24" rx="3" fill="#fff" stroke="' + inkt + '" stroke-width="1.5"/>' +
-          '<circle cx="-4" cy="-12" r="8" fill="#eef3f6" stroke="' + inkt + '" stroke-width="1.3"/>' +
-          '<g class="' + (aan ? "hz-fan" : "") + '" style="transform-origin:-4px -12px"><path d="M-4 -19v14M-11 -12h14" ' + st + '/></g>' +
-          '<path d="M8 -18v12M12 -18v12" ' + st + "/>";
+        return '<path d="M-11 -1v1.5M11 -1v1.5" stroke="#4b5563" stroke-width="3"/>' + kast(-17, -25, 34, 24, 3) +
+          '<circle cx="-4" cy="-13" r="9" fill="#2a333e"/>' +
+          '<g class="' + (aan ? "hz-fan" : "") + '" style="transform-origin:-4px -13px"><path d="M-4 -13C-7 -17 -5 -21 -2 -20.5C0 -19 -1 -15 -4 -13ZM-4 -13C1 -13.5 4 -11 2.5 -8.5C0 -7 -3 -9.5 -4 -13ZM-4 -13C-6 -8.5 -10 -7.5 -11 -10C-11 -13 -8 -14 -4 -13Z" fill="#94a1b0"/></g><circle cx="-4" cy="-13" r="1.6" fill="#dfe4ea"/>' +
+          '<path d="M8 -20h6M8 -16.5h6M8 -13h6M8 -9.5h6M8 -6h6" stroke="#0f172a" stroke-opacity=".22" stroke-width="1" stroke-linecap="round"/>';
       case "batterij": {
         var soc = clamp(extra == null ? 50 : extra, 0, 100);
-        return '<rect x="-9" y="-36" width="18" height="34" rx="4" fill="#fff" stroke="' + inkt + '" stroke-width="1.5"/>' +
-          '<rect x="-5" y="' + (-32 + 26 * (1 - soc / 100)) + '" width="10" height="' + (26 * soc / 100) + '" rx="2" fill="#2bb673"/>' +
-          '<path d="M-4 -39h8" ' + st + "/>";
+        return kast(-9.5, -38, 19, 36, 3.4) + '<rect x="-5" y="-34" width="10" height="28" rx="2.2" fill="#222d3a"/>' +
+          '<rect x="-3.6" y="' + (-32.6 + 25 * (1 - soc / 100)) + '" width="7.2" height="' + (25 * soc / 100) + '" rx="1.4" fill="#2cc3a5"/>';
       }
       case "airco":
-        return '<rect x="-16" y="-14" width="32" height="12" rx="4" fill="' + vul + '" stroke="' + inkt + '" stroke-width="1.5"/>';
+        return kast(-17, -30, 34, 12, 3.4) + '<rect x="-13" y="-21" width="26" height="1.6" rx=".8" fill="#39434f"/>';
       default:
-        return '<rect x="-8" y="-22" width="16" height="20" rx="4" fill="' + vul + '" stroke="' + inkt + '" stroke-width="1.5"/>' +
-          '<path d="M-3 -16v5M3 -16v5" ' + st + "/>";
+        return kast(-8.5, -22, 17, 20, 3.4) + '<circle cx="0" cy="-12" r="5.4" fill="#dfe4ea"/><circle cx="-2" cy="-12" r="1" fill="#39424e"/><circle cx="2" cy="-12" r="1" fill="#39424e"/>';
     }
   }
   function auto(x, kleur, inkt) {
-    // plat zijaanzicht, neus naar links; 72 breed, staat op de grond
-    var y = GR - 2;
-    return '<g transform="translate(' + x + ' ' + (GR * 0.12).toFixed(1) + ') scale(.88)">' +
-      '<path d="M2 ' + (y - 8) + 'q0-12 12-14l10-11q4-4 10-4h16q7 0 11 6l7 9q8 1 8 10v4z" fill="' + kleur + '" stroke="' + inkt + '" stroke-width="1.6" stroke-linejoin="round"/>' +
-      '<path d="M26 ' + (y - 22) + 'l7-8h15l7 8z" fill="#dfe9f1" stroke="' + inkt + '" stroke-width="1.3" stroke-linejoin="round"/>' +
-      '<circle cx="18" cy="' + (y - 6) + '" r="7" fill="#26313b" stroke="' + inkt + '" stroke-width="1.4"/><circle cx="18" cy="' + (y - 6) + '" r="2.6" fill="#cfd6dc"/>' +
-      '<circle cx="58" cy="' + (y - 6) + '" r="7" fill="#26313b" stroke="' + inkt + '" stroke-width="1.4"/><circle cx="58" cy="' + (y - 6) + '" r="2.6" fill="#cfd6dc"/>' +
-      "</g>";
+    // zijaanzicht, neus naar links; 72 breed, staat op de grond (zelfde auto als op de laadkaart, gespiegeld)
+    var w = function (cx) { return '<circle cx="' + cx + '" cy="126" r="21" fill="#12161c"/><circle cx="' + cx + '" cy="126" r="14" fill="#c9d1da"/><circle cx="' + cx + '" cy="126" r="9.5" fill="#39434f"/><circle cx="' + cx + '" cy="126" r="4" fill="#e3e8ed"/>'; };
+    return '<g transform="translate(' + (x + 100) + ' ' + (GR + 1 - 147 * .262).toFixed(1) + ') scale(-.262 .262)">' +
+      '<ellipse cx="244" cy="147" rx="150" ry="9" fill="#0b1016" opacity=".2"/><path d="M135 134A24 24 0 0 1 183 134ZM302 134A24 24 0 0 1 350 134Z" fill="#0d1116"/>' +
+      '<path d="M117 133C110 131 107 124 107 114C107 104 109 97 113 90C119 78 129 66 142 58C154 51 170 48 198 47C232 46 258 52 281 67L305 83C331 86 355 91 368 98C378 104 381 112 381 121C381 129 378 133 370 134L350 134A24 24 0 1 0 302 134L183 134A24 24 0 1 0 135 134Z" fill="' + kleur + '"/>' +
+      '<path d="M107.5 112C160 122 330 122 381 116C381 129 378 133 370 134L350 134A24 24 0 0 0 302 134L183 134A24 24 0 0 0 135 134L117 133C110 131 107.5 124 107.5 112Z" fill="#0f172a" opacity=".16"/>' +
+      '<path d="M137 82C141 71 149 63 160 58.5C171 54.5 184 53 200 53C230 53 252 58 272 70.5L291 83.5C290 84.5 288 85 285 85H141C138 85 136.5 84 137 82Z" fill="#25313e"/><path d="M213 53h9l1 32h-10z" fill="' + kleur + '"/>' +
+      '<path d="M345 94C357 97 368 101 374 109C362 109 352 104 345 94Z" fill="#fff6d8"/><path d="M111 94L128 92C127 98 123 101 108.5 103Z" fill="#d9363e"/>' + w(159) + w(326) + "</g>";
   }
   function chip(x, y, tekst, kleur, anker, id) {
     var w = Math.max(30, tekst.length * 6.3 + 16), x0 = anker === "end" ? x - w : anker === "middle" ? x - w / 2 : x;
@@ -130,7 +134,8 @@
   // ---------- de tekening ----------
   // Klusje: een poppetje dat iets doet dat bij het weer en het uur past (maaien, panelen poetsen, auto wassen,
   // paraplu, sneeuwpop; 's nachts slaapt hij boven). Elk uur kan hij iets anders kiezen.
-  var POP_CSS = "@keyframes hzPopHeen{0%{transform:translateX(0) scaleX(1)}47%{transform:translateX(var(--ver)) scaleX(1)}50%{transform:translateX(var(--ver)) scaleX(-1)}97%{transform:translateX(0) scaleX(-1)}100%{transform:translateX(0) scaleX(1)}}" +
+  var POP_CSS = ".hz .hz-klus [fill][stroke]:not([fill=none]):not(g):not(text){stroke:none}" +
+    "@keyframes hzPopHeen{0%{transform:translateX(0) scaleX(1)}47%{transform:translateX(var(--ver)) scaleX(1)}50%{transform:translateX(var(--ver)) scaleX(-1)}97%{transform:translateX(0) scaleX(-1)}100%{transform:translateX(0) scaleX(1)}}" +
     "@keyframes hzPopStap{from{transform:translateY(0)}to{transform:translateY(-1.2px)}}" +
     "@keyframes hzPopPoets{from{transform:rotate(-28deg)}to{transform:rotate(22deg)}}" +
     "@keyframes hzPopBel{0%{transform:translateY(0) scale(.6);opacity:0}30%{opacity:.9}100%{transform:translateY(-16px) scale(1.1);opacity:0}}" +
@@ -499,9 +504,10 @@
 
     var u = svg.id || "hz", h = "";
     h += '<defs><linearGradient id="' + u + 'L" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + K.lucht[0] + '"/><stop offset="1" stop-color="' + K.lucht[1] + '"/></linearGradient>' +
-      '<radialGradient id="' + u + 'Z"><stop offset="0" stop-color="#fff2b3"/><stop offset=".55" stop-color="#ffb224"/><stop offset="1" stop-color="#ffb224" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="' + u + 'Z"><stop offset="0" stop-color="#ffe39a" stop-opacity=".95"/><stop offset=".45" stop-color="#ffd05c" stop-opacity=".5"/><stop offset="1" stop-color="#ffb224" stop-opacity="0"/></radialGradient>' +
       '<linearGradient id="' + u + 'G" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + K.grond + '" stop-opacity="0"/><stop offset=".18" stop-color="' + K.grond + '"/>' +
       '<stop offset=".82" stop-color="' + K.grond + '"/><stop offset="1" stop-color="' + K.grond + '" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="' + u + 'D" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + (fase === "nacht" ? "#8d4537" : "#cb6750") + '"/><stop offset="1" stop-color="' + (fase === "nacht" ? "#6d3229" : "#a84a37") + '"/></linearGradient>' +
       '<clipPath id="' + u + 'R"><rect width="' + W + '" height="' + H + '" rx="' + (svg.getAttribute && svg.getAttribute("data-los") === "1" ? 0 : 22) + '"/></clipPath></defs>';
     // vrijstaand (bijv. op de Nest Hub): geen eigen lucht en rand, de achtergrond van het scherm is de lucht
     var los = svg.getAttribute && svg.getAttribute("data-los") === "1";
@@ -513,10 +519,10 @@
     var zx = null, zy = null;
     if (zon.hoogte != null && zon.hoogte > -3) {
       zx = clamp(20 + ((zon.azimut || 180) - 90) / 180 * 400, 18, W - 18);
-      zy = clamp(GR - 10 - zon.hoogte * 5.6, 26, GR - 4);
+      zy = clamp(GR - 10 - zon.hoogte * 5.6, 36, GR - 4);
       var dek = wolken >= 85 || nat ? .35 : wolken >= 50 ? .7 : 1;
       h += '<g opacity="' + dek + '"><circle cx="' + zx.toFixed(0) + '" cy="' + zy.toFixed(0) + '" r="34" fill="url(#' + u + 'Z)" class="hz-gloed"/>' +
-        '<circle cx="' + zx.toFixed(0) + '" cy="' + zy.toFixed(0) + '" r="13" fill="' + (zon.hoogte < 8 ? "#ff9a3d" : "#ffc53d") + '" stroke="' + inkt + '" stroke-opacity=".25"/></g>';
+        '<circle cx="' + zx.toFixed(0) + '" cy="' + zy.toFixed(0) + '" r="13" fill="' + (zon.hoogte < 8 ? "#ff9a3d" : "#ffc53d") + '"/></g>';
     } else if (hz.maan != null) {
       h += maan(372, 48, hz.maan, inkt);
     }
@@ -528,20 +534,22 @@
 
     if (nat) h += regen(Math.round(clamp(18 + (wr.regen || 0) * 14, 18, 70)), wr.wind, wr.t != null && wr.t <= 1);
     // grond, straat en bomen
-    if (los) {                                   // een strook grond die aan de zijkanten en onderaan wegloopt
-      h += '<path d="M0 ' + GR + 'H' + W + 'V' + (GR + 46) + 'H0z" fill="url(#' + u + 'G)"/>';
-      h += '<path d="M40 ' + GR + 'H' + (W - 40) + '" stroke="' + inkt + '" stroke-width="1.6" stroke-opacity=".7"/>';
+    if (los) {                                   // een zacht eilandje grond, zonder rechte randen
+      var eil = "M2 " + GR + "H" + (W - 1) + "C" + (W - 2) + " " + (GR + 30) + " 360 " + (GR + 42) + " 220 " + (GR + 42) + "S4 " + (GR + 30) + " 2 " + GR + "z";
+      h += '<path d="' + eil + '" fill="' + K.grond2 + '"/><path d="M2 ' + GR + 'H' + (W - 1) + 'C' + (W - 2) + ' ' + (GR + 18) + ' 360 ' + (GR + 26) + ' 220 ' + (GR + 26) + 'S4 ' + (GR + 18) + ' 2 ' + GR + 'z" fill="' + K.grond + '"/>';
     } else {
       h += '<path d="M0 ' + GR + 'H' + W + 'V' + H + 'H0z" fill="' + K.grond + '"/>';
       h += '<path d="M0 ' + (GR + 30) + 'H' + W + 'V' + H + 'H0z" fill="' + K.grond2 + '"/>';
-      h += '<path d="M0 ' + GR + 'H' + W + '" stroke="' + inkt + '" stroke-width="1.6"/>';
+
     }
+    // oprit
+    h += '<path d="M262 ' + GR + 'H' + (autos.length > 1 ? 440 : 372) + 'l6 9H256z" fill="' + (fase === "nacht" ? "#3b4552" : fase === "schemer" ? "#8d8a8c" : "#c9ccd0") + '"/>';
     h += boom(28, 1.05, inkt, fase === "nacht" ? "#36503f" : "#8db36e", wr.wind, 0);
     if (!buiten && !bat) h += boom(70, .72, inkt, fase === "nacht" ? "#2f4637" : "#9cc07d", wr.wind, 1);
 
     // netkastje (groen, in de straat) en de kabel onder de grond
     var kx = 428;
-    h += '<g><rect x="' + (kx - 8) + '" y="' + (GR - 30) + '" width="16" height="30" rx="2" fill="#4f7f5a" stroke="' + inkt + '" stroke-width="1.5"/>' +
+    h += '<g><rect x="' + (kx - 8) + '" y="' + (GR - 30) + '" width="16" height="30" rx="2.5" fill="#4b8060"/><path d="M' + (kx + 2) + " " + (GR - 30) + 'h3.5q2.5 0 2.5 2.5v25q0 2.5 -2.5 2.5h-3.5z" fill="#0b1016" opacity=".14"/>' +
       '<path d="M' + (kx + 1) + " " + (GR - 24) + "l-3 7h5l-4 8" + '" stroke="#ffd34d" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>';
     var kabel = "M268 " + (GR + 1) + "V" + (GR + 16) + "H" + kx + "V" + GR;
     h += '<path d="' + kabel + '" stroke="' + inkt + '" stroke-opacity=".35" stroke-width="2" fill="none" stroke-dasharray="1 4" stroke-linecap="round"/>';
@@ -551,23 +559,35 @@
 
     // het huis: doorsnede met twee verdiepingen onder een zadeldak
     var dakL = 84, dakR = 284, dakY = 148, nokL = 122, nokR = 246, nokY = 90;
-    h += '<path d="M228 ' + (nokY + 6) + 'v-26h14v40" fill="' + K.muur + '" stroke="' + inkt + '" stroke-width="1.6" stroke-linejoin="round"/>';
-    h += '<rect x="100" y="' + dakY + '" width="168" height="' + (GR - dakY) + '" fill="' + K.muur + '" stroke="' + inkt + '" stroke-width="1.8"/>';
-    var lamp = fase !== "dag";
-    h += '<rect x="106" y="' + (dakY + 4) + '" width="156" height="38" fill="' + (lamp ? K.licht : K.kamer) + '" stroke="' + inkt + '" stroke-width="1.2"/>';
-    h += '<rect x="106" y="' + (dakY + 48) + '" width="156" height="' + (GR - dakY - 48) + '" fill="' + (lamp ? K.licht : K.kamer) + '" stroke="' + inkt + '" stroke-width="1.2"/>';
-    h += '<path d="M184 ' + (dakY + 4) + 'v38M184 ' + (dakY + 48) + 'V' + GR + '" stroke="' + inkt + '" stroke-width="1.2"/>';
-    h += '<path d="M' + dakL + " " + dakY + "L" + nokL + " " + nokY + "H" + nokR + "L" + dakR + " " + dakY + 'z" fill="#c8553d" stroke="' + inkt + '" stroke-width="1.8" stroke-linejoin="round"/>';
-    h += '<path d="M' + (dakL + 10) + " " + (dakY - 5) + "H" + (dakR - 10) + '" stroke="' + inkt + '" stroke-opacity=".25" stroke-width="1"/>';
+    var lamp = fase !== "dag", ruimte = lamp ? K.licht : K.kamer;
+    h += '<path d="M228 ' + (nokY + 6) + 'v-24h14v40" fill="' + K.muur + '"/><path d="M236 ' + (nokY - 18) + 'h6v30h-6z" fill="#0b1016" opacity=".12"/><rect x="226" y="' + (nokY - 21) + '" width="18" height="4" rx="1" fill="#59636f"/>';
+    h += '<ellipse cx="184" cy="' + (GR + 1) + '" rx="114" ry="5" fill="#0b1016" opacity=".18"/>';
+    h += '<rect x="99" y="' + (dakY - 4) + '" width="170" height="' + (GR - dakY + 4) + '" fill="' + K.muur + '"/>';
+    h += '<path d="M99 ' + dakY + 'h170v8h-170z" fill="#0b1016" opacity=".13"/><path d="M263 ' + dakY + 'h6v' + (GR - dakY) + 'h-6z" fill="#0b1016" opacity=".07"/>';
+    // twee verdiepingen: achterwand, vloer, plafondlamp met lichtkegel
+    [[dakY + 5, 38], [dakY + 49, GR - dakY - 49]].forEach(function (v) {
+      [[106, 76], [186, 76]].forEach(function (k) {
+        h += '<rect x="' + k[0] + '" y="' + v[0] + '" width="' + k[1] + '" height="' + v[1] + '" fill="' + ruimte + '"/>' +
+          '<path d="M' + k[0] + " " + v[0] + "h" + k[1] + 'v3h' + -k[1] + 'z" fill="#0b1016" opacity=".09"/><rect x="' + k[0] + '" y="' + (v[0] + v[1] - 2.6) + '" width="' + k[1] + '" height="2.6" fill="#b48a5e" opacity="' + (fase === "nacht" ? .75 : .6) + '"/>';
+        var lx = k[0] + k[1] - 13;
+        if (lamp) h += '<path d="M' + (lx - 3) + " " + (v[0] + 7) + "h6l9 " + (v[1] - 9.6) + 'h-24z" fill="#fff" opacity=".22"/>';
+        h += '<path d="M' + lx + " " + v[0] + 'v4" stroke="#59636f" stroke-width=".9"/><path d="M' + (lx - 3.6) + " " + (v[0] + 7) + 'a3.6 3.6 0 0 1 7.2 0z" fill="' + (lamp ? "#fff7dc" : "#8c97a4") + '"/>';
+      });
+    });
+    // dak: verloop, pannenlijnen, goot
+    h += '<path d="M' + dakL + " " + dakY + "L" + nokL + " " + nokY + "H" + nokR + "L" + dakR + " " + dakY + 'z" fill="url(#' + u + 'D)" stroke="url(#' + u + 'D)" stroke-width="3" stroke-linejoin="round"/>';
+    for (var dl = 1; dl < 7; dl++) { var dy = nokY + dl * 8.2, dx = 38 * (dl * 8.2 / 58); h += '<path d="M' + (nokL - dx).toFixed(1) + " " + dy.toFixed(1) + "H" + (nokR + dx).toFixed(1) + '" stroke="#0b1016" stroke-opacity=".10" stroke-width=".9"/>'; }
+    h += '<rect x="' + (nokL - 1) + '" y="' + (nokY - 2) + '" width="' + (nokR - nokL + 2) + '" height="3" rx="1.5" fill="#fff" opacity=".18"/><rect x="' + (dakL - 3) + '" y="' + (dakY - 1) + '" width="' + (dakR - dakL + 6) + '" height="4.4" rx="2.2" fill="' + (fase === "nacht" ? "#8791a0" : "#eef0f2") + '"/>';
     // zonnepanelen op het dak
     if (s.has_panels) {
       var zonAan = pv != null && pv > 50;
-      var pp = "";
+      var pp = "", glans = "", naad = "";
       for (var r = 0; r < 2; r++) for (var c = 0; c < 5; c++) {
         var y0 = nokY + 7 + r * 23, x0 = 128 + c * 23 - r * 2;
         pp += '<path d="M' + x0 + " " + y0 + "h20l1.5 20h-23z" + '" />';
+        glans += "M" + (x0 + 1) + " " + (y0 + 1) + "h9l-6 18h-4.4z"; naad += "M" + (x0 + 10) + " " + y0 + "v20M" + (x0 - .8) + " " + (y0 + 10) + "h21.6";
       }
-      h += '<g class="hz-paneel' + (zonAan ? " aan" : "") + '" fill="#23406e" stroke="' + inkt + '" stroke-width="1.1" stroke-linejoin="round">' + pp + "</g>";
+      h += '<g class="hz-paneel' + (zonAan ? " aan" : "") + '" fill="#1d3257" stroke="#c3cedb" stroke-opacity=".75" stroke-width=".7" stroke-linejoin="round">' + pp + '</g><path d="' + naad + '" stroke="#fff" stroke-opacity=".16" stroke-width=".6"/><path d="' + glans + '" fill="#fff" opacity=".10"/>';
       if (zonAan) h += '<path class="hz-stroom zon" d="M190 ' + (nokY + 48) + "V" + (dakY + 2) + '" style="animation-duration:' + (pv > 2500 ? .5 : pv > 1000 ? .8 : 1.2) + 's"/>';
     }
     // apparaten binnen
@@ -579,7 +599,7 @@
       var bA = Math.abs(bat.power_w || 0) > 30;
       // aan de buitenmuur, links naast het huis
       h += '<g transform="translate(' + (buiten ? 88 : 90) + ' ' + (GR - 8) + ')">' + (bA ? '<circle class="hz-aan bat" cx="0" cy="-18" r="20"/>' : "") +
-        icoon("batterij", bA, inkt, bat.soc) + '<path d="M9 -20h3" stroke="' + inkt + '" stroke-width="1.5"/></g>';
+        icoon("batterij", bA, inkt, bat.soc) + '<path d="M9 -20h3" stroke="#59636f" stroke-width="2"/></g>';
     }
     if (buiten) h += '<g transform="translate(' + (bat ? 58 : 76) + ' ' + GR + ')">' + icoon("warmtepomp", buiten.aan, inkt) + "</g>";
 
@@ -589,20 +609,20 @@
       var ax = AX[i];
       h += auto(ax, i === 0 ? "#f4f6f8" : "#ffcf57", inkt);
       var px = 268, py = GR - 30;
-      if (i === 0) h += '<rect x="' + (px - 1) + '" y="' + (py - 8) + '" width="7" height="16" rx="2" fill="#fff" stroke="' + inkt + '" stroke-width="1.3"/>';
+      if (i === 0) h += '<rect x="' + (px - 1) + '" y="' + (py - 8) + '" width="7" height="16" rx="2.4" fill="#fbfcfd"' + RAND + '/><rect x="' + (px + .8) + '" y="' + (py - 5) + '" width="3.4" height="2" rx="1" fill="' + (a.laadt ? "#34d17a" : "#4db8f5") + '"/>';
       if (a.laadt || a.plug) {
-        var kab = i === 0 ? "M274 " + py + "C" + (ax + 6) + " " + (py + 10) + " " + (ax + 58) + " " + (GR - 30) + " " + (ax + 58) + " " + (GR - 14)
-          : "M274 " + (py + 4) + "C300 " + (GR + 2) + " " + (ax + 54) + " " + (GR + 4) + " " + (ax + 58) + " " + (GR - 14);
-        h += '<path d="' + kab + '" stroke="' + inkt + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+        var kab = i === 0 ? "M273 " + (py + 6) + "C274 " + (GR + 8) + " " + (ax + 52) + " " + (GR + 8) + " " + (ax + 63) + " " + (GR - 11)
+          : "M274 " + (py + 4) + "C300 " + (GR + 2) + " " + (ax + 54) + " " + (GR + 9) + " " + (ax + 63) + " " + (GR - 11);
+        h += '<path d="' + kab + '" stroke="#1b222b" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
         if (a.laadt) h += '<path class="hz-stroom laad" d="' + kab + '" style="animation-duration:' + ((a.w || 0) > 7000 ? .5 : .8) + 's"/>';
       }
     });
 
     if (s.poppetje !== false)
-      h += klusje({ inkt: inkt, gr: GR, dakY: dakY, fase: fase, nat: nat, sneeuw: nat && wr.t != null && wr.t <= 1, t: wr.t,
+      h += '<g class="hz-klus">' + klusje({ inkt: inkt, gr: GR, dakY: dakY, fase: fase, nat: nat, sneeuw: nat && wr.t != null && wr.t <= 1, t: wr.t,
         panelen: !!s.has_panels, auto: autos.length === 1 ? AX[0] + 44 : null, links: autos.length > 0,
         goedkoop: pr.niveau === "goedkoop", duur: pr.niveau === "duur", forceer: svg._klus, schaal: parseFloat(svg.getAttribute && svg.getAttribute("data-pop")) || 1.7, twee: autos.length > 1, leeg: autos.length === 0,
-        wp: buiten ? (bat ? 58 : 76) : null, nok: nokY });
+        wp: buiten ? (bat ? 58 : 76) : null, nok: nokY }) + "</g>";
     // tik op het huis: de klusjesman doet iets anders (en na een minuut weer wat bij het moment past)
     if (!svg._klik && svg.addEventListener) {
       svg._klik = true;
@@ -662,6 +682,6 @@
   }
 
   // stijl van de tekening (ook voor de Nest Hub-kaart, die in een eigen schaduw-DOM tekent)
-  var CSS = ".hz { width: 100%; height: auto; border-radius: 22px; } .hz .hz-labels text { fill: #13202b !important; } .hz .hz-labels .hz-naam text { fill: #ffffff !important; } .hz text { font: 600 11.5px \"Inter\", system-ui, sans-serif; fill: #13202b; } .hz .hz-wolk { animation: hzDrijf 50s ease-in-out infinite alternate; } .hz .hz-boom { animation: hzWuif 3s ease-in-out infinite alternate; } .hz .hz-ster { animation: hzTwinkel 4s ease-in-out infinite alternate; } .hz .hz-regen { stroke: #5b7fa8; stroke-width: 1.4; stroke-linecap: round; opacity: .75; animation: hzVal .9s linear infinite; } .hz .hz-regen.sneeuw { fill: #fff; stroke: none; animation-duration: 5s; } .hz .hz-gloed { animation: hzGloed 4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; } .hz .hz-stroom { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 2 12; animation: dash 1s linear infinite; } .hz .hz-stroom.zon { stroke: #ffb224; } .hz .hz-stroom.in { stroke: #2659c4; } .hz .hz-stroom.uit { stroke: #2fbf71; } .hz .hz-stroom.laad { stroke: #2bb673; } .hz .hz-straal { stroke: #ffd56b; stroke-width: 10; stroke-linecap: round; stroke-opacity: .35; fill: none; } .hz .hz-paneel.aan path { fill: #2d5a9e; animation: hzGlans 3s ease-in-out infinite alternate; } .hz .hz-aan { fill: #ffd27a; opacity: .45; animation: hzAan 1.6s ease-in-out infinite alternate; } .hz .hz-aan.bat { fill: #8fe0b5; } .hz .hz-fan { animation: hzDraai 1s linear infinite; } .hz .hz-trommel { animation: hzDraai 1.4s linear infinite; transform-box: view-box; transform-origin: 0 -11px; } .hz .hz-damp { opacity: .6; animation: hzDamp 2.4s ease-in-out infinite; } @keyframes hzDrijf { from { transform: translateX(-22px); } to { transform: translateX(26px); } } @keyframes hzWuif { from { transform: rotate(calc(var(--a) * -1)); } to { transform: rotate(var(--a)); } } @keyframes hzTwinkel { from { opacity: .25; } to { opacity: 1; } } @keyframes hzVal { from { transform: translateY(0); } to { transform: translateY(40px); } } @keyframes hzGloed { from { transform: scale(.92); } to { transform: scale(1.08); } } @keyframes hzGlans { from { fill: #23406e; } to { fill: #3b6fbf; } } @keyframes hzAan { from { opacity: .2; } to { opacity: .55; } } @keyframes hzDraai { to { transform: rotate(360deg); } } @keyframes hzDamp { 0% { transform: translateY(2px); opacity: 0; } 50% { opacity: .6; } 100% { transform: translateY(-6px); opacity: 0; } } @media (prefers-reduced-motion: reduce) { .hz * { animation: none !important; } } @keyframes dash { to { stroke-dashoffset: -16; } }";
+  var CSS = ".hz { width: 100%; height: auto; border-radius: 22px; } .hz .hz-labels text { fill: #13202b !important; } .hz .hz-labels .hz-naam text { fill: #ffffff !important; } .hz text { font: 600 11.5px \"Inter\", system-ui, sans-serif; fill: #13202b; } .hz .hz-wolk { animation: hzDrijf 50s ease-in-out infinite alternate; } .hz .hz-boom { animation: hzWuif 3s ease-in-out infinite alternate; } .hz .hz-ster { animation: hzTwinkel 4s ease-in-out infinite alternate; } .hz .hz-regen { stroke: #5b7fa8; stroke-width: 1.4; stroke-linecap: round; opacity: .75; animation: hzVal .9s linear infinite; } .hz .hz-regen.sneeuw { fill: #fff; stroke: none; animation-duration: 5s; } .hz .hz-gloed { animation: hzGloed 4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; } .hz .hz-stroom { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 2 12; animation: dash 1s linear infinite; } .hz .hz-stroom.zon { stroke: #ffb224; } .hz .hz-stroom.in { stroke: #2659c4; } .hz .hz-stroom.uit { stroke: #2fbf71; } .hz .hz-stroom.laad { stroke: #2bb673; } .hz .hz-straal { stroke: #ffd56b; stroke-width: 10; stroke-linecap: round; stroke-opacity: .35; fill: none; } .hz .hz-paneel.aan path { fill: #24467c; animation: hzGlans 3s ease-in-out infinite alternate; } .hz .hz-aan { fill: #ffd27a; opacity: .45; animation: hzAan 1.6s ease-in-out infinite alternate; } .hz .hz-aan.bat { fill: #8fe0b5; } .hz .hz-fan { animation: hzDraai 1s linear infinite; } .hz .hz-trommel { animation: hzDraai 1.4s linear infinite; transform-box: view-box; transform-origin: 0 -11px; } .hz .hz-damp { opacity: .6; animation: hzDamp 2.4s ease-in-out infinite; } @keyframes hzDrijf { from { transform: translateX(-22px); } to { transform: translateX(26px); } } @keyframes hzWuif { from { transform: rotate(calc(var(--a) * -1)); } to { transform: rotate(var(--a)); } } @keyframes hzTwinkel { from { opacity: .25; } to { opacity: 1; } } @keyframes hzVal { from { transform: translateY(0); } to { transform: translateY(40px); } } @keyframes hzGloed { from { transform: scale(.92); } to { transform: scale(1.08); } } @keyframes hzGlans { from { fill: #1d3257; } to { fill: #2d5590; } } @keyframes hzAan { from { opacity: .2; } to { opacity: .55; } } @keyframes hzDraai { to { transform: rotate(360deg); } } @keyframes hzDamp { 0% { transform: translateY(2px); opacity: 0; } 50% { opacity: .6; } 100% { transform: translateY(-6px); opacity: 0; } } @media (prefers-reduced-motion: reduce) { .hz * { animation: none !important; } } @keyframes dash { to { stroke-dashoffset: -16; } }";
   window.zsHuis = { teken: teken, soortVan: soortVan, css: CSS };
 })();

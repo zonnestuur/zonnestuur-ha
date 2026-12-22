@@ -35,6 +35,9 @@
   .rij { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--zs-lijn); }
   .rij:first-of-type { border-top: 0; }
   .rij small { color: var(--zs-ink2); grid-column: 1 / -1; }
+  .veld { display: grid; gap: 5px; font-size: 13.5px; font-weight: 600; color: var(--zs-ink2); min-width: 0; }
+  .veld :is(input, select) { font: inherit; font-size: 15px; font-weight: 500; width: 100%; min-width: 0; min-height: 46px; padding: 8px 12px; border: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--zs-lijn); background: var(--zs-vlak2, var(--zs-vlak)); color: var(--zs-ink); }
+  .velden { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 12px; }
   .hint { font-size: 13px; color: var(--zs-ink2); margin: 8px 0 0; }
   .melding { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--zs-vlak); color: var(--zs-ink);
     padding: 10px 16px; border-radius: 99px; box-shadow: 0 0 0 1px var(--zs-lijn), 0 12px 30px -12px rgba(0,0,0,.6); font-weight: 600; font-size: 14px; z-index: 60; }
@@ -76,7 +79,7 @@ async function laad() {
   D = await api("api/schermen");
   $("lijst").innerHTML = (D.schermen || []).length ? D.schermen.map((s) => `<section class="kaart"><h2>${esc(s.naam)}</h2>
     <p class="hint" style="margin-top:0">${esc(D.layouts[s.layout] || s.layout)} · elke ${s.verversen_s} s · ${s.orientatie === "auto" ? "draait mee" : s.orientatie}${s.privacy ? " · zonder bedragen" : ""}${s.touch ? " · bedienen aan" : ""}${s.dimmen.aan ? ` · 's nachts gedimd (${s.dimmen.van}–${s.dimmen.tot})` : ""}</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><a class="btn small" style="background:var(--zs-knop);color:#fff;text-decoration:none" href="${esc(link(s))}" target="_blank" rel="noopener">Openen</a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><a class="btn small" style="background:var(--zs-knop);color:var(--zs-knop-ink);text-decoration:none" href="${esc(link(s))}" target="_blank" rel="noopener">Openen</a>
     <button class="btn ghost small" type="button" data-qr="${esc(s.id)}">Link en QR-code</button><button class="btn ghost small" type="button" data-bewerk="${esc(s.id)}">Aanpassen</button><button class="btn ghost small" type="button" data-weg="${esc(s.id)}">Verwijderen</button></div>
     <div data-qrbox="${esc(s.id)}" hidden style="margin-top:12px"></div></section>`).join("")
     : `<section class="kaart"><p>Nog geen scherm. Voeg er hieronder een toe.</p></section>`;
@@ -86,20 +89,20 @@ function form(s) {
   s = s || { naam: "", layout: "standaard", verversen_s: 10, orientatie: "auto", thema: "auto", dimmen: { aan: false, van: "23:00", tot: "07:00", helderheid: 25 }, privacy: false, touch: false, acties: [], widgets: [] };
   const opt = (v, t, cur) => `<option value="${v}" ${v === cur ? "selected" : ""}>${esc(t)}</option>`;
   $("form").innerHTML = `<h2>${s.id ? "Scherm aanpassen" : "Scherm toevoegen"}</h2>
-    <div class="standen" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-      <label style="display:grid;grid-template-columns:1fr">Naam<input id="f_naam" value="${esc(s.naam)}" placeholder="bijv. Keuken" style="font:inherit;padding:8px;border-radius:10px;border:0;box-shadow:inset 0 0 0 1.5px var(--zs-lijn);background:var(--zs-vlak);color:inherit"></label>
-      <label style="display:grid;grid-template-columns:1fr">Indeling<select id="f_layout">${Object.entries(D.layouts).map(([k, v]) => opt(k, v, s.layout)).join("")}</select></label>
-      <label style="display:grid;grid-template-columns:1fr">Verversen<select id="f_ververs">${[[5, "elke 5 s"], [10, "elke 10 s"], [30, "elke 30 s"], [60, "elke minuut"], [300, "elke 5 minuten"]].map(([v, t]) => opt(String(v), t, String(s.verversen_s))).join("")}</select></label>
-      <label style="display:grid;grid-template-columns:1fr">Stand<select id="f_or">${opt("auto", "Draait mee", s.orientatie)}${opt("liggend", "Liggend", s.orientatie)}${opt("staand", "Staand", s.orientatie)}</select></label>
-      <label style="display:grid;grid-template-columns:1fr">Thema<select id="f_thema">${opt("auto", "Zoals het apparaat", s.thema)}${opt("donker", "Donker", s.thema)}${opt("licht", "Licht", s.thema)}</select></label>
-      <label style="display:grid;grid-template-columns:1fr">'s Nachts dimmen<select id="f_dim">${opt("0", "Nee", s.dimmen.aan ? "1" : "0")}${opt("1", "Ja, 23:00–07:00", s.dimmen.aan ? "1" : "0")}</select></label>
+    <div class="velden">
+      <label class="veld">Naam<input id="f_naam" value="${esc(s.naam)}" placeholder="bijv. Keuken"></label>
+      <label class="veld">Indeling<select id="f_layout">${Object.entries(D.layouts).map(([k, v]) => opt(k, v, s.layout)).join("")}</select></label>
+      <label class="veld">Verversen<select id="f_ververs">${[[5, "elke 5 s"], [10, "elke 10 s"], [30, "elke 30 s"], [60, "elke minuut"], [300, "elke 5 minuten"]].map(([v, t]) => opt(String(v), t, String(s.verversen_s))).join("")}</select></label>
+      <label class="veld">Stand<select id="f_or">${opt("auto", "Draait mee", s.orientatie)}${opt("liggend", "Liggend", s.orientatie)}${opt("staand", "Staand", s.orientatie)}</select></label>
+      <label class="veld">Thema<select id="f_thema">${opt("auto", "Zoals het apparaat", s.thema)}${opt("donker", "Donker", s.thema)}${opt("licht", "Licht", s.thema)}</select></label>
+      <label class="veld">'s Nachts dimmen<select id="f_dim">${opt("0", "Nee", s.dimmen.aan ? "1" : "0")}${opt("1", "Ja, 23:00–07:00", s.dimmen.aan ? "1" : "0")}</select></label>
     </div>
     <p class="hint">Tegels (leeg = wat bij de indeling hoort):</p>
     <div class="standen" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${D.widgets.map((w) => `<label><input type="checkbox" data-w="${w}" ${(s.widgets || []).includes(w) ? "checked" : ""}><span>${esc(WNAAM[w] || w)}</span></label>`).join("")}</div>
     <div class="standen" style="margin-top:10px"><label><input type="checkbox" id="f_priv" ${s.privacy ? "checked" : ""}><span>Geen bedragen tonen (handig in een gang of bij gasten)</span></label>
       <label><input type="checkbox" id="f_touch" ${s.touch ? "checked" : ""}><span>Mag bedienen</span></label>
       ${Object.entries(ACT).map(([k, t]) => `<label style="margin-left:24px"><input type="checkbox" data-act="${k}" ${(s.acties || []).includes(k) ? "checked" : ""}><span>${esc(t)}</span></label>`).join("")}</div>
-    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" type="button" id="bewaar" style="background:var(--zs-knop);color:#fff">${s.id ? "Opslaan" : "Scherm toevoegen"}</button>${s.id ? '<button class="btn ghost" type="button" id="annuleer">Annuleren</button>' : ""}</div>`;
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" type="button" id="bewaar" style="background:var(--zs-knop);color:var(--zs-knop-ink)">${s.id ? "Opslaan" : "Scherm toevoegen"}</button>${s.id ? '<button class="btn ghost" type="button" id="annuleer">Annuleren</button>' : ""}</div>`;
   $("bewaar").onclick = async () => {
     const body = { id: s.id, naam: $("f_naam").value.trim(), layout: $("f_layout").value, verversen_s: Number($("f_ververs").value), orientatie: $("f_or").value,
       thema: $("f_thema").value, dimmen: { aan: $("f_dim").value === "1", van: "23:00", tot: "07:00", helderheid: 25 }, privacy: $("f_priv").checked,

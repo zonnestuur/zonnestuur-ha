@@ -12,7 +12,7 @@
  *
  * Optioneel bij elke kaart: entity: sensor.zonnestuur
  */
-const ZS_VERSION = "1.14.0";
+const ZS_VERSION = "1.15.0";
 // Waar dit bestand vandaan kwam (bij het laden uit de foutmelding-stapel gelezen: werkt ook als script-module)
 const ZS_SRC = (() => { try { throw new Error("zs"); } catch (e) { const m = String(e.stack || "").match(/(https?:\/\/[^\s)"']*?zonnestuur-cards\.js)/); return m ? m[1] : ""; } })();
 
@@ -447,7 +447,8 @@ const ZS_HUB_CSS = `
     box-shadow: 0 -18px 40px -26px rgba(40,30,10,.45); }
   .hub.sfeer.donker .onder { box-shadow: 0 -18px 40px -22px rgba(0,0,0,.9); }
   .hub.sfeer .regelt { text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
-  .hub.sfeer .brand, .hub.sfeer .clock { text-shadow: 0 0 14px var(--bg), 0 0 4px var(--bg); }
+  .hub.sfeer .clock { background: var(--vlak); padding: .38em .7em; border-radius: 99px; text-shadow: none; }
+  .hub.sfeer .brand { text-shadow: 0 0 14px var(--bg), 0 0 4px var(--bg); }
   .hub.sfeer.dicht .sfeerbeeld { height: 62%; }
 `;
 const ZS_HUB_ICON = {
@@ -870,7 +871,7 @@ class ZonnestuurHubCard extends HTMLElement {
       sfeer ? "sfeer" : "", lite ? "lite" : "", dicht ? "dicht" : ""].filter(Boolean).join(" ");
     const uur = new Date().getHours();
     const groet = cf.begroeting ? `<span class="groet">${uur < 6 ? "Goedenacht" : uur < 12 ? "Goedemorgen" : uur < 18 ? "Goedemiddag" : "Goedenavond"}${cf.wie ? ", " + zsEsc(cf.wie) : ""}</span>` : "";
-    const logo = `<svg class="logo" viewBox="0 0 48 48" fill="none" stroke="#f2a024" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M11 33a13 13 0 0 1 26 0"/><path d="M24 7v5M8.5 13.5l3.5 3.5M39.5 13.5 36 17M3 33h5M40 33h5"/><path d="M7 39h34" stroke-opacity=".55"/></svg>`;
+    const logo = `<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="zslg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf5c"/><stop offset="1" stop-color="#ff8a00"/></linearGradient></defs><circle cx="16" cy="16" r="7" fill="url(#zslg)"/><path d="M16 3v3M16 26v3M3 16h3M26 16h3M6.8 6.8l2.1 2.1M23.1 23.1l2.1 2.1M6.8 25.2l2.1-2.1M23.1 8.9l2.1-2.1" fill="none" stroke="#f79a1c" stroke-width="2.2" stroke-linecap="round"/></svg>`;
     const top = `<div class="top"><span class="brand">${logo}${groet || "Zonnestuur"}${(a.save || {}).month > 0.5 && cf.besparing !== false ? `<em class="sv">${zsEur(a.save.month)} bespaard deze maand</em>` : ""}</span><span class="tr">${this._radioPill()}${this._radioKnopHtml()}<span class="clock">${clock}</span></span></div>`;
     if (zsNacht(cf.nacht_van, cf.nacht_tot)) {
       // Nachtstand: gedimd en warm, alleen de klok en wanneer het goedkoop is.

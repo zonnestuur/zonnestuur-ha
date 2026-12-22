@@ -192,8 +192,8 @@ label.check-row > input[type="checkbox"]:not([hidden])::after { width: 22px !imp
   transform: none !important; opacity: 1 !important; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); transition: transform .15s !important; }
 label.check-row > input[type="checkbox"]:not([hidden]):checked { background: var(--zs-groen, #16a34a) !important; box-shadow: none; }
 label.check-row > input[type="checkbox"]:not([hidden]):checked::after { transform: translateX(18px) !important; }
-label.check-row:has(> input[type="checkbox"]:not([hidden])) { display: block !important; position: relative; padding: 6px 62px 6px 0 !important; min-height: 40px; }
-label.check-row:has(> input[type="checkbox"]:not([hidden])) > input[type="checkbox"] { position: absolute !important; right: 0; top: 6px; margin: 0 !important; }
+label.check-row:not([hidden]):has(> input[type="checkbox"]:not([hidden])) { display: block !important; position: relative; padding: 6px 62px 6px 0 !important; min-height: 40px; }
+label.check-row:not([hidden]):has(> input[type="checkbox"]:not([hidden])) > input[type="checkbox"] { position: absolute !important; right: 0; top: 6px; margin: 0 !important; }
 
 /* ===== 0.90: vaste kleuren per soort stroom (overal hetzelfde: app, grafieken, huis, scherm aan de muur) ==========
    zon = amber, van het net = blauw, terugleveren = groen, batterij = turkoois, auto = paars, huis = grijs.
@@ -428,3 +428,15 @@ details.gevorderd:not(.meer-inst)[open] > summary::after { transform: rotate(-13
 /* 0.132: groene tekst op een groen vlakje goed leesbaar in het lichte thema (minstens 4,5:1) */
 :root[data-theme="light"] :is(.lbl.groen, .actief, .vr-prijs.ok) { color: #0c5a38; }
 :root[data-theme="light"] .st.ok, :root[data-theme="light"] .st.good { color: #0c5a38; }
+
+/* 0.133: uitklappers met een net pijltje in plaats van het zwarte driehoekje van de browser (alleen waar een pagina geen eigen teken heeft) */
+summary { list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='M3 1.2l4 3.8-4 3.8' fill='none' stroke='%23818b98' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+details[open] > summary { list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='M2 3l4 4 4-4' fill='none' stroke='%23818b98' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+/* 0.133: de schakelaar werkt op elke pagina hetzelfde, ook waar het vakje van de browser stond */
+label.check-row > input[type="checkbox"]:not([hidden]), .schakel > input { appearance: none; display: inline-grid; align-items: center; cursor: pointer; }
+label.check-row > input[type="checkbox"]:not([hidden])::after, .schakel > input::after { content: ""; display: block; }
+.schakel { display: inline-flex; flex: none; }
+.schakel > input { width: 46px; min-width: 46px; min-height: 28px; height: 28px; margin: 0; padding: 0 3px; border: 0; border-radius: 99px; background: color-mix(in srgb, var(--zs-ink) 16%, transparent); flex: none; transition: background-color .25s ease; }
+.schakel > input::after { width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); transition: transform .45s var(--zs-veer); }
+.schakel > input:checked { background: var(--zs-knop); } .schakel > input:checked::after { transform: translateX(18px); }
+@media (prefers-reduced-motion: reduce) { .schakel > input, .schakel > input::after { transition: none; } }

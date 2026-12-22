@@ -1,4 +1,4 @@
-/* Interactieve tekening per apparaat (0.121). Eigen platte stijl met inktlijn, zoals het huis.
+/* Interactieve tekening per apparaat (0.121). Productbeeld: licht, schaduw en materiaal, zonder omlijning (0.133).
    zsBeeld.html(d, s, {groot}) geeft de tekening; zsBeeld.bind(el, d, s, {mode}) maakt de onderdelen aantikbaar:
    een tik op een onderdeel (buitenunit, vat, display, trommel, stekker …) toont wat er nu gebeurt, met een knop om bij te sturen.
    De tekening beweegt mee met het echte apparaat: ventilator draait, water stroomt, trommel draait, stroom loopt door de kabel. */
@@ -6,28 +6,28 @@
   const CSS = `
 .zb{position:relative;width:100%;max-width:520px;margin:0 auto;-webkit-tap-highlight-color:transparent}
 .zb svg{display:block;width:100%;height:auto;overflow:visible}
-.zb .ink{stroke:var(--zs-ink,#1f2937);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.zb .romp{fill:var(--zs-kaart,#fff)} .zb .romp2{fill:var(--zs-vlak2,#eef1f4)} .zb .zacht{fill:var(--zs-vlak2,#eef1f4);stroke:none}
-.zb .grond{stroke:var(--zs-ink,#1f2937);stroke-opacity:.25;stroke-width:2;stroke-linecap:round}
-.zb .schaduw{fill:var(--zs-ink,#1f2937);opacity:.07}
-.zb .warm{stroke:#f97316} .zb .koud{stroke:#38bdf8} .zb .vloei{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:2 12;opacity:0}
+.zb .rand{stroke:#0f172a;stroke-opacity:.13;stroke-width:1}
+.zb .vloer{fill:var(--zs-ink,#1f2937);opacity:.05}
+.zb .snoer{fill:none;stroke:#7b8796;stroke-width:3;stroke-linecap:round}
+.zb .buis{fill:none;stroke:#59646f;stroke-width:9;stroke-linecap:round;stroke-linejoin:round} .zb .buis.dun{stroke:#c98a5b;stroke-width:4.5} .zb .buis.dun.koel{stroke:#8ea0b3}
+.zb .warm{stroke:#ff9a4d} .zb .koud{stroke:#63c3f5} .zb .vloei{fill:none;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:2 12;opacity:0}
+.zb .disptekst{fill:#eaf6ff;font:650 13px/1 "Inter Tight",Inter,system-ui,sans-serif;letter-spacing:.01em}
+.zb .hot .raak{fill:transparent} .zb .hot .ring{fill:var(--zs-kaart,#fff);fill-opacity:.55;stroke:var(--zs-ink,#1f2937);stroke-opacity:.28;stroke-width:1;transition:fill-opacity .2s}
+.zb .hot .kern{fill:var(--zs-amber,#f59e0b)} .zb .hot:hover .ring,.zb .hot:focus-visible .ring,.zb .hot.open .ring{fill-opacity:1;stroke:var(--zs-amber,#f59e0b);stroke-opacity:1;stroke-width:1.8}
+.zb .led{fill:#8793a1} .zb.erin .led{fill:#4db8f5} .zb.aan .led{fill:#34d17a;animation:zbGloei 1.4s ease-in-out infinite}
+.zb .cel{fill:#2cc3a5} .zb .cel.leeg{fill:#fff;fill-opacity:.09} .zb.aan .cel.top{animation:zbGloei 1.6s ease-in-out infinite}
+.zb .mast{fill:none;stroke:var(--zs-ink2,#64748b);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .zb.aan .vloei{opacity:.9;animation:zbVloei 1.1s linear infinite}
 .zb .blad{transform-box:fill-box;transform-origin:center}
 .zb.aan .blad{animation:zbDraai var(--zb-snel,1.4s) linear infinite}
 .zb.aan .trommel{transform-box:fill-box;transform-origin:center;animation:zbDraai 2.4s linear infinite}
-.zb .gloei{opacity:.12;transition:opacity .6s} .zb.aan .gloei{opacity:1;animation:zbGloei 1.8s ease-in-out infinite}
+.zb .gloei{opacity:.18;transition:opacity .6s} .zb.aan .gloei{opacity:1;animation:zbGloei 1.8s ease-in-out infinite}
 .zb .damp{opacity:0} .zb.aan .damp{animation:zbDamp 3s ease-in infinite} .zb.aan .damp.b{animation-delay:1s} .zb.aan .damp.c{animation-delay:2s}
 .zb .vonk{opacity:0} .zb.aan .vonk{opacity:1;animation:zbVonk 1.6s linear infinite}
 .zb .lucht{opacity:0} .zb.aan .lucht{animation:zbLucht 2.2s ease-in-out infinite} .zb.aan .lucht.b{animation-delay:.7s} .zb.aan .lucht.c{animation-delay:1.4s}
-.zb .golf{transform-box:fill-box;animation:zbGolf 6s linear infinite} .zb:not(.aan) .golf{animation-duration:14s}
-.zb .disp{fill:#0f172a} .zb .disptekst{fill:#a7f3d0;font:700 13px/1 "Inter Tight",Inter,system-ui,sans-serif;letter-spacing:.02em}
 .zb .label{font:700 15px/1 "Inter Tight",Inter,system-ui,sans-serif;fill:var(--zs-ink,#1f2937)}
-.zb .label.wit{fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.25);stroke-width:3px}
 .zb .klein{font:600 11px/1 Inter,system-ui,sans-serif;fill:var(--zs-ink2,#475569)}
 .zb .hot{cursor:pointer;outline:none}
-.zb .hot .ring{fill:var(--zs-amber,#f59e0b);opacity:.8} .zb .hot .puls{fill:none;stroke:var(--zs-amber,#f59e0b);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:zbHint 2.4s ease-out infinite}
-.zb .hot:hover .ring,.zb .hot:focus-visible .ring{opacity:1;filter:drop-shadow(0 0 4px var(--zs-amber,#f59e0b))}
-.zb .hot.open .ring{fill:var(--zs-ink,#1f2937)}
 .zb-bel{position:absolute;z-index:5;max-width:min(300px,86%);padding:12px 14px 12px;border-radius:16px;background:var(--zs-kaart,#fff);color:var(--zs-ink,#1f2937);
   box-shadow:0 12px 34px -12px rgba(15,23,42,.45),0 0 0 1px var(--zs-lijn,rgba(0,0,0,.08));font-size:14px;line-height:1.4;animation:zbIn .22s cubic-bezier(.2,.9,.3,1.2)}
 .zb-bel b{display:block;font-size:15px;margin-bottom:3px}
@@ -35,26 +35,17 @@
 .zb-bel button{font:600 13px Inter,system-ui,sans-serif;padding:7px 11px;border-radius:99px;border:0;background:var(--zs-vlak2,#eef1f4);color:inherit;cursor:pointer}
 .zb-bel button.hoofd{background:var(--zs-knop,#f59e0b);color:var(--zs-knop-tekst,#1f1300)}
 .zb-bel .dicht{position:absolute;top:6px;right:8px;background:none;padding:4px 6px;font-size:16px;line-height:1}
-.zb-hint{position:absolute;left:50%;bottom:-16px;z-index:2;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--surface,#fff) 82%,transparent);translate:-50% 0;font-size:12px;color:var(--zs-ink2,#475569);white-space:nowrap;pointer-events:none;opacity:.85}
+.zb.auto .zb-hint{bottom:auto;top:-10px}
+.zb-hint{position:absolute;left:50%;bottom:-16px;z-index:2;padding:2px 9px;border-radius:99px;background:var(--zs-kaart,#fff);box-shadow:0 0 0 1px var(--zs-lijn,rgba(0,0,0,.08));translate:-50% 0;font-size:12px;color:var(--zs-ink2,#475569);white-space:nowrap;pointer-events:none;opacity:.85}
 @keyframes zbDraai{to{transform:rotate(360deg)}}
 @keyframes zbVloei{to{stroke-dashoffset:-14}}
 @keyframes zbGloei{0%,100%{opacity:.75}50%{opacity:1}}
 @keyframes zbDamp{0%{opacity:0;transform:translateY(6px)}30%{opacity:.7}100%{opacity:0;transform:translateY(-18px)}}
 @keyframes zbVonk{0%{offset-distance:0%}100%{offset-distance:100%}}
 @keyframes zbLucht{0%{opacity:0;transform:translateY(-4px)}40%{opacity:.8}100%{opacity:0;transform:translateY(14px)}}
-@keyframes zbGolf{to{transform:translateX(-40px)}}
-@keyframes zbHint{0%{transform:scale(1);opacity:.8}70%,100%{transform:scale(2.3);opacity:0}}
 @keyframes zbIn{from{opacity:0;transform:translateY(6px) scale(.97)}}
-.zb .lak{fill:color-mix(in srgb,var(--e-auto,#8b5cf6) 52%,var(--zs-kaart,#fff))} .zb .ruit{fill:color-mix(in srgb,#7dd3fc 45%,var(--zs-kaart,#fff))}
-.zb .wiel{fill:var(--zs-ink,#1f2937)} .zb .naaf{fill:var(--zs-vlak2,#e5e7eb)}
-.zb .accu-bg{fill:var(--zs-vlak2,#eef1f4);stroke:var(--zs-ink,#1f2937);stroke-width:1.5}
 .zb .accu-vol{fill:var(--e-auto,#8b5cf6)} .zb.aan .accu-vol{animation:zbGloei 2.2s ease-in-out infinite}
-.zb .accu-bij{fill:url(#zbArc);opacity:.6}
-.zb .led{fill:#94a3b8} .zb.erin .led{fill:#38bdf8} .zb.aan .led{fill:#22c55e;animation:zbGloei 1.4s ease-in-out infinite}
 .zb .bliksem{opacity:0} .zb.aan .bliksem{opacity:1;animation:zbGloei 1.4s ease-in-out infinite}
-.zb .lamp-v{fill:#fde68a;opacity:.25} .zb.aan .lamp-v{opacity:.9}
-.zb .cel{fill:var(--e-bat,#14b8a6)} .zb .cel.leeg{fill:var(--zs-vlak2,#eef1f4)} .zb.aan .cel.top{animation:zbGloei 1.6s ease-in-out infinite}
-.zb .mast{fill:none;stroke:var(--zs-ink,#1f2937);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 @media (prefers-reduced-motion:reduce){.zb *,.zb-bel{animation:none!important}}
 `;
   function stijl() {
@@ -87,9 +78,8 @@
     return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * f)).join(",")})`;
   }
   function hot(id, x, y, label) {
-    return `<g class="hot" data-hot="${id}" tabindex="0" role="button" aria-label="${esc(label)}"><circle class="puls" cx="${x}" cy="${y}" r="7"/><circle class="ring" cx="${x}" cy="${y}" r="7"/><path d="M${x - 2.6} ${y}h5.2M${x} ${y - 2.6}v5.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g>`;
+    return `<g class="hot" data-hot="${id}" tabindex="0" role="button" aria-label="${esc(label)}"><circle class="raak" cx="${x}" cy="${y}" r="15"/><circle class="ring" cx="${x}" cy="${y}" r="6"/><circle class="kern" cx="${x}" cy="${y}" r="2.7"/></g>`;
   }
-  function grond(x1, x2) { return `<ellipse class="schaduw" cx="${(x1 + x2) / 2}" cy="146" rx="${(x2 - x1) / 2}" ry="5"/><path class="grond" d="M8 146H312"/>`; }
 
   // ---------- teksten bij de onderdelen ----------
   function info(d, s) {
@@ -141,154 +131,160 @@
     return k[soort === "was" || soort === "droger" || soort === "vaat" ? "machine" : soort];
   }
 
-  // ---------- tekeningen (viewBox 320×160, grond op 146) ----------
+  // ---------- tekeningen (0.133): productbeeld zonder omlijning, licht van linksboven (viewBox 320×160, grond op 146) ----------
+  // kleurverlopen per tekening; p = eigen voorvoegsel, zodat tekeningen elkaars verlopen niet lenen
+  const vid = (d) => "zb" + String(d.id || "x").replace(/[^a-z0-9]/gi, "");
+  const lg = (id, stops, xy) => `<linearGradient id="${id}" ${xy || 'x1="0" y1="0" x2="1" y2="0"'}>${stops.map(([o, k, a]) => `<stop offset="${o}" stop-color="${k}"${a != null ? ` stop-opacity="${a}"` : ""}/>`).join("")}</linearGradient>`;
+  const NEER = 'x1="0" y1="0" x2="0" y2="1"', SCHUIN = 'x1="0" y1="0" x2="1" y2="1"';
+  const verf = (p) => lg(p + "W", [[0, "#e6eaef"], [.18, "#ffffff"], [.62, "#f3f5f8"], [1, "#c6ced8"]])
+    + lg(p + "V", [[0, "#ffffff"], [1, "#d3dae2"]], NEER)
+    + lg(p + "D", [[0, "#38414e"], [1, "#161b23"]], NEER)
+    + lg(p + "G", [[0, "#46586b"], [.45, "#222d3a"], [1, "#141b24"]], SCHUIN)
+    + lg(p + "C", [[0, "#f8fafc"], [.5, "#aab4c0"], [1, "#e7ebf0"]], SCHUIN)
+    + `<radialGradient id="${p}S"><stop offset="0" stop-color="#05080d" stop-opacity=".42"/><stop offset="1" stop-color="#05080d" stop-opacity="0"/></radialGradient>`;
+  const schaduw = (p, cx, rx, y) => `<ellipse class="vloer" cx="${cx}" cy="${y || 146}" rx="${rx}" ry="${Math.max(4, rx * .055).toFixed(1)}"/><ellipse cx="${cx}" cy="${y || 146}" rx="${rx}" ry="${Math.max(4, rx * .055).toFixed(1)}" fill="url(#${p}S)"/>`;
+  const contact = (p, x, y) => `<rect x="${x - 15}" y="${y - 15}" width="30" height="30" rx="7" fill="url(#${p}V)" class="rand"/><circle cx="${x}" cy="${y}" r="9.5" fill="#dfe4ea"/><circle cx="${x}" cy="${y}" r="9.5" fill="none" class="rand"/><circle cx="${x - 3.8}" cy="${y}" r="1.7" fill="#39424e"/><circle cx="${x + 3.8}" cy="${y}" r="1.7" fill="#39424e"/>`;
+  const snoer = (pad) => `<path d="${pad}" class="snoer"/>`;
+  const zonnetje = (p, x, y, r, dim) => `<g${dim ? ` opacity="${dim}"` : ""}><defs><radialGradient id="${p}Z"><stop offset="0" stop-color="#ffd45c" stop-opacity=".55"/><stop offset="1" stop-color="#ffd45c" stop-opacity="0"/></radialGradient></defs><circle cx="${x}" cy="${y}" r="${r * 2.1}" fill="url(#${p}Z)"/><circle cx="${x}" cy="${y}" r="${r}" fill="#ffc53d"/><circle cx="${x - r * .28}" cy="${y - r * .3}" r="${r * .55}" fill="#ffe08a" opacity=".55"/></g>`;
+  const damp = (x, y) => ["", " b", " c"].map((k, i) => `<path class="damp${k}" d="M${x + i * 11} ${y}q-4-6 0-11t0-11" fill="none" stroke="var(--zs-ink2,#94a3b8)" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>`).join("");
+
+  // vat of boiler: wit geëmailleerd, met een kijkglas dat laat zien hoe vol warm water hij zit
+  function vat(p, x, y, w, h, t, f, aan) {
+    const mx = x + w / 2, gy = y + 24, gh = h - 48, wy = gy + gh * (1 - f), kleur = waterKleur(t);
+    return `<defs><clipPath id="${p}K"><rect x="${x + 13}" y="${gy}" width="9" height="${gh}" rx="4.5"/></clipPath>${lg(p + "H", [[0, kleur], [1, kleur, .72]], `gradientUnits="userSpaceOnUse" x1="0" y1="${gy}" x2="0" y2="${gy + gh * 1.5}"`)}</defs>
+<path d="M${x + 14} ${y + h - 6}v10M${x + w - 14} ${y + h - 6}v10" stroke="#6b7684" stroke-width="5" stroke-linecap="round"/>
+<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="20" fill="url(#${p}W)" class="rand"/>
+<path d="M${x + 1} ${y + 17}H${x + w - 1}M${x + 1} ${y + h - 17}H${x + w - 1}" stroke="#0f172a" stroke-opacity=".08" stroke-width="1.2"/>
+<rect x="${x + 13}" y="${gy}" width="9" height="${gh}" rx="4.5" fill="#1b2430"/>
+<g clip-path="url(#${p}K)"><rect class="peil" x="${x + 13}" y="${wy.toFixed(1)}" width="9" height="${(gy + gh - wy + 2).toFixed(1)}" fill="url(#${p}H)"/></g>
+<rect x="${mx - 8}" y="${y + h * .3}" width="${w / 2}" height="22" rx="7" fill="url(#${p}G)"/><text class="disptekst" x="${mx - 8 + w / 4}" y="${y + h * .3 + 15.5}" text-anchor="middle">${t != null ? nl(t) + "°" : "–"}</text>
+<circle class="gloei" cx="${mx - 8 + w / 4}" cy="${y + h * .3 + 36}" r="3" fill="#ff8a3d"/>`;
+  }
+
   function warmtepomp(d, s) {
-    const i = info(d, s), w = d.water_c, f = w != null ? Math.max(.12, Math.min(.95, (w - 15) / 45)) : .55;
-    const vy = 30, vh = 112, wy = vy + vh * (1 - f), kleur = waterKleur(w);
+    const i = info(d, s), p = vid(d), w = d.water_c, f = w != null ? Math.max(.12, Math.min(.95, (w - 15) / 45)) : .55;
     const snel = i.kw > 0.1 ? Math.max(.35, 1.6 - i.kw * .35) : 1.4;
-    return `<svg viewBox="0 0 320 160" style="--zb-snel:${snel.toFixed(2)}s">
-${grond(14, 290)}
-<defs><clipPath id="zbVat${d.id}"><rect x="208" y="${vy}" width="74" height="${vh}" rx="30"/></clipPath></defs>
-<!-- leidingen -->
-<path class="ink" d="M124 84H170Q182 84 182 96V118Q182 128 194 128H208" fill="none" stroke-width="9" stroke="var(--zs-ink,#1f2937)"/>
-<path d="M124 84H170Q182 84 182 96V118Q182 128 194 128H208" fill="none" stroke="#fb923c" stroke-width="5"/>
-<path class="vloei warm" d="M124 84H170Q182 84 182 96V118Q182 128 194 128H208"/>
-<path class="ink" d="M124 112H160Q168 112 168 104V64Q168 52 180 52H208" fill="none" stroke-width="9" stroke="var(--zs-ink,#1f2937)"/>
-<path d="M124 112H160Q168 112 168 104V64Q168 52 180 52H208" fill="none" stroke="#7dd3fc" stroke-width="5"/>
-<path class="vloei koud" d="M208 52H180Q168 52 168 64V104Q168 112 160 112H124"/>
-<!-- buitenunit -->
-<rect class="romp ink" x="18" y="56" width="108" height="86" rx="14"/>
-<path class="ink" d="M26 142v4M118 142v4"/>
-<circle class="romp2 ink" cx="66" cy="99" r="32"/>
-<g class="blad"><path d="M66 99c-3-16 6-26 14-24-2 10-6 17-14 24zM66 99c14 8 15 22 7 25-6-8-8-16-7-25zM66 99c-13 8-27 3-27-5 10-2 18 0 27 5z" fill="var(--zs-ink2,#64748b)" opacity=".85"/><circle cx="66" cy="99" r="5" class="romp ink"/></g>
-<path d="M38 99a28 28 0 0 1 56 0M42 99a24 24 0 0 0 48 0" fill="none" stroke="var(--zs-ink,#1f2937)" stroke-opacity=".18" stroke-width="1.5"/>
-<rect class="zacht" x="102" y="66" width="16" height="66" rx="5"/>
-${[74, 84, 94, 104, 114, 124].map((y) => `<path d="M105 ${y}h10" stroke="var(--zs-ink,#1f2937)" stroke-opacity=".3" stroke-width="2" stroke-linecap="round"/>`).join("")}
-${i.buiten != null ? `<g><path d="M30 34a8 8 0 0 1 15-4 7 7 0 0 1 11 6H30z" class="romp ink" stroke-width="1.6"/><text class="klein" x="62" y="38">${nl(i.buiten)} °C buiten</text></g>` : ""}
-<!-- vat -->
-<rect class="romp ink" x="208" y="${vy}" width="74" height="${vh}" rx="30"/>
-<g clip-path="url(#zbVat${d.id})">
-  <g class="golf"><path d="M200 ${wy}q10-6 20 0t20 0t20 0t20 0t20 0t20 0V150H200z" fill="${kleur}"/></g>
-</g>
-<rect x="208" y="${vy}" width="74" height="${vh}" rx="30" fill="none" class="ink"/>
-<path d="M222 46v40" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/>
-<text class="label${f > .55 ? " wit" : ""}" x="245" y="${Math.min(vy + vh - 14, Math.max(wy + 22, 70))}" text-anchor="middle">${w != null ? nl(w) + "°" : "?"}</text>
-<path class="damp" d="M236 22q-4-6 0-11t0-11" fill="none" stroke="var(--zs-ink2,#94a3b8)" stroke-width="2" stroke-linecap="round"/>
-<path class="damp b" d="M248 22q-4-6 0-11t0-11" fill="none" stroke="var(--zs-ink2,#94a3b8)" stroke-width="2" stroke-linecap="round"/>
-<path class="damp c" d="M260 22q-4-6 0-11t0-11" fill="none" stroke="var(--zs-ink2,#94a3b8)" stroke-width="2" stroke-linecap="round"/>
-${hot("unit", 26, 64, "Buitenunit")}${hot("vat", 276, 38, "Het vat")}${hot("pijp", 182, 108, "Wat hij van plan is")}
+    const heen = "M124 84H166Q178 84 178 72Q178 60 190 60H210", terug = "M210 124H190Q178 124 178 116Q178 108 166 108H124";
+    return `<svg viewBox="0 0 320 160" style="--zb-snel:${snel.toFixed(2)}s"><defs>${verf(p)}</defs>
+${schaduw(p, 72, 72)}${schaduw(p, 245, 52)}
+<path d="${heen}" class="buis"/><path d="${terug}" class="buis"/>
+<path class="vloei warm" d="${heen}"/><path class="vloei koud" d="${terug}"/>
+<path d="M32 138v7M112 138v7" stroke="#4b5563" stroke-width="8" stroke-linecap="round"/>
+<rect x="16" y="52" width="112" height="89" rx="10" fill="url(#${p}V)" class="rand"/>
+<path d="M17 64H127" stroke="#0f172a" stroke-opacity=".08"/>
+<circle cx="62" cy="101" r="34" fill="url(#${p}D)"/>
+<g class="blad">${[0, 120, 240].map((a) => `<path transform="rotate(${a} 62 101)" d="M62 98C56 88 58 74 70 72C80 74 78 90 65 99Z" fill="#8c98a7"/>`).join("")}<circle cx="62" cy="101" r="30" fill="none"/></g>
+<circle cx="62" cy="101" r="6" fill="#cbd3dc"/>
+<g fill="none" stroke="#e9edf2" stroke-opacity=".34" stroke-width="1.1"><circle cx="62" cy="101" r="13"/><circle cx="62" cy="101" r="20"/><circle cx="62" cy="101" r="27"/></g><circle cx="62" cy="101" r="34" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/>
+${[76, 84, 92, 100, 108, 116, 124].map((y) => `<path d="M105 ${y}h14" stroke="#0f172a" stroke-opacity=".2" stroke-width="2.2" stroke-linecap="round"/>`).join("")}
+${i.buiten != null ? `<text class="klein" x="17" y="42">${nl(i.buiten)} °C buiten</text>` : ""}
+${damp(236, 20)}
+${vat(p, 208, 24, 74, 118, w, f, i.aan)}
+${hot("unit", 116, 62, "Buitenunit")}${hot("vat", 270, 38, "Het vat")}${hot("pijp", 178, 72, "Wat hij van plan is")}
 </svg>`;
   }
 
   function boiler(d, s) {
-    const i = info(d, s), w = d.water_c, f = w != null ? Math.max(.12, Math.min(.95, (w - 15) / 50)) : .6;
-    const vy = 14, vh = 128, wy = vy + vh * (1 - f), kleur = waterKleur(w);
-    const zon = /zon/.test(d.reason || "");
-    return `<svg viewBox="0 0 320 160">
-${grond(110, 230)}
-<defs><clipPath id="zbBoil${d.id}"><rect x="128" y="${vy}" width="84" height="${vh}" rx="34"/></clipPath></defs>
-<rect class="romp ink" x="128" y="${vy}" width="84" height="${vh}" rx="34"/>
-<g clip-path="url(#zbBoil${d.id})"><g class="golf"><path d="M118 ${wy}q10-6 20 0t20 0t20 0t20 0t20 0t20 0V150H118z" fill="${kleur}"/></g></g>
-<rect x="128" y="${vy}" width="84" height="${vh}" rx="34" fill="none" class="ink"/>
-<path d="M142 34v50" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/>
-<path class="gloei" d="M146 128l8-8 8 8 8-8 8 8 8-8 8 8" fill="none" stroke="#f97316" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="label${f > .45 ? " wit" : ""}" x="170" y="${Math.min(vy + vh - 26, Math.max(wy + 24, 60))}" text-anchor="middle">${w != null ? nl(w) + "°" : ""}</text>
-<path class="ink" d="M212 34h34v-8" fill="none" stroke-width="6" stroke="var(--zs-ink,#1f2937)"/><path d="M212 34h34v-8" fill="none" stroke="#e2e8f0" stroke-width="3"/>
-<path class="romp ink" d="M238 18h22v8h-22z"/><path class="damp" d="M250 46q-3 5 0 9" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
-<!-- stroom: zon of stekker -->
-${zon ? `<g><circle cx="58" cy="44" r="16" fill="#fcd34d" class="ink"/>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => { const r = a * Math.PI / 180; return `<path d="M${(58 + Math.cos(r) * 22).toFixed(1)} ${(44 + Math.sin(r) * 22).toFixed(1)}L${(58 + Math.cos(r) * 29).toFixed(1)} ${(44 + Math.sin(r) * 29).toFixed(1)}" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>`; }).join("")}</g>`
-      : `<g><rect class="romp ink" x="40" y="96" width="34" height="42" rx="8"/><circle cx="51" cy="113" r="2.5" fill="var(--zs-ink,#1f2937)"/><circle cx="63" cy="113" r="2.5" fill="var(--zs-ink,#1f2937)"/></g>`}
-<path id="zbKab${d.id}" d="${zon ? "M74 54Q110 70 128 112" : "M74 118Q104 118 128 122"}" fill="none" stroke="var(--zs-ink,#1f2937)" stroke-width="3" stroke-linecap="round" stroke-dasharray="${zon ? "4 7" : "0"}"/>
-<circle class="vonk" r="4" fill="#facc15" style="offset-path:path('${zon ? "M74 54Q110 70 128 112" : "M74 118Q104 118 128 122"}')"/>
-${hot("vat", 204, 24, "De boiler")}${hot("element", 194, 128, "Verwarming")}${hot("kraan", 260, 22, "Wekelijks heet")}${hot("plan", 58, zon ? 76 : 90, "Wat hij van plan is")}
+    const i = info(d, s), p = vid(d), w = d.water_c, f = w != null ? Math.max(.12, Math.min(.95, (w - 15) / 50)) : .6;
+    const zon = /zon/.test(d.reason || ""), pad = zon ? "M70 58C92 84 104 104 126 108" : "M73 112C94 112 104 112 126 112";
+    return `<svg viewBox="0 0 320 160"><defs>${verf(p)}</defs>
+${schaduw(p, 168, 64)}
+<path d="M156 18V6H262" class="buis dun"/><path d="M182 18V13H262" class="buis dun koel"/>
+${snoer(pad)}<circle class="vonk" r="3.4" fill="#ffc53d" style="offset-path:path('${pad}')"/><circle class="vonk" r="3.4" fill="#ffc53d" style="offset-path:path('${pad}');animation-delay:.8s"/>
+${zon ? zonnetje(p, 56, 42, 15) : contact(p, 58, 112)}
+${vat(p, 126, 16, 86, 126, w, f, i.aan)}
+${hot("vat", 198, 32, "De boiler")}${hot("element", 198, 122, "Verwarming")}${hot("kraan", 250, 10, "Wekelijks heet")}${hot("plan", 58, zon ? 74 : 86, "Wat hij van plan is")}
 </svg>`;
   }
 
   function machine(d, s) {
-    const i = info(d, s), soort = soortVan(d);
-    const disp = i.aan ? "AAN" : d.next_ready ? tijd(d.next_ready) : "--:--";
-    const vaat = soort === "vaat";
-    return `<svg viewBox="0 0 320 160">
-${grond(96, 224)}
-<rect class="romp ink" x="102" y="14" width="116" height="128" rx="14"/>
-<path class="ink" d="M102 42H218" fill="none"/>
-<rect class="disp" x="140" y="21" width="52" height="15" rx="4"/><text class="disptekst" x="166" y="33" text-anchor="middle">${esc(disp)}</text>
-<circle class="romp2 ink" cx="118" cy="28" r="6"/><circle cx="204" cy="28" r="3" fill="${i.aan ? "#22c55e" : "var(--zs-ink2,#94a3b8)"}"/>
-${vaat ? `<rect class="romp2 ink" x="114" y="52" width="92" height="80" rx="8"/><path class="ink" d="M126 62h68" fill="none"/>
-  <g class="lucht"><path d="M134 80v14M150 76v18M166 80v14M182 76v18" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/></g>
-  <g class="lucht b"><path d="M142 98v14M158 94v18M174 98v14M190 94v14" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/></g>`
-      : `<circle class="romp2 ink" cx="160" cy="92" r="38"/><circle cx="160" cy="92" r="29" fill="${soort === "droger" ? "#fde68a" : "#bae6fd"}" class="ink" stroke-width="1.5"/>
-  <g class="trommel"><circle cx="160" cy="92" r="29" fill="none"/><path d="M146 84q6-8 14-2t12 8q-6 8-14 4t-12-10z" fill="${soort === "droger" ? "#f472b6" : "#818cf8"}" opacity=".9"/><path d="M152 104q8-2 12 2t10 0q-2 8-10 6t-12-8z" fill="${soort === "droger" ? "#34d399" : "#f472b6"}" opacity=".9"/></g>
-  <path d="M140 74a26 26 0 0 1 22-10" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>
-  ${soort === "droger" ? `<path class="damp" d="M232 60q-4-6 0-11t0-11" fill="none" stroke="var(--zs-ink2,#94a3b8)" stroke-width="2" stroke-linecap="round"/><path class="damp b" d="M244 60q-4-6 0-11t0-11" fill="none" stroke="var(--zs-ink2,#94a3b8)" stroke-width="2" stroke-linecap="round"/>` : ""}`}
-<path d="M218 120Q250 120 258 134" fill="none" stroke="var(--zs-ink,#1f2937)" stroke-width="3" stroke-linecap="round"/>
-<rect class="romp ink" x="252" y="112" width="30" height="34" rx="7"/><circle cx="262" cy="127" r="2.3" fill="var(--zs-ink,#1f2937)"/><circle cx="272" cy="127" r="2.3" fill="var(--zs-ink,#1f2937)"/>
-<circle class="vonk" r="3.5" fill="#facc15" style="offset-path:path('M258 134Q250 120 218 120')"/>
-${hot("display", 230, 28, "Wanneer hij start")}${hot("deur", vaat ? 200 : 190, vaat ? 58 : 64, "Het apparaat")}${hot("stekker", 282, 112, "Stroom")}
+    const i = info(d, s), p = vid(d), soort = soortVan(d), vaat = soort === "vaat", droog = soort === "droger";
+    const disp = i.aan ? "AAN" : d.next_ready ? tijd(d.next_ready) : "KLAAR";
+    const pad = "M262 118C246 134 236 132 216 128";
+    return `<svg viewBox="0 0 320 160"><defs>${verf(p)}<radialGradient id="${p}T" cx=".38" cy=".3" r=".9"><stop offset="0" stop-color="#5a7288"/><stop offset=".55" stop-color="#25323f"/><stop offset="1" stop-color="#121920"/></radialGradient><clipPath id="${p}R"><circle cx="160" cy="92" r="27"/></clipPath></defs>
+${schaduw(p, 160, 82)}
+${snoer(pad)}<circle class="vonk" r="3.2" fill="#ffc53d" style="offset-path:path('${pad}')"/>${contact(p, 274, 106)}
+<path d="M112 140v5M208 140v5" stroke="#4b5563" stroke-width="7" stroke-linecap="round"/>
+<rect x="102" y="12" width="116" height="131" rx="9" fill="url(#${p}W)" class="rand"/>
+<path d="M102.5 40H217.5" stroke="#0f172a" stroke-opacity=".12"/>
+<circle cx="117" cy="26" r="7" fill="url(#${p}C)" class="rand"/><path d="M117 21v4" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>
+<rect x="134" y="17" width="58" height="18" rx="5" fill="url(#${p}G)"/><text class="disptekst" x="163" y="30.5" text-anchor="middle">${esc(disp)}</text>
+<circle class="stand" cx="205" cy="26" r="3" fill="${i.aan ? "#22c55e" : "#aeb7c2"}"/>
+${vaat ? `<rect x="110" y="46" width="100" height="84" rx="6" fill="url(#${p}V)" class="rand"/><rect x="128" y="54" width="64" height="6" rx="3" fill="url(#${p}C)" class="rand"/>
+<g fill="none" stroke="#38a9e8" stroke-width="2.6" stroke-linecap="round" opacity=".8"><path class="lucht" d="M140 84q10-9 20 0t20 0"/><path class="lucht b" d="M140 98q10-9 20 0t20 0"/><path class="lucht c" d="M140 112q10-9 20 0t20 0"/></g><path d="M110 134H210" stroke="#0f172a" stroke-opacity=".1"/>`
+      : `<circle cx="160" cy="92" r="38" fill="url(#${p}C)" class="rand"/><circle cx="160" cy="92" r="31" fill="#10161d"/><circle cx="160" cy="92" r="28" fill="url(#${p}T)"/>
+<g clip-path="url(#${p}R)"><g class="trommel"><circle cx="160" cy="92" r="28" fill="none"/><path d="M136 100C140 88 152 94 158 98S176 94 184 102C182 116 170 121 160 121S140 114 136 100Z" fill="${droog ? "#e9a15b" : "#6f8fd8"}"/><path d="M144 108C152 98 162 106 170 103S182 108 178 114C170 121 152 122 144 108Z" fill="${droog ? "#f4d9b0" : "#e7ecf5"}"/></g>${droog ? "" : `<path d="M130 106q8-4 15 0t15 0t15 0t15 0V124H130Z" fill="#59b7ee" opacity=".38"/>`}</g>
+<path d="M139 82A24 24 0 0 1 156 68" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3.4" stroke-linecap="round"/><rect x="191" y="84" width="6" height="16" rx="3" fill="#8f9ba9"/>${droog ? damp(230, 60) : ""}`}
+${hot("display", 218, 13, "Wanneer hij start")}${hot("deur", vaat ? 202 : 187, vaat ? 57 : 65, "Het apparaat")}${hot("stekker", 288, 92, "Stroom")}
 </svg>`;
   }
 
   function airco(d, s) {
-    return `<svg viewBox="0 0 320 160">
-<path class="grond" d="M8 146H312"/>
-<rect class="romp ink" x="70" y="26" width="180" height="56" rx="16"/><path class="ink" d="M84 66H236" fill="none"/>
-<path class="ink" d="M90 74H230" fill="none" stroke-width="3"/>
-<circle cx="230" cy="44" r="3" fill="${d.on ? "#22c55e" : "var(--zs-ink2,#94a3b8)"}"/>
-<g class="lucht"><path d="M110 92q-6 12 0 24M150 92q-6 12 0 24M190 92q-6 12 0 24M230 92q-6 12 0 24" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/></g>
-<g class="lucht b"><path d="M130 96q-6 12 0 24M170 96q-6 12 0 24M210 96q-6 12 0 24" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/></g>
-${hot("unit", 242, 30, "Airco")}${hot("plan", 78, 30, "Wat hij van plan is")}
+    const p = vid(d);
+    return `<svg viewBox="0 0 320 160"><defs>${verf(p)}</defs>
+<ellipse cx="160" cy="88" rx="92" ry="7" fill="url(#${p}S)" opacity=".6"/>
+<rect x="66" y="24" width="188" height="58" rx="14" fill="url(#${p}V)" class="rand"/><path d="M67 62H253" stroke="#0f172a" stroke-opacity=".09"/>
+<rect x="84" y="69" width="152" height="6" rx="3" fill="url(#${p}D)"/>
+<rect x="204" y="38" width="34" height="14" rx="5" fill="url(#${p}G)"/><circle cx="230" cy="45" r="2.4" fill="${d.on ? "#22c55e" : "#8c98a7"}"/>
+<g fill="none" stroke="#4fb4ec" stroke-width="2.8" stroke-linecap="round">${[106, 142, 178, 214].map((x, k) => `<path class="lucht${["", " b", " c", ""][k]}" d="M${x} 94q-8 12 0 22t0 20"/>`).join("")}</g>
+${hot("unit", 244, 32, "Airco")}${hot("plan", 78, 34, "Wat hij van plan is")}
 </svg>`;
   }
 
   function stekker(d, s) {
-    const i = info(d, s);
-    return `<svg viewBox="0 0 320 160">
-${grond(40, 290)}
-<rect class="romp ink" x="34" y="56" width="58" height="66" rx="14"/><circle class="romp2 ink" cx="63" cy="89" r="20"/>
-<circle cx="56" cy="89" r="3" fill="var(--zs-ink,#1f2937)"/><circle cx="70" cy="89" r="3" fill="var(--zs-ink,#1f2937)"/>
-<rect class="romp ink" x="88" y="78" width="26" height="22" rx="6"/>
-<path id="zbSt${d.id}" d="M114 89C160 89 160 124 206 124" fill="none" stroke="var(--zs-ink,#1f2937)" stroke-width="3.5" stroke-linecap="round"/>
-<circle class="vonk" r="4" fill="#facc15" style="offset-path:path('M114 89C160 89 160 124 206 124')"/>
-<circle class="vonk" r="4" fill="#facc15" style="offset-path:path('M114 89C160 89 160 124 206 124');animation-delay:.8s"/>
-<rect class="romp ink" x="206" y="66" width="88" height="76" rx="16"/>
-<path d="M255 82l-14 22h11l-4 18 15-24h-11z" fill="${i.aan ? "#facc15" : "var(--zs-vlak2,#e2e8f0)"}" class="ink" stroke-width="1.6"/>
-<text class="klein" x="250" y="60" text-anchor="middle">${i.aan ? nl(i.kw, 2) + " kW" : "uit"}</text>
-${hot("stekker", 86, 60, "Stopcontact")}${hot("apparaat", 288, 72, "Wat hij van plan is")}
+    const i = info(d, s), p = vid(d), pad = "M108 86C158 86 150 122 208 118";
+    return `<svg viewBox="0 0 320 160"><defs>${verf(p)}</defs>
+${schaduw(p, 250, 58)}
+<rect x="32" y="52" width="68" height="68" rx="14" fill="url(#${p}V)" class="rand"/><circle cx="66" cy="86" r="23" fill="#dbe1e8"/><circle cx="66" cy="86" r="23" fill="none" class="rand"/>
+${snoer(pad)}<rect x="52" y="70" width="58" height="32" rx="12" fill="url(#${p}W)" class="rand"/><circle class="gloei" cx="66" cy="86" r="3.4" fill="#22c55e"/>
+<circle class="vonk" r="3.4" fill="#ffc53d" style="offset-path:path('${pad}')"/><circle class="vonk" r="3.4" fill="#ffc53d" style="offset-path:path('${pad}');animation-delay:.8s"/>
+<rect x="206" y="54" width="88" height="90" rx="14" fill="url(#${p}W)" class="rand"/><rect x="216" y="64" width="68" height="24" rx="7" fill="url(#${p}G)"/><text class="disptekst" x="250" y="80.5" text-anchor="middle">${i.aan ? nl(i.kw, 2) + " kW" : "uit"}</text>
+<path d="M254 97l-13 19h9l-3 15 14-20h-9z" fill="${i.aan ? "#ffb52e" : "#c3ccd6"}"/>
+${hot("stekker", 94, 56, "Stopcontact")}${hot("apparaat", 286, 58, "Wat hij van plan is")}
 </svg>`;
   }
 
   // ---------- de auto met laadpaal (viewBox 400×160, past in het laadbeeld) ----------
   // i = {naam, soc, doel, km, laadt, erin, kw, klaar, plan[], need_kwh, prijs, zon, wie}
+  function wiel(p, x) {
+    return `<circle cx="${x}" cy="126" r="21" fill="#12161c"/><circle cx="${x}" cy="126" r="20.4" fill="none" stroke="#56616f" stroke-width=".9"/><circle cx="${x}" cy="126" r="15" fill="#20272f"/>
+<g fill="url(#${p}C)">${[0, 72, 144, 216, 288].map((a) => `<path transform="rotate(${a} ${x} 126)" d="M${x - 2.2} 123L${x - 4.6} 112.4A14.4 14.4 0 0 1 ${x + 4.6} 112.4L${x + 2.2} 123Z"/>`).join("")}<circle cx="${x}" cy="126" r="4.4"/></g><circle cx="${x}" cy="126" r="14.4" fill="none" stroke="#c4ccd6" stroke-width="1.3"/><circle cx="${x}" cy="126" r="1.7" fill="#3a434f"/>`;
+  }
   function auto(i) {
-    const soc = i.soc != null ? Math.max(0, Math.min(100, i.soc)) : null, doel = i.doel != null ? Math.max(0, Math.min(100, i.doel)) : null;
-    const kabel = i.erin ? "M58 90C82 146 102 128 112 98" : "M58 90C70 126 44 132 44 108";
-    return `<svg viewBox="0 0 400 160">
-<defs><pattern id="zbArc" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="var(--e-auto,#8b5cf6)"/></pattern></defs>
-<ellipse class="schaduw" cx="242" cy="147" rx="146" ry="6"/><path class="grond" d="M8 147H392"/>
+    const soc = i.soc != null ? Math.max(0, Math.min(100, i.soc)) : null, p = "zbAuto" + String(i.naam || "").replace(/[^a-z0-9]/gi, "");
+    const kabel = i.erin ? "M44 98C44 152 104 158 137 99" : "M44 98C44 132 62 132 60 108C59 96 60 92 60 88";
+    const romp = "M117 133C110 131 107 124 107 114C107 104 109 97 113 90C119 78 129 66 142 58C154 51 170 48 198 47C232 46 258 52 281 67L305 83C331 86 355 91 368 98C378 104 381 112 381 121C381 129 378 133 370 134L350 134A24 24 0 1 0 302 134L183 134A24 24 0 1 0 135 134Z";
+    return `<svg viewBox="0 0 400 160"><defs>${verf(p)}${lg(p + "L", [[0, "#f4f6f9"], [.42, "#eef1f5"], [.62, "#d3dae3"], [1, "#a9b4c2"]], NEER)}${lg(p + "R", [[0, "#3c4c5d"], [.5, "#1a232e"], [1, "#0f151c"]], NEER)}</defs>
+${schaduw(p, 244, 156, 147)}<ellipse cx="44" cy="147" rx="24" ry="4" fill="url(#${p}S)"/>
+${i.zon ? zonnetje(p, 44, 22, 10) : ""}
 <!-- laadpaal -->
-${i.zon ? `<g><circle cx="44" cy="20" r="10" fill="#fcd34d" class="ink" stroke-width="1.5"/>${[0, 60, 120, 180, 240, 300].map((a) => { const r = a * Math.PI / 180; return `<path d="M${(44 + Math.cos(r) * 14).toFixed(1)} ${(20 + Math.sin(r) * 14).toFixed(1)}L${(44 + Math.cos(r) * 19).toFixed(1)} ${(20 + Math.sin(r) * 19).toFixed(1)}" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>`; }).join("")}</g>` : ""}
-<rect class="romp ink" x="26" y="42" width="36" height="104" rx="11"/>
-<rect class="disp" x="32" y="52" width="24" height="15" rx="4"/><circle class="led" cx="44" cy="59.5" r="3.6"/>
-<path class="bliksem" d="M46 73l-6 9h5l-3 8 8-11h-5z" fill="#facc15" stroke="var(--zs-ink,#1f2937)" stroke-width=".8"/>
-<rect class="zacht" x="34" y="120" width="20" height="18" rx="5"/>
-<!-- kabel -->
-<path d="${kabel}" fill="none" stroke="var(--zs-ink,#1f2937)" stroke-width="4.5" stroke-linecap="round"/>
-<path d="${kabel}" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
-${i.erin ? "" : `<rect x="38" y="100" width="12" height="9" rx="2.5" class="romp ink" stroke-width="1.5"/>`}
-<circle class="vonk" r="3.6" fill="#facc15" style="offset-path:path('${kabel}')"/>
-<circle class="vonk" r="3.6" fill="#facc15" style="offset-path:path('${kabel}');animation-delay:.55s"/>
-<circle class="vonk" r="3.6" fill="#facc15" style="offset-path:path('${kabel}');animation-delay:1.1s"/>
+<rect x="39" y="96" width="10" height="51" rx="3" fill="url(#${p}D)"/>
+<rect x="24" y="46" width="40" height="58" rx="11" fill="url(#${p}V)" class="rand"/><rect x="29" y="51" width="30" height="48" rx="8" fill="url(#${p}G)"/>
+<rect class="led" x="36" y="58" width="16" height="3.4" rx="1.7"/><path class="bliksem" d="M46 69l-7.5 11h5.4l-2 9 8-12h-5.4z" fill="#ffc53d"/>
 <!-- auto -->
-<path class="lak ink" d="M104 126V104Q106 92 120 89L170 84Q186 66 210 58Q226 52 262 52H300Q322 53 338 66L362 86Q378 90 381 102L382 122Q382 128 375 128H342A22 22 0 0 0 298 128H184A22 22 0 0 0 140 128H112Q104 128 104 126Z"/>
-<path class="ruit ink" stroke-width="1.6" d="M186 84Q198 69 214 63Q228 59 254 59V84Z"/><path class="ruit ink" stroke-width="1.6" d="M262 59H296Q316 60 330 72L343 84H262Z"/>
-<path class="ink" d="M258 60V100" fill="none" stroke-width="1.6"/><path class="ink" d="M236 92h10M274 92h10" stroke-width="2.4"/>
-<rect x="368" y="94" width="12" height="8" rx="3" class="lamp-v ink" stroke-width="1.2"/><rect x="104" y="98" width="7" height="10" rx="2" fill="#f87171" class="ink" stroke-width="1.2"/>
-<rect x="110" y="93" width="8" height="9" rx="2" class="romp ink" stroke-width="1.3"/>
-<g transform="translate(196 96)"><rect class="romp ink" x="0" y="0" width="34" height="17" rx="4" stroke-width="1.5"/><rect class="ink" x="34" y="5" width="3.5" height="7" rx="1" fill="var(--zs-ink,#1f2937)"/>
-${soc != null ? `<rect class="accu-vol" x="3" y="3" width="${(28 * soc / 100).toFixed(1)}" height="11" rx="2"/>` : ""}<path class="bliksem" d="M19 2l-6 8h4l-2 6 7-9h-4z" fill="#facc15" stroke="var(--zs-ink,#1f2937)" stroke-width=".7"/></g>
-<circle class="wiel" cx="162" cy="128" r="18"/><circle class="naaf" cx="162" cy="128" r="7"/>
-<circle class="wiel" cx="320" cy="128" r="18"/><circle class="naaf" cx="320" cy="128" r="7"/>
-${hot("auto", 300, 50, "De auto")}${hot("accu", 214, 104, "De accu")}${hot("paal", 62, 46, "De laadpaal")}${hot("plan", 88, 132, "Wanneer hij laadt")}
+<path d="M135 134A24 24 0 0 1 183 134ZM302 134A24 24 0 0 1 350 134Z" fill="#0d1116"/>
+<path d="${romp}" fill="url(#${p}L)" class="rand"/>
+<path d="M181 125H304C303 128 302 131 302 134H183C183 131 182 128 181 125Z" fill="#1b222b"/>
+<path d="M107.5 118C108 129 112 133 118 133.500L135 134C135 130 136 126 137.5 123C127 123 117 122 107.5 118ZM381 119C370 123 358 124 347 123C349 126 350 130 350 134L370 134C378 133 381 129 381 119Z" fill="#1b222b"/>
+<path d="M137 82C141 71 149 63 160 58.500C171 54.5 184 53 200 53C230 53 252 58 272 70.500L291 83.500C290 84.5 288 85 285 85H141C138 85 136.5 84 137 82Z" fill="url(#${p}R)"/>
+<path d="M214 53H221L223 85H214ZM168 55.500L173 54.500L166 85H161Z" fill="#0b0f14"/>
+<path d="M228 54C246 56 259 62 272 70.500L291 83.500H276C262 70 246 60 228 54Z" fill="#fff" opacity=".13"/><path d="M178 54L198 53L184 85H170Z" fill="#fff" opacity=".09"/>
+<path d="M150 57C168 48 200 46 226 48.500C250 51 268 59 284 70" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M112 101C170 93 300 93 374 105" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.4"/><path d="M184 116C220 110 270 110 300 116" fill="none" stroke="#5b6776" stroke-opacity=".35" stroke-width="1.4"/>
+<path d="M218 86V124M294 86C299 98 299 106 297 112M161 86C163 98 172 104 180 116" fill="none" stroke="#475569" stroke-opacity=".42" stroke-width=".9"/>
+<rect x="224" y="93" width="15" height="3" rx="1.5" fill="#7c8897"/><rect x="169" y="93" width="15" height="3" rx="1.5" fill="#7c8897"/>
+<path d="M277 84C277 77 283 75 289 77C292 78 292 83 289 85H280Z" fill="#161c24"/>
+<path d="M345 94.500C357 97 368 101 374 108C365 108 354 104 345 94.500Z" fill="#26313d"/><path d="M349 96.500C359 98.5 367 102 372 106.5" fill="none" stroke="#f3f8ff" stroke-width="1.9" stroke-linecap="round"/>
+<path d="M111 94L128 92C127 97 124 100 119 101L108.5 102C109 99 110 96 111 94Z" fill="#d9363e"/><path d="M111 96.500L125 95" stroke="#ff9a9a" stroke-width="1.2" stroke-linecap="round"/>
+${wiel(p, 159)}${wiel(p, 326)}
+<!-- accu in de bodem -->
+<rect x="190" y="128" width="104" height="4" rx="2" fill="#39434f"/>${soc != null ? `<rect class="accu-vol" x="190" y="128" width="${(104 * soc / 100).toFixed(1)}" height="4" rx="2"/>` : ""}
+<!-- kabel -->
+${i.erin ? `<rect x="131" y="92" width="13" height="11" rx="4" fill="#1b222b"/>` : ""}
+<path d="${kabel}" fill="none" stroke="#0f141b" stroke-width="4.4" stroke-linecap="round"/><path d="${kabel}" fill="none" stroke="#6b7787" stroke-width="1.4" stroke-linecap="round" stroke-opacity=".7"/>
+${i.erin ? `<path d="M132 105L139 95" stroke="#e7ebf0" stroke-width="5" stroke-linecap="round"/>` : `<rect x="56" y="82" width="8" height="13" rx="3" fill="#e7ebf0" class="rand"/>`}
+${[0, .55, 1.1].map((t) => `<circle class="vonk" r="3.2" fill="#ffc53d" style="offset-path:path('${kabel}');animation-delay:${t}s"/>`).join("")}
+${hot("auto", 252, 57, "De auto")}${hot("accu", 242, 130, "De accu")}${hot("paal", 60, 50, "De laadpaal")}${hot("plan", 84, 138, "Wanneer hij laadt")}
 </svg>`;
   }
   function autoDelen(i) {
@@ -326,31 +322,29 @@ ${hot("auto", 300, 50, "De auto")}${hot("accu", 214, 104, "De accu")}${hot("paal
   }
   function batterij(b, s) {
     const i = batInfo(b, s), soc = i.soc == null ? 0 : i.soc, n = 5, vol = Math.round(soc / 100 * n * 2) / 2;
-    const cellen = Array.from({ length: n }, (_, k) => { const j = n - 1 - k, y = 32 + k * 21;
+    const cellen = Array.from({ length: n }, (_, k) => { const j = n - 1 - k, y = 33 + k * 20.5;
       const f = Math.max(0, Math.min(1, vol - j)), top = f > 0 && f < 1 || (f === 1 && Math.ceil(vol) - 1 === j);
-      return `<rect class="cel leeg" x="143" y="${y}" width="34" height="16" rx="4"/>${f > 0 ? `<rect class="cel${top ? " top" : ""}" x="143" y="${y + 16 * (1 - f)}" width="34" height="${16 * f}" rx="4"/>` : ""}`; }).join("");
-    const zonPad = "M72 52Q112 52 134 76", netPad = "M74 118Q106 118 134 104", huisPad = "M186 92Q220 92 244 104";
-    const vonk = (pad, terug) => [0, .5, 1].map((t) => `<circle class="vonk" r="3.6" fill="#facc15" style="offset-path:path('${pad}');animation-delay:${t}s${terug ? ";animation-direction:reverse" : ""}"/>`).join("");
+      return `<rect class="cel leeg" x="144" y="${y}" width="32" height="15" rx="3.5"/>${f > 0 ? `<rect class="cel${top ? " top" : ""}" x="144" y="${y + 15 * (1 - f)}" width="32" height="${15 * f}" rx="3.5"/>` : ""}`; }).join("");
+    const zonPad = "M72 52Q112 52 134 76", netPad = "M74 118Q106 118 134 104", huisPad = "M186 92Q220 92 244 104", p = vid({ id: "b" + b.id });
+    const vonk = (pad, terug) => [0, .5, 1].map((t) => `<circle class="vonk" r="3.4" fill="#ffc53d" style="offset-path:path('${pad}');animation-delay:${t}s${terug ? ";animation-direction:reverse" : ""}"/>`).join("");
+    const lijn = (pad, aan) => `<path d="${pad}" class="snoer" stroke-opacity="${aan ? 1 : .3}"/>`;
     const actief = (i.laadt && i.bron === "zon") || (i.levert && i.naar === "huis") || (i.laadt && i.bron === "net") || (i.levert && i.naar === "net");
-    return `<svg viewBox="0 0 320 160">
-${grond(30, 300)}
-<!-- zon -->
-<g opacity="${i.bron === "zon" ? 1 : .45}"><circle cx="58" cy="44" r="13" fill="#fcd34d" class="ink" stroke-width="1.6"/>${[0, 60, 120, 180, 240, 300].map((a) => { const r = a * Math.PI / 180; return `<path d="M${(58 + Math.cos(r) * 18).toFixed(1)} ${(44 + Math.sin(r) * 18).toFixed(1)}L${(58 + Math.cos(r) * 23).toFixed(1)} ${(44 + Math.sin(r) * 23).toFixed(1)}" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>`; }).join("")}</g>
+    return `<svg viewBox="0 0 320 160"><defs>${verf(p)}</defs>
+${schaduw(p, 160, 50)}${schaduw(p, 276, 44)}
+${zonnetje(p, 58, 44, 13, i.bron === "zon" ? 1 : .45)}
 <!-- net: hoogspanningsmast -->
-<g opacity="${i.bron === "net" || i.naar === "net" ? 1 : .45}"><path class="mast" d="M48 146L58 96L68 146M51 128H65M54 112H62M44 104H72M47 96H69M58 96V88"/></g>
-<path d="${zonPad}" fill="none" stroke="var(--zs-ink,#1f2937)" stroke-opacity="${i.bron === "zon" ? .9 : .2}" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 7"/>
-<path d="${netPad}" fill="none" stroke="var(--zs-ink,#1f2937)" stroke-opacity="${i.bron === "net" || i.naar === "net" ? .9 : .2}" stroke-width="3" stroke-linecap="round"/>
-<path d="${huisPad}" fill="none" stroke="var(--zs-ink,#1f2937)" stroke-opacity="${i.naar === "huis" ? .9 : .2}" stroke-width="3" stroke-linecap="round"/>
+<g opacity="${i.bron === "net" || i.naar === "net" ? 1 : .5}"><path class="mast" d="M48 146L58 96L68 146M51 130H65M54 114H62M44 104H72M47 96H69M58 96V88M51 130L62 114M65 130L54 114"/></g>
+${lijn(zonPad, i.bron === "zon")}${lijn(netPad, i.bron === "net" || i.naar === "net")}${lijn(huisPad, i.naar === "huis")}
 ${i.laadt && i.bron === "zon" ? vonk(zonPad) : ""}${i.laadt && i.bron === "net" ? vonk(netPad) : ""}${i.levert && i.naar === "net" ? vonk(netPad, true) : ""}${i.levert && i.naar === "huis" ? vonk(huisPad) : ""}
 <!-- batterijkast -->
-<rect class="romp ink" x="132" y="18" width="56" height="128" rx="12"/>
+<rect x="130" y="18" width="60" height="127" rx="11" fill="url(#${p}W)" class="rand"/><rect x="139" y="27" width="42" height="109" rx="7" fill="url(#${p}G)"/>
 ${cellen}
-<text class="klein" x="160" y="14" text-anchor="middle">${i.soc == null ? "?" : nl(i.soc) + "%"}</text>
+<text class="label" x="160" y="12" text-anchor="middle">${i.soc == null ? "?" : nl(i.soc) + "%"}</text>
 <!-- huis -->
-<path class="romp ink" d="M244 146V98L276 72L308 98V146Z"/><rect class="romp2 ink" x="266" y="118" width="20" height="28" rx="3"/>
-<rect class="lamp-v ink" x="254" y="102" width="14" height="12" rx="2" stroke-width="1.4" style="opacity:${i.naar === "huis" ? .95 : .3}"/>
-${actief ? `<text class="klein" x="${i.naar === "huis" ? 214 : 104}" y="${i.naar === "huis" ? 84 : i.bron === "zon" ? 50 : 132}" text-anchor="middle">${nl(i.kw, 1)} kW</text>` : ""}
-${hot("accu", 186, 26, "De batterij")}${hot("stroom", i.naar === "huis" ? 222 : 100, i.naar === "huis" ? 96 : i.bron === "net" || i.naar === "net" ? 116 : 62, "Wat hij nu doet")}${hot("plan", 300, 76, "Wat hij van plan is")}
+<path d="M246 146V98L276 76L306 98V146Z" fill="url(#${p}V)" class="rand"/><path d="M240 100L276 72L312 100" fill="none" stroke="#c0563f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><rect x="280" y="116" width="16" height="30" rx="2" fill="url(#${p}D)"/>
+<rect x="255" y="108" width="17" height="15" rx="2" fill="${i.naar === "huis" ? "#ffd05c" : "#8fa3b8"}"/>
+${actief ? `<text class="klein" x="${i.naar === "huis" ? 214 : 104}" y="${i.naar === "huis" ? 84 : i.bron === "zon" ? 48 : 134}" text-anchor="middle">${nl(i.kw, 1)} kW</text>` : ""}
+${hot("accu", 182, 24, "De batterij")}${hot("stroom", i.naar === "huis" ? 222 : 100, i.naar === "huis" ? 96 : i.bron === "net" || i.naar === "net" ? 116 : 62, "Wat hij nu doet")}${hot("plan", 302, 80, "Wat hij van plan is")}
 </svg>`;
   }
   function batDelen(b, s) {

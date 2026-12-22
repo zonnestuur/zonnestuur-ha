@@ -134,7 +134,7 @@ function grafiek(sl) {
     <defs><linearGradient id="gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--zs-teal)" stop-opacity=".38"/><stop offset="1" stop-color="var(--zs-teal)" stop-opacity="0"/></linearGradient></defs>
     ${rast}${band}<path d="${vlak}" fill="url(#gv)"/><path d="${d}" fill="none" stroke="var(--zs-teal)" stroke-width="2.6" stroke-linecap="round"/>
     ${b ? `<line x1="${x(mid)}" x2="${x(mid)}" y1="${y(sl[mid].all_in)}" y2="${y(lo)}" stroke="var(--zs-teal)" stroke-dasharray="3 4"/><circle cx="${x(mid)}" cy="${y(sl[mid].all_in)}" r="6" fill="var(--zs-teal)" stroke="var(--zs-vlak)" stroke-width="3"/>` : ""}
-    ${ni >= 0 ? `<circle cx="${x(ni)}" cy="${y(sl[ni].all_in)}" r="4.5" fill="var(--zs-ink)"/><text class="as" x="${x(ni)}" y="${y(sl[ni].all_in) - 10}" text-anchor="middle" style="fill:var(--zs-ink)">nu</text>` : ""}
+    ${ni >= 0 ? `<circle cx="${x(ni)}" cy="${y(sl[ni].all_in)}" r="4.5" fill="var(--zs-ink)"/><text class="as" x="${x(ni)}" y="${y(sl[ni].all_in) + 18}" text-anchor="middle" style="fill:var(--zs-ink)">nu</text>` : ""}
     ${tijden}</svg>
     ${b ? `<div class="callout" style="left:${(x(mid) / W * 100).toFixed(1)}%;top:${(y(sl[mid].all_in) / H * 210 - 16).toFixed(0)}px">${hhmm(b.van)} – ${hhmm(b.tot)}<b>${eur2(b.p)}</b></div>` : ""}
     <p class="schuifhint">Schuif met je vinger over de lijn om de prijs per uur te zien.</p>`;

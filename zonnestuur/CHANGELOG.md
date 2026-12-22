@@ -1,5 +1,13 @@
 # Wijzigingen
 
+## 0.133.0
+- Alle tekeningen zijn opnieuw gemaakt: auto, laadpaal, boiler, warmtepomp, wasmachine, droger, vaatwasser, airco, stekker, batterij en het huis op Home. Met licht en schaduw in plaats van dikke lijnen.
+- De autokaart is rustiger: het accupercentage staat groot, en een geschat percentage staat als korte regel onder de accubalk.
+- Schakelaars en vinkjes zien er nu op elke pagina hetzelfde uit.
+- Meldingen is opnieuw ingedeeld: per onderwerp één schakelaar, de rest zit onder 'Aanpassen'. Op de telefoon stonden velden daar over elkaar heen.
+- Google Home-scherm: hetzelfde logo als in de app, een beter leesbare klok en een mooier huis.
+- Nieuwe uitlegfilm.
+
 ## 0.132.0
 - Rustiger en mooier: het huis loopt over in de pagina, kleinere en duidelijkere kaarten, rustige gekleurde icoontjes en op de telefoon minder tekst.
 - Nieuw op Home: 'Wanneer aanzetten?'. Kies was, droger, vaatwasser of oven en zie het beste moment, wat een beurt dan kost en wat het scheelt. Je kunt een seintje vragen.

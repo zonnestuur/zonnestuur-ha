@@ -251,7 +251,7 @@ function recHtml(a) {
   if (r.status === "uitgevoerd") return `<p class="doe">Uitgevoerd: ${esc(r.voorstel)}. Zie hieronder.</p>`;
   return `<p class="doe"><b>Nu:</b> ${esc(r.huidig)}<br><b>Voorstel:</b> ${esc(r.voorstel)}<br><b>Nadeel:</b> ${esc(r.nadelen)}</p>
     <p class="hint">Voorwaarden: ${esc((r.voorwaarden || []).join(", "))}. Zekerheid: ${esc(r.zekerheid)}.</p>
-    <p><button class="btn small" type="button" data-rec="${esc(r.id)}" style="background:var(--zs-knop);color:#fff">Aanbeveling uitvoeren</button></p>`;
+    <p><button class="btn small" type="button" data-rec="${esc(r.id)}" style="background:var(--zs-knop);color:var(--zs-knop-ink)">Aanbeveling uitvoeren</button></p>`;
 }
 
 function periodeNaam(bp, x) {
@@ -334,7 +334,7 @@ async function formTekenen() {
     <label class="v breed">Pompen (vermogen)${kies("f_pomp", k.vermogen || [], (c.pomp_entities || [])[0])}</label>
   </div>
   <p class="hint">Zonnestuur leest deze metingen alleen; er wordt niets geschakeld of veranderd.</p>
-  <div class="knoppen"><button class="btn" id="bewaar" type="button" style="background:var(--zs-knop);color:#fff">Bewaren</button></div>`;
+  <div class="knoppen"><button class="btn" id="bewaar" type="button" style="background:var(--zs-knop);color:var(--zs-knop-ink)">Bewaren</button></div>`;
 }
 
 document.addEventListener("click", async (ev) => {
