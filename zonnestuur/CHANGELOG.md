@@ -1,5 +1,12 @@
 # Wijzigingen
 
+## 0.138.0
+- **Wat staat altijd aan?** Nieuw bij Inzichten: hoeveel stroom je huis dag en nacht gebruikt, wat dat per jaar kost, en een stekkerproef. Trek een stekker eruit en je ziet meteen hoeveel watt en euro dat apparaat kost.
+- **Cijfers die kloppen.** Oude dagen met foute metingen tellen niet meer mee in de voorspelling. Geeft je meter een half uur precies hetzelfde door, dan rekent Zonnestuur daar niet meer mee en krijg je dat te zien. Een cijfer dat niet kan kloppen, wordt nu zo genoemd.
+- **Minder zoeken.** Pagina's die bij elkaar horen zitten nu bij elkaar als tabbladen bovenaan. Inzichten en Meer zijn daardoor korter.
+- **SD-kaart.** Elk kaartbeeld start voortaan eerst echt op en opent de app, voordat iemand het kan downloaden.
+- **Koop ongedaan maken** kan straks met één formulier op zonnestuur.nl.
+
 ## 0.137.0
 - **Auto laden is helemaal vernieuwd.** Bovenaan staat in één zin wat er gaat gebeuren, met daaronder de prijzen en de laaduren. Kies Slim, Alleen zon of Nu laden, en schuif op de accubalk hoe vol hij moet.
 - **Zonnestuur ziet zelf welke auto eraan hangt**: aan wat de auto doorgeeft, de laadpas, het aantal fasen en de laadsnelheid. Twijfelt hij, dan vraagt hij het één keer en onthoudt hij het.

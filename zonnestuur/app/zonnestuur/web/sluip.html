@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08111f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Wat staat altijd aan? · Zonnestuur</title>
+<style>
+  @font-face { font-family: "Inter"; src: url("fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Inter Tight"; src: url("fonts/inter-tight.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; color: var(--zs-ink); font: 15.5px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 760px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 16px 120px; }
+  .top { display: flex; align-items: center; gap: 12px; padding: 6px 2px 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; text-decoration: none; color: inherit; }
+  .terug { color: var(--zs-ink2); text-decoration: none; font-weight: 600; font-size: 14.5px; display: inline-block; padding: 4px 2px; }
+  h1 { font: 760 clamp(30px, 6vw, 40px)/1.05 "Inter Tight", Inter, sans-serif; letter-spacing: -.03em; margin: 6px 2px 8px; }
+  .intro { color: var(--zs-ink2); margin: 0 2px 18px; max-width: 60ch; }
+  .groot { font: 780 clamp(40px, 11vw, 64px)/1 "Inter Tight", Inter, sans-serif; letter-spacing: -.04em; margin: 0; font-variant-numeric: tabular-nums; }
+  .onder { color: var(--zs-ink2); margin: 6px 0 0; }
+  .balk { display: flex; gap: 3px; height: 34px; margin: 20px 0 10px; border-radius: 10px; overflow: hidden; }
+  .balk i { min-width: 4px; background: var(--zs-knop); } .balk i:nth-child(even) { background: color-mix(in srgb, var(--zs-knop) 68%, var(--zs-vlak)); }
+  .balk i.rest { background: repeating-linear-gradient(135deg, var(--zs-lijn) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 1.5px var(--zs-lijn); border-radius: 0 10px 10px 0; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; color: var(--zs-ink2); } .legenda b { color: var(--zs-ink); }
+  .r { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; padding: 14px 0; border-top: 1px solid var(--zs-lijn); }
+  .r:first-of-type { border-top: 0; } .r b { font-weight: 650; } .r .eur { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+  .r small { color: var(--zs-ink2); font-size: 13.5px; } .r small.re { text-align: right; } .r p { grid-column: 1 / -1; margin: 4px 0 0; font-size: 14.5px; color: var(--zs-ink2); }
+  .r button { grid-column: 1 / -1; justify-self: start; font: 600 13.5px/1 Inter, sans-serif; background: none; border: 0; color: var(--zs-ink2); text-decoration: underline; padding: 8px 0; min-height: 32px; cursor: pointer; }
+  .proef { display: grid; gap: 14px; } .proef p { margin: 0; }
+  .nu { font: 760 44px/1 "Inter Tight", Inter, sans-serif; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .proef .rij { display: flex; flex-wrap: wrap; gap: 10px; } .proef input { font: inherit; padding: 12px 14px; min-height: 48px; width: 100%; background: var(--zs-vlak2); color: var(--zs-ink); }
+  .loop { height: 6px; border-radius: 9px; background: var(--zs-lijn); overflow: hidden; } .loop i { display: block; height: 100%; background: var(--zs-knop); transition: width .5s linear; }
+  section { scroll-margin-top: 16px; } section h2 { font: 720 22px/1.2 "Inter Tight", Inter, sans-serif; margin: 0 0 8px; letter-spacing: -.02em; }
+  .kaart { padding: 22px; margin: 0 0 16px; border-radius: 24px; background: var(--zs-kaart); box-shadow: 0 0 0 1px var(--zs-lijn); }
+</style>
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<main>
+  <header class="top"><a class="brand" href="./"><img src="zon.svg" alt="" width="28" height="28">Zonnestuur</a></header>
+  <a class="terug" href="inzicht">← Inzichten</a>
+  <h1>Wat staat altijd aan?</h1>
+  <p class="intro">Sommige apparaten gebruiken dag en nacht stroom, ook als jij slaapt. Hier zie je hoeveel dat is, en zoek je ze samen met Zonnestuur op.</p>
+  <section class="kaart" id="kop"><p>Laden…</p></section>
+  <section class="kaart" id="proefk" hidden aria-labelledby="pt"><h2 id="pt">Zoek mee met de stekkerproef</h2><div class="proef" id="proef" aria-live="polite"></div></section>
+  <section class="kaart" id="lijst" hidden></section>
+  <section class="kaart" id="weg" hidden></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nl = (v) => Number(v || 0).toLocaleString("nl-NL", { maximumFractionDigits: 0 });
+let token = ""; try { token = localStorage.getItem("zs_token") || ""; } catch (e) {}
+async function api(p, body) {
+  const r = await fetch(p, body ? { method: "POST", headers: { "X-Token": token, "Content-Type": "application/json" }, body: JSON.stringify(body) } : { headers: { "X-Token": token } });
+  if (r.status === 401 && (!window.zsEigen401 || await window.zsEigen401(r))) { token = prompt("Wachtwoord voor Zonnestuur") || ""; try { localStorage.setItem("zs_token", token); } catch (e) {} return api(p, body); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.error) throw new Error(d.error || "Dat lukte niet (" + r.status + ")");
+  return d;
+}
+let D = null;
+function teken(d) {
+  D = d;
+  if (!d.klaar) { $("kop").innerHTML = `<h2>Nog even meten</h2><p class="onder">Zonnestuur kijkt een paar nachten naar je meter. Daarna staat hier wat er altijd aan staat en wat dat kost.</p>`; $("proefk").hidden = d.live == null; if (d.live != null && !P.stap) begin(); return; }
+  const deel = (w) => Math.max(1, 100 * w / Math.max(d.w, d.gevonden_w));
+  $("kop").innerHTML = `<p class="groot">€ ${nl(d.eur)}</p><p class="onder">per jaar, voor ± ${nl(d.w)} watt die dag en nacht doorloopt (${nl(d.kwh)} kWh). In een zuinig huis is dat ± ${nl(d.zuinig_w)} watt.</p>
+    <div class="balk" role="img" aria-label="${nl(d.gevonden_w)} watt gevonden, ${nl(d.onbekend_w)} watt nog onbekend">${d.rijen.map((r) => `<i style="flex:${deel(r.w)} 1 0" title="${esc(r.naam)}: ${nl(r.w)} watt"></i>`).join("")}${d.onbekend_w ? `<i class="rest" style="flex:${deel(d.onbekend_w)} 1 0"></i>` : ""}</div>
+    <div class="legenda"><span><b>${nl(d.gevonden_w)} watt</b> gevonden</span><span><b>${nl(d.onbekend_w)} watt</b> nog onbekend</span></div>
+    ${d.te_halen_eur >= 20 ? `<p class="onder" style="margin-top:14px">Vind je de helft van wat er te veel aan staat, dan scheelt dat ± € ${nl(d.te_halen_eur)} per jaar. Niet alles kan uit: koelkast, internet en ventilatie blijven aan.</p>` : `<p class="onder" style="margin-top:14px">Netjes: hier valt weinig meer te halen.</p>`}`;
+  $("proefk").hidden = d.live == null;
+  if (d.live != null && !P.stap) begin();
+  $("lijst").hidden = !d.rijen.length;
+  $("lijst").innerHTML = `<h2>Gevonden</h2>` + d.rijen.map((r) => `<div class="r"><b>${esc(r.naam)}</b><span class="eur">€ ${nl(r.eur)}</span><small>${nl(r.w)} watt, ${r.bron === "stekkerproef" ? "gemeten met de stekkerproef" : "meet zichzelf"}</small><small class="re">per jaar</small>${r.tip ? `<p>${esc(r.tip)}</p>` : ""}${r.bron === "stekkerproef" ? `<button type="button" data-weg="${esc(r.naam)}">Weghalen</button>` : ""}</div>`).join("");
+  $("weg").hidden = !d.uitgezet.length;
+  $("weg").innerHTML = `<h2>Al uitgezet</h2>` + d.uitgezet.map((r) => `<div class="r"><b>${esc(r.naam)}</b><span class="eur">€ ${nl(r.eur)}</span><small>${nl(r.w)} watt minder</small><small class="re">per jaar bespaard</small><button type="button" data-weg="${esc(r.naam)}">Weghalen</button></div>`).join("");
+}
+document.addEventListener("click", async (ev) => { const b = ev.target.closest("[data-weg]"); if (!b) return; try { teken(await api("api/sluip", { naam: b.dataset.weg, verwijder: true })); } catch (e) { alert(e.message); } });
+
+/* stekkerproef: eerst rustig meten, dan de stekker eruit, dan weer meten. Het verschil is het apparaat. */
+const P = { stap: "", voor: 0 }, KEER = 6, OM = 5000;
+const mid = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
+function begin(tekst) {
+  P.stap = "begin";
+  $("proef").innerHTML = `${tekst ? `<p><b>${esc(tekst)}</b></p>` : ""}<p>Trek één stekker eruit en kijk hoeveel je meter zakt. Doe het als de oven, wasmachine en andere grote apparaten uit zijn${D && D.zon ? ", en liefst als het donker is (dan storen je zonnepanelen niet)" : ""}.</p><div class="rij"><button type="button" class="btn" id="go">Begin</button></div>`;
+  $("go").onclick = () => meten("voor");
+}
+async function meten(wat) {
+  P.stap = wat;
+  $("proef").innerHTML = `<p>${wat === "voor" ? "Eerst even meten wat er nu aan staat. Laat alles zoals het is." : "Nu meten hoeveel het zakt."}</p><span class="nu" id="nu">…</span><div class="loop"><i id="loop" style="width:0"></i></div>`;
+  if (wat === "na") await wacht(OM);                               // de meter loopt een paar seconden achter
+  const w = []; let mis = 0;
+  while (w.length < KEER) {
+    let x = null; try { x = (await api("api/sluip/live")).w; } catch (e) { x = null; }
+    if (x == null) { if (++mis > 3) return begin("De meter geeft nu geen waarde door. Probeer het zo nog eens."); }
+    else { w.push(x); if ($("nu")) $("nu").textContent = nl(x) + " W"; $("loop").style.width = 100 * w.length / KEER + "%"; }
+    if (w.length < KEER) await wacht(OM);
+  }
+  const m = mid(w), onrust = mid(w.map((x) => Math.abs(x - m)));
+  if (onrust > 60) return begin("Er gaat ondertussen iets anders aan en uit. Wacht even en probeer het opnieuw.");
+  if (wat === "voor") {
+    P.voor = m; P.ruis = onrust; P.stap = "trek";
+    $("proef").innerHTML = `<p><b>Trek nu één stekker eruit.</b> Of zet een groep uit in de meterkast als je grof wilt zoeken.</p><div class="rij"><button type="button" class="btn" id="eruit">Stekker is eruit</button><button type="button" class="btn ghost" id="stop">Stoppen</button></div>`;
+    $("eruit").onclick = () => meten("na"); $("stop").onclick = () => begin(); return;
+  }
+  const v = Math.round(P.voor - m);
+  if (v < Math.max(3, 2 * P.ruis)) return begin("Bijna geen verschil: dit apparaat is geen sluiper. Probeer een ander.");
+  P.stap = "naam";
+  $("proef").innerHTML = `<p>Je meter zakte met</p><span class="nu">${nl(v)} W</span><p>Als dit altijd aan staat, kost het ± € ${nl(v * (D ? D.prijs : .27) * 8.76)} per jaar.</p>
+    <label for="naam"><b>Wat was het?</b></label><input id="naam" maxlength="60" placeholder="Bijvoorbeeld: oude vriezer in de schuur" autocomplete="off">
+    <div class="rij"><button type="button" class="btn" id="aan">Hij gaat weer aan</button><button type="button" class="btn ghost" id="uit">Hij blijft uit</button><button type="button" class="btn ghost" id="niet">Niet bewaren</button></div><p id="fout" role="alert"></p>`;
+  const bewaar = async (weg) => { try { const d = await api("api/sluip", { naam: $("naam").value, w: v, weg }); teken(d); begin(weg ? "Mooi, dat scheelt meteen. Zoek je er nog een?" : "Bewaard. Zoek je er nog een?"); } catch (e) { $("fout").textContent = e.message; $("naam").focus(); } };
+  $("aan").onclick = () => bewaar(false); $("uit").onclick = () => bewaar(true); $("niet").onclick = () => begin(); $("naam").focus({ preventScroll: true }); $("proefk").scrollIntoView({ block: "start", behavior: "smooth" });
+}
+api("api/sluip").then(teken).catch((e) => { $("kop").innerHTML = `<p>${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>

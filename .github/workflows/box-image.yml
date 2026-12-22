@@ -20,6 +20,9 @@ jobs:
   image:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    outputs:
+      tag: ${{ steps.klaar.outputs.tag }}
+      naam: ${{ steps.klaar.outputs.naam }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -87,6 +90,7 @@ jobs:
           rm check.img
 
       - name: Beeld klaarzetten (niet openbaar)
+        id: klaar
         # Het SD-kaartbeeld staat niet in deze openbare repository, maar als release in de afgeschermde bron.
         # Kopers krijgen een persoonlijke downloadlink via api.zonnestuur.nl/download (zie beheerpagina).
         env:
@@ -96,11 +100,10 @@ jobs:
           if [ -z "$GH_TOKEN" ]; then echo "::error title=Geheim ontbreekt::Zet ZS_RELEASE_TOKEN (Contents: lezen en schrijven op zonnestuur/zonnestuur) bij Settings > Secrets > Actions"; exit 1; fi
           TAG="box-$V"
           NOTES="SD-kaartbeeld Zonnestuur $V (Raspberry Pi 4 of 5, 4 GB of meer, microSD van minimaal 16 GB). Gebouwd uit: $RASPIOS_URL"
-          gh release view "$TAG" -R "$PRIVE" >/dev/null 2>&1 || gh release create "$TAG" -R "$PRIVE" --title "Zonnestuur SD-kaart $V" --notes "$NOTES" --target main
+          gh release view "$TAG" -R "$PRIVE" >/dev/null 2>&1 || gh release create "$TAG" -R "$PRIVE" --draft --title "Zonnestuur SD-kaart $V" --notes "$NOTES" --target main
+          # eerst als concept: pas na de opstartproef (volgende taak) kan iemand hem downloaden
           gh release upload "$TAG" "$NAME" "$NAME.sha256" -R "$PRIVE" --clobber
-          # alleen de laatste 3 SD-kaartbeelden bewaren
-          gh release list -R "$PRIVE" --limit 100 --json tagName,createdAt --jq '[.[] | select(.tagName|startswith("box-"))] | sort_by(.createdAt) | reverse | .[3:] | .[].tagName' \
-            | while read -r T; do echo "weg: $T"; gh release delete "$T" -R "$PRIVE" --yes --cleanup-tag || true; done
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"; echo "naam=$NAME" >> "$GITHUB_OUTPUT"
 
       - name: Oude openbare releases opruimen
         # Vroeger stonden de beelden openbaar in deze repository: die gaan allemaal weg.
@@ -112,3 +115,32 @@ jobs:
           done
           git fetch --tags --force -q origin || true
           git tag -l 'box-*' | while read -r T; do git push -q origin --delete "refs/tags/$T" || true; done
+
+  opstarten:
+    # Het beeld echt laten opstarten op een ARM-machine (dezelfde soort processor als een Raspberry Pi) en kijken of de app
+    # antwoordt. Lukt dat niet, dan blijft het beeld een concept en krijgt niemand een kaart die niet werkt.
+    needs: image
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ secrets.ZS_RELEASE_TOKEN }}
+      PRIVE: zonnestuur/zonnestuur
+      TAG: ${{ needs.image.outputs.tag }}
+      NAME: ${{ needs.image.outputs.naam }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Beeld ophalen
+        run: |
+          gh release download "$TAG" -R "$PRIVE" -p "$NAME" -p "$NAME.sha256"
+          sha256sum -c "$NAME.sha256"
+          xz -dc "$NAME" > check.img && rm "$NAME"
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq systemd-container
+      - name: Opstarten en de app openen
+        run: sudo box/opstartproef.sh check.img
+      - name: Vrijgeven
+        run: |
+          gh release edit "$TAG" -R "$PRIVE" --draft=false
+          # alleen de laatste 3 SD-kaartbeelden bewaren
+          gh release list -R "$PRIVE" --limit 100 --json tagName,createdAt --jq '[.[] | select(.tagName|startswith("box-"))] | sort_by(.createdAt) | reverse | .[3:] | .[].tagName' \
+            | while read -r T; do echo "weg: $T"; gh release delete "$T" -R "$PRIVE" --yes --cleanup-tag || true; done

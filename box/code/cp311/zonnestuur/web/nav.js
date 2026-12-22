@@ -11,7 +11,7 @@
   var tab = (pad === "" || pad === "index.html") ? "home"
     : (pad === "apparaten" || pad === "koppelen" || pad === "apparaat" || pad === "verwarming" || pad === "warmtepomp" || (pad === "instellingen" && /[?&](apparaat|onderdeel)=/.test(zoek) && !/[?&]van=inst/.test(zoek))) ? "apparaten"
     : /^(planning|tarieven|sturing)$/.test(pad) ? "tarieven"
-    : /^(inzicht|opbrengst|rapport|vergelijk|laadtijdlijn|brein|besluiten|benchmark|energielab)$/.test(pad) ? "inzicht" : "meer";
+    : /^(inzicht|opbrengst|rapport|vergelijk|laadtijdlijn|brein|besluiten|benchmark|energielab|sluip)$/.test(pad) ? "inzicht" : "meer";
   var ICON = {
     home: '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>',
     apparaten: '<rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/>',
@@ -20,6 +20,25 @@
     meer: '<circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/>'
   };
   var TABS = [["home", "./", "Home"], ["apparaten", "apparaten", "Apparaten"], ["tarieven", "planning", "Planning"], ["inzicht", "inzicht", "Inzichten"], ["meer", "meer", "Meer"]];
+  // 0.138: pagina's die bij elkaar horen zijn één onderdeel met tabjes bovenaan; menu's wijzen alleen naar de eerste
+  var GROEPEN = [
+    [["opbrengst", "Dit jaar"], ["rapport", "Deze week"], ["benchmark", "Met en zonder"]],
+    [["besluiten", "Keuzes"], ["brein", "Geleerd"]],
+    [["vergelijk", "Leverancier"], ["energielab", "Batterij en contract"]],
+    [["planning", "Plan"], ["tarieven", "Stroomprijzen"], ["sturing", "Regels"]],
+    [["schermen", "Tablet en tv"], ["huisscherm", "Google Nest"]],
+    [["hulp", "Hulp"], ["help", "Uitleg"]]
+  ];
+  function groep() {
+    var g = GROEPEN.filter(function (x) { return x.some(function (y) { return y[0] === pad; }); })[0];
+    var h = document.querySelector("main h1, h1");
+    if (!g || !h || document.querySelector(".zs-groep")) return;
+    var n = document.createElement("nav"); n.className = "zs-groep"; n.setAttribute("aria-label", "Hoort bij elkaar");
+    n.innerHTML = g.map(function (x) { return '<a href="' + x[0] + '"' + (x[0] === pad ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("");
+    var blok = h; while (blok.parentNode && blok.parentNode.nodeName !== "MAIN" && blok.parentNode !== document.body) blok = blok.parentNode;
+    var terug = document.querySelector("main > .terug"); if (terug) terug.remove();
+    blok.parentNode.insertBefore(n, blok);
+  }
   var css = document.createElement("style");
   css.textContent = [
     /* 2027: zwevende balk van glas (alleen de navigatie is glas; de inhoud blijft effen en goed leesbaar) */
@@ -62,7 +81,13 @@
     "@media (min-width:1000px){body.zs-met-tabs{padding-bottom:0!important;padding-left:248px!important}",
     "body.zs-met-tabs header.top .brand,body.zs-met-tabs .top>.brand,body.zs-met-tabs .kop .brand{display:none!important}",
     ".testfase{margin-left:-248px;padding-left:calc(248px + 16px)!important}}",
-    "@media print{.zs-tabs{display:none}body.zs-met-tabs{padding-bottom:0}}"
+    ".zs-groep{display:flex;gap:4px;width:fit-content;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:4px;border-radius:999px;background:var(--zs-vlak2,rgba(127,140,160,.14));margin:6px 0 18px}",
+    ".zs-groep::-webkit-scrollbar{display:none}",
+    ".zs-groep a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;text-decoration:none;white-space:nowrap;font:600 14.5px/1 Inter,system-ui,sans-serif;color:var(--zs-ink2,#5c6470)}",
+    ".zs-groep a[aria-current=page]{background:var(--zs-vlak,#fff);color:var(--zs-ink,#0e1116);box-shadow:0 1px 2px rgba(0,0,0,.12)}",
+    ".zs-groep a:hover:not([aria-current]){color:var(--zs-ink,#0e1116)}",
+    ".zs-groep a:focus-visible{outline:2px solid var(--zs-knop,#2f7cf6);outline-offset:-2px}",
+    "@media print{.zs-tabs,.zs-groep{display:none}body.zs-met-tabs{padding-bottom:0}}"
   ].join("");
   document.head.appendChild(css);
   var nav = document.createElement("nav");
@@ -82,6 +107,7 @@
     document.body.appendChild(nav); plaats();
     if (mq) { if (mq.addEventListener) mq.addEventListener("change", plaats); else if (mq.addListener) mq.addListener(plaats); }
     document.body.classList.add("zs-met-tabs");
+    groep();
     // '← Dashboard' op onderliggende pagina's: terug naar het tabblad waar ze bij horen
     var terug = document.querySelectorAll(".top > a[href='./'], header > a[href='./']");
     for (var i = 0; i < terug.length; i++) {
@@ -109,7 +135,7 @@
   try {
     if (HTMLScriptElement.supports && HTMLScriptElement.supports("speculationrules")) {
       var sr = document.createElement("script"); sr.type = "speculationrules";
-      sr.textContent = JSON.stringify({ prefetch: [{ where: { selector_matches: ".zs-tabs a" }, eagerness: "moderate" }] });
+      sr.textContent = JSON.stringify({ prefetch: [{ where: { selector_matches: ".zs-tabs a, .zs-groep a" }, eagerness: "moderate" }] });
       document.head.appendChild(sr);
     }
   } catch (e) {}

@@ -119,12 +119,13 @@ async function laad() {
   $("veilig").textContent = d.veilig || "";
   const K = d.kwaliteit || { bronnen: [], log: [] };
   const KN = { info: "In orde", "let op": "Let op", verdacht: "Telt niet mee" }, KK = { info: "hoog", "let op": "laag", verdacht: "verdacht" };
-  $("kwaliteit").innerHTML = (K.bronnen || []).length ? K.bronnen.map((b) => `<div class="item">
+  const raar = (d.cijfers || []).map((x) => `<div class="item"><p><b>Dit cijfer kan niet kloppen.</b> ${esc(x)}</p></div>`).join("");
+  $("kwaliteit").innerHTML = raar + ((K.bronnen || []).length ? K.bronnen.map((b) => `<div class="item">
       <h2>${esc(b.naam)}</h2><span class="zeker ${KK[b.ernst] || "laag"}">${KN[b.ernst] || ""}</span>
       <p class="wat">${esc(b.tekst || "")}</p><p class="bron">${b.aantal}× gezien, laatst ${esc((b.laatst || "").replace("T", " "))}</p>
       <div class="acties"><button class="btn ghost" type="button" data-kwis="${esc(b.bron)}">Gezien, wissen</button></div></div>`).join("")
       + (K.log.length ? `<details class="item"><summary style="cursor:pointer;font-weight:650">Geschiedenis (${K.log.length})</summary>${K.log.map((x) => `<p class="logregel">${esc((x.t || "").replace("T", " "))} · ${esc(x.naam)}: ${esc(x.tekst)}${x.keer > 1 ? ` (${x.keer}×)` : ""}</p>`).join("")}</details>` : "")
-    : `<div class="item"><p>Alle metingen zien er goed uit.</p></div>`;
+    : raar ? "" : `<div class="item"><p>Alle metingen zien er goed uit.</p></div>`);
   $("lijst").innerHTML = (d.items || []).map((x) => `<div class="item">
     <h2>${esc(x.naam)}</h2><span class="zeker ${esc(x.zeker)}">${ZEKER[x.zeker] || ""}</span>
     <p class="wat">${esc(x.wat)}</p>
