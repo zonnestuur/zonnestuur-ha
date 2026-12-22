@@ -1285,7 +1285,7 @@ let HUIS = null, HUIS_BEZIG = false, STAND = {};
 function soortIcoon(g) {
   const t = (g.uitleg + " " + g.naam).toLowerCase();
   if (g.actie.type === "meter" || g.actie.type === "meter_lan") return "meter";
-  if (g.actie.type === "omvormer_lan") return "zon";
+  if (g.actie.type.startsWith("omvormer_") || g.actie.type === "dimmen") return "zon";
   if (g.actie.type === "lan") return "stekker";
   if (/^batterij/.test(g.actie.type)) return "battery";
   if (/laad|auto/.test(t)) return "ev";
@@ -1333,6 +1333,10 @@ function huisTekenen() {
   $("stappen").querySelectorAll("[data-stap]").forEach((b) => b.onclick = () => stapDoen(g[+b.dataset.stap], b));
   $("stappen").querySelectorAll("[data-vm]").forEach((b) => b.onclick = async () => {     // gezien aan de meter: klopt het?
     const x = g[+b.dataset.vm]; b.disabled = true;
+    if (x.actie.type === "dimmen") {
+      try { await post("api/dimmen", { aan: b.dataset.a === "ja" }); } catch (e) { alertPanel(e.message); }
+      huisLaden(false); return;
+    }
     try { await post("api/meterpatroon", { soort: x.actie.soort, antwoord: b.dataset.a }); } catch (e) {}
     if (b.dataset.a === "ja" && x.actie.cat) {
       CAT = x.actie.cat; $("cats").querySelectorAll("button").forEach((y) => y.classList.toggle("on", y.dataset.c === CAT));
@@ -1406,6 +1410,8 @@ async function stapDoen(g, b) {
     if (a.type === "lan") return lanKiezen(g);
     if (a.type === "batterij") return batKoppel(g, b);
     if (a.type === "batterij_aan") return batAanzetten(g);
+    if (a.type === "omvormer_aan") return omvAanzetten(g);
+    if (a.type === "omvormer_login") { location.href = `instellingen?omvormer=${encodeURIComponent(a.soort)}&host=${encodeURIComponent(a.host)}&onderdeel=feedCard`; return; }
     if (a.type === "categorie") {
       CAT = a.cat; $("cats").querySelectorAll("button").forEach((y) => y.classList.toggle("on", y.dataset.c === CAT));
       $("soortKies").querySelectorAll("button").forEach((y) => y.classList.toggle("on", y.dataset.cat === CAT));
@@ -1459,6 +1465,19 @@ function batAanzetten(g) {
         batKlaar(await post("api/koppel/batterij", { serial: f.serial, host: f.host }));
       } catch (e) { batAanzetten(g); $("p_err").textContent = e.message; }
     }]]);
+}
+// Omvormer gezien, maar de verbinding in huis staat nog uit (0.135)
+function omvAanzetten(g) {
+  const UIT = {
+    solaredge: ["Zoek op de omvormer de schakelaar met <b>P</b> en zet hem kort op P (hooguit 5 seconden).", "Verbind je telefoon met de wifi van de omvormer. Het wachtwoord staat op de sticker.", "Open <b>172.16.0.1</b> in de browser en ga naar <b>Site Communication</b>.", "Zet <b>Modbus TCP</b> aan. Kom je er niet uit? Je installateur kan dit ook."],
+    sma: ["Open de webpagina van je omvormer en log in als installateur. Weet je dat wachtwoord niet? Vraag het je installateur.", "Ga naar <b>Apparaatparameters</b>, dan <b>Externe communicatie</b>, dan <b>Modbus</b>.", "Zet de <b>TCP-server</b> aan."],
+    huawei: ["Vraag je installateur om in de FusionSolar-app bij de wifi-stick <b>Modbus TCP</b> op <b>Onbeperkt</b> te zetten.", "Dat kan op afstand niet altijd. Hij hoeft er maar één keer voor langs te komen."],
+    goodwe: ["Je omvormer antwoordt nog niet. Is het donker? Dan slaapt hij: probeer het overdag.", "Hangt hij met een nieuwere stick aan de wifi? Zet dan in de SolarGo-app <b>Modbus TCP</b> aan."],
+    sungrow: ["Sluit de omvormer het liefst aan met een netwerkkabel.", "Zit hij via de wifi-stick (WiNet-S)? Zet dan op de webpagina van de stick <b>Modbus TCP</b> aan."],
+    apsystems: ["Open de AP EasyPower-app en maak verbinding met de omvormer via bluetooth.", "Zet <b>Lokale modus</b> aan en kies <b>Doorlopend</b>."],
+  }[g.actie.soort] || [];
+  panel(g.naam, `<p>Zonnestuur ziet je omvormer, maar hij antwoordt nog niet. Dit zet je één keer goed:</p><ol class="uitleg-stappen">${UIT.map((x) => `<li>${x}</li>`).join("")}</ol><p class="small muted">Liever niet? Zonnestuur werkt ook zonder. Hij rekent dan met de zonverwachting en je meter.</p>`,
+    [["Sluiten", closePanel, "ghost"], ["Opnieuw zoeken", () => { closePanel(); huisLaden("nu"); }]]);
 }
 function lanKiezen(g) {
   const SOORT = [["boiler", "Boiler"], ["heatpump", "Warmtepomp"], ["generic", "Wasmachine of droger"], ["ev", "Laadpaal"], ["generic", "Iets anders"]];

@@ -775,9 +775,9 @@ function renderFound() {
   const invs = FOUND.filter((f) => INV_KINDS.includes(f.kind));
   const invAl = !!((CFG && CFG.inverter) || {}).direct_type || !!((CFG && CFG.inverter) || {}).entity;
   if (!W.addOnly && invs.length && !invAl) {
-    if (W.inverter === undefined && invs.length === 1) W.inverter = invs[0];          // één omvormer: meteen gekozen
+    if (W.invs === undefined) W.invs = invs.filter((f, i) => !f.extra.wachtwoord || (i === 0 && invs.length === 1)).map((f) => f.host);   // meteen gekozen; meer omvormers tellen samen
     html += `<div class="group-title">Zonnepanelen</div><div class="list">${invs.map((f) => {
-      const sel = W.inverter && W.inverter.host === f.host;
+      const sel = W.invs.includes(f.host);
       const meta = f.kind === "omvormer" ? `${esc(f.model || "")}${f.extra.wachtwoord ? " · vraagt daarna om het wachtwoord van de gateway" : " · rechtstreeks gekoppeld, zonder cloud"}`
         : `panelen leveren nu ${nl((f.extra.pv_w || 0) / 1000, 2)} kW · ${f.extra.modbus ? "kan ook afknijpen bij een negatieve stroomprijs"
         : "afknijpen bij een negatieve prijs kan pas als in de Fronius-webpagina Modbus aan staat met 'Besturing toestaan'"}`;
@@ -826,7 +826,7 @@ function renderFound() {
     const toggle = () => {
       const key = d.dataset.key, kind = d.dataset.kind;
       if (kind === "meter") { const f = FOUND.find((x) => "f:" + x.host === key); W.meter = { type: f.kind, host: f.host, f }; W.meterGekozen = true; }
-      else if (kind === "inv") { const f = FOUND.find((x) => "i:" + x.host === key); W.inverter = W.inverter && W.inverter.host === f.host ? null : f; }
+      else if (kind === "inv") { const h = key.slice(2); W.invs = (W.invs || []).includes(h) ? W.invs.filter((x) => x !== h) : (W.invs || []).concat(h); }
       else if (kind === "hameter") { const p = cands.power_sensors.find((x) => "m:" + x.entity === key); W.meter = { type: "ha", entity: p.entity, export_entity: p.export_entity || "", name: p.name }; }
       else if (W.picks.some((p) => p.key === key)) W.picks = W.picks.filter((p) => p.key !== key);
       else if (kind === "found") W.picks.push({ key, source: "found", f: FOUND.find((x) => "f:" + x.host === key) });
@@ -1218,10 +1218,11 @@ async function saveAll() {
     next.meter = m ? meterSpec(m, W.invert).meter : {};
     next.devices = newDevs.map((d, i) => ({ ...d, priority: i + 1 }));
     next.ingericht = true;
-    if (W.inverter && !(next.inverter || {}).direct_type && !(next.inverter || {}).entity)
-      next.inverter = W.inverter.kind === "omvormer" ? Object.assign({ direct_type: W.inverter.extra.direct_type, host: W.inverter.host.split(":")[0] },
-          W.inverter.extra.port ? { port: W.inverter.extra.port } : {}, W.inverter.extra.unit_id != null ? { unit_id: W.inverter.extra.unit_id } : {})
-        : { direct_type: "fronius", host: W.inverter.host };       // max-vermogen leest hij zelf uit (Modbus)
+    const omv = (W.invs || []).map((h) => FOUND.find((x) => INV_KINDS.includes(x.kind) && x.host === h)).filter(Boolean).map((f) => f.kind === "omvormer"
+      ? Object.assign({ direct_type: f.extra.direct_type, host: f.host.split(":")[0] }, f.extra.port ? { port: f.extra.port } : {}, f.extra.unit_id != null ? { unit_id: f.extra.unit_id } : {})
+      : { direct_type: "fronius", host: f.host });                 // max-vermogen leest hij zelf uit (Modbus)
+    if (omv.length && !(next.inverter || {}).direct_type && !(next.inverter || {}).entity)
+      next.inverter = Object.assign({ dimmen: false }, omv[0], omv.length > 1 ? { meer: omv.slice(1) } : {});   // afknijpen vraagt Zonnestuur daarna apart
     next.contract = Object.assign({}, next.contract || {}, W.contract);
     const doel = W.doel || "terug";
     next.profile = doel === "besparen" && W.contract.type === "dynamic" ? "prijs" : doel === "comfort" ? "netvriendelijk" : "";
@@ -1568,6 +1569,13 @@ function bindInverter() {
     } catch (e) { $("i_res").textContent = "Niet gelukt: " + e.message; }
   };
 }
+document.addEventListener("click", async (ev) => {                 // een van meer omvormers weghalen
+  const b = ev.target.closest("[data-omvweg]"); if (!b) return;
+  b.disabled = true;
+  const meer = CFG.inverter.meer.filter((x, i) => i !== +b.dataset.omvweg);
+  try { CFG = await postCfg(Object.assign({}, CFG, { inverter: Object.assign({}, CFG.inverter, { meer }) })); b.closest(".row").remove(); if (!meer.length && $("i_meer")) $("i_meer").remove(); }
+  catch (e) { b.disabled = false; $("i_res").textContent = e.message; }
+});
 function readInverterDirect() {
   const v = (id) => $(id).value.trim();
   const o = { direct_type: v("i_link"), host: v("i_dhost"), password: v("i_dpw") };
@@ -2019,6 +2027,7 @@ async function settings() {
           <div class="field" data-it="max" style="flex:0 1 170px"><label for="i_dmax">Vol vermogen (W)</label><input id="i_dmax" type="number" step="100" placeholder="leeg = uitlezen" value="${CFG.inverter?.direct_type ? (CFG.inverter?.max_w || "") : ""}"></div>
         </div></details>
         <p class="small muted" id="i_dhelp" style="margin:0"></p>
+        ${(CFG.inverter?.meer || []).length ? `<div class="lijst" id="i_meer" style="margin-top:12px"><b class="small">Tellen ook mee</b>${CFG.inverter.meer.map((x, i) => `<div class="row" style="align-items:center;gap:10px;margin-top:6px"><span style="flex:1">${esc((INV_TYPES.find((t) => t[0] === x.direct_type) || [0, x.direct_type])[1])} <span class="muted small">${esc(x.host)}</span></span><button type="button" class="btn ghost small" data-omvweg="${i}">Weghalen</button></div>`).join("")}</div>` : ""}
         <div class="row"><div class="field" style="flex:0 0 auto"><button type="button" class="btn ghost" id="i_test">Test verbinding</button></div><div class="field"><span class="small" id="i_res"></span></div></div>
       </div>
     </section>

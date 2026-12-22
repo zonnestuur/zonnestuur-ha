@@ -1,5 +1,14 @@
 # Wijzigingen
 
+## 0.135.0
+- **Zonnepanelen koppelen vaker vanzelf.** Zonnestuur zoekt nu ook omvormers van SMA, GoodWe, Sungrow en APsystems. Hij leest ze eerst echt uit en koppelt ze dan.
+- **Twee of meer omvormers.** Zonnestuur telt ze bij elkaar op. Weghalen kan bij Instellingen, Zonnepanelen.
+- **Panelen zachter zetten doet Zonnestuur pas als jij ja zegt.** Een omvormer die hij zelf vond, leest hij eerst alleen uit.
+- **Omvormer gezien, maar geen antwoord?** Dan legt Zonnestuur per merk uit wat er één keer aan moet.
+- **Kortere Home op de telefoon.** Wat nu bezig is of aandacht vraagt, staat open. De rest is één regel: tik erop en hij klapt open. Het weer en het plan staan achter 'Meer over vandaag'.
+- **De vergelijking 'zonder sturing' klopt nu.** Hij gebruikt je echt gemeten stroom. Dagen met een verkeerde meting tellen niet meer mee.
+
+
 ## 0.134.0
 - **Thuisbatterij wordt vanzelf gevonden en gekoppeld.** Marstek, Zendure en Victron doen meteen mee, zonder adres of wachtwoord. Zonnestuur kijkt eerst alleen mee; pas als jij dat kiest gaat hij sturen. HomeWizard koppel je met de knop op het apparaat, Sessy met de sticker.
 - **Proefrondje voor de batterij.** In ongeveer een minuut zie je of sturen echt werkt: even laden, stoppen en alles terugzetten zoals het stond.

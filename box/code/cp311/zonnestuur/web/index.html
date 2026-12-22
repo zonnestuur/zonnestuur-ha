@@ -1291,6 +1291,24 @@ html, body { overscroll-behavior-y: none; }
     color: var(--zs-ink2); font-size: 14px; font-weight: 600; text-decoration: none; min-height: 32px; }
   .dev-meer .pijl { width: 8px; height: 8px; border-right: 2px solid var(--zs-ink3); border-top: 2px solid var(--zs-ink3); transform: rotate(45deg); }
   body:not(.v-vandaag) .dev-meer { display: none; }
+  /* 0.135: kortere Home op de telefoon */
+  .dev-kort, .dev-dicht, .meer-vandaag { display: none; }
+  @media (max-width: 899px) {
+    body.v-vandaag #devices > article.kort { padding: 0 !important; }
+    body.v-vandaag #devices > article.kort > :not(.dev-kort) { display: none !important; }
+    body.v-vandaag #devices > article.kort > .dev-kort { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto 10px; gap: 12px; align-items: center; width: 100%; min-height: 66px;
+      padding: 11px 16px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: inherit; }
+    .dk-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--zs-vlak2); }
+    .dk-ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .dk-t b { display: block; font-size: 16px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dk-t small { display: block; font-size: 13.5px; color: var(--zs-ink2); overflow-wrap: anywhere; }
+    .dk-r { font-size: 15px; font-weight: 650; white-space: nowrap; }
+    .dk-p { width: 8px; height: 8px; border-right: 2px solid var(--zs-ink3); border-bottom: 2px solid var(--zs-ink3); transform: rotate(45deg) translate(-2px, -2px); }
+    body.v-vandaag #devices > article:not(.kort) > .dev-dicht { display: block; align-self: center; min-height: 36px; padding: 6px 16px; margin: 4px auto -6px; border: 0; background: none; color: var(--zs-ink2); font: inherit; font-size: 14px; cursor: pointer; }
+    body.v-vandaag #devices > article:only-child > .dev-dicht { display: none !important; }
+    body.v-vandaag .meer-vandaag { display: flex; align-items: center; justify-content: center; order: 99; width: 100%; min-height: 48px; }
+    body.v-vandaag.meer-dicht :is(#vooruit, #wanneer, #planCard, #indelingBtn) { display: none !important; }
+  }
   /* 0.94: weer in de kop en 'Vandaag en morgen' */
   .weer-kop { display: inline-flex; align-items: center; gap: 8px; margin: -4px 0 10px; padding: 7px 12px 7px 9px; border-radius: 99px;
     background: var(--zs-zacht); color: var(--zs-ink2); text-decoration: none; font-size: 14px; font-weight: 550; min-height: 34px; }
@@ -1641,6 +1659,7 @@ html, body { overscroll-behavior-y: none; }
       <p class="small muted">Mag Zonnestuur elke dag delen hoeveel stroom je huis gebruikte en opwekte, en wat hij leerde (bijvoorbeeld hoe snel je huis opwarmt)? Zonder je naam, adres of apparaatnamen. Met de gegevens van alle huizen wordt Zonnestuur voor iedereen slimmer. Je kunt het altijd weer uitzetten bij Tarieven → Slimme sturing. <a href="https://zonnestuur.nl/privacy" target="_blank" rel="noopener">Wat we precies delen</a></p>
       <div class="row" style="gap:8px;margin-top:10px"><button class="btn" type="button" id="delenJa">Ja, graag</button><button class="btn ghost" type="button" id="delenNee">Liever niet</button></div>
     </section>
+    <button type="button" class="btn ghost meer-vandaag" id="meerVandaag" aria-expanded="false">Meer over vandaag</button>
 
 
     </div>
@@ -2915,7 +2934,53 @@ function homeKaarten(wrap) {
     if (!id || el.querySelector(":scope > .dev-meer")) return;
     el.insertAdjacentHTML("beforeend", `<a class="dev-meer" href="apparaat?id=${encodeURIComponent(id)}">Alles over dit apparaat<span class="pijl" aria-hidden="true"></span></a>`);
   });
+  kortTekenen(wrap);
 }
+// 0.135: op de telefoon staat alleen de kaart open van wat nu bezig is of aandacht vraagt. De rest is één regel: tik en hij klapt open.
+let KEUS_DEV = {};
+try { KEUS_DEV = JSON.parse(sessionStorage.getItem("zs_kaart") || "{}") || {}; } catch (e) { KEUS_DEV = {}; }
+function kortGegevens(id) {
+  const s = STATUS || {}, w = (x) => Math.abs(x || 0) >= 50 ? kw(Math.abs(x)) + " kW" : "";
+  if (id.startsWith("bat-")) {
+    const b = (s.batteries || []).find((x) => "bat-" + x.id === id); if (!b) return null;
+    return { naam: b.name, zin: b.online === false ? "Geen verbinding" : (b.power_w || 0) > 50 ? "Laadt" : (b.power_w || 0) < -50 ? "Levert stroom aan je huis" : "In rust",
+      rechts: b.soc != null ? Math.round(b.soc) + "%" : "", w: 0, fout: b.online === false, ic: '<rect x="6" y="6" width="12" height="15" rx="2"/><path d="M10 3h4M12 10l-2 4h4l-2 4"/>' };
+  }
+  if (id.startsWith("obs-")) {
+    const o = (s.waarnemen || []).find((x) => "obs-" + x.id === id); if (!o) return null;
+    const lw = (o.power_w || 0) > 300 ? o.power_w : 0;
+    return { naam: o.naam || o.name || "Auto", zin: lw ? `${o.wie || "Je leverancier"} laadt nu` : `${o.wie || "Je leverancier"} regelt het laden`, rechts: lw ? w(lw) : o.soc != null ? Math.round(o.soc) + "%" : "", w: lw, fout: false, ic: devIcoon({ kind: "ev", name: "auto" }) };
+  }
+  const d = (s.devices || []).find((x) => x.id === id); if (!d) return null;
+  const aan = d.on && d.power_w > 50, wacht = (d.reason || "").startsWith("wacht");
+  const st = !d.online ? (wacht ? "Klaar om te zetten" : "Geen verbinding") : aan ? (RUNNING_WORD[d.kind] || "Aan") : d.on ? "Aan" : "Uit";
+  return { naam: d.name, zin: korteStand(s, Object.assign({}, d, { reason: "" }), st), rechts: aan ? w(d.power_w) : "", w: aan ? d.power_w : 0, fout: (!d.online && !wacht) || d.reageert === "weigert", ic: devIcoon(d), slim: d.slim && d.slim.aan ? d.slim : null };
+}
+function kortTekenen(wrap) {
+  const kaarten = [...wrap.querySelectorAll(":scope > article")].map((el) => ({ el, id: el.dataset.id || el.id, g: kortGegevens(el.dataset.id || el.id || "") })).filter((x) => x.g);
+  const top = kaarten.filter((x) => x.g.w > 0).sort((a, b) => b.g.w - a.g.w)[0];
+  for (const x of kaarten) {
+    const open = KEUS_DEV[x.id] != null ? !!KEUS_DEV[x.id] : x.g.fout || x === top || kaarten.length === 1;
+    x.el.classList.toggle("kort", !open);
+    let k = x.el.querySelector(":scope > .dev-kort");
+    if (!k) {
+      k = document.createElement("button"); k.type = "button"; k.className = "dev-kort"; x.el.prepend(k);
+      const dicht = document.createElement("button"); dicht.type = "button"; dicht.className = "dev-dicht"; dicht.textContent = "Inklappen"; x.el.append(dicht);
+    }
+    k.setAttribute("aria-expanded", String(open));
+    const h = `<span class="dk-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${x.g.ic}</svg></span><span class="dk-t"><b>${esc(x.g.naam)}${x.g.slim && window.zsProfBadge ? " " + zsProfBadge(x.g.slim) : ""}</b><small>${esc(x.g.zin)}</small></span><span class="dk-r num">${esc(x.g.rechts)}</span><span class="dk-p" aria-hidden="true"></span>`;
+    if (k._h !== h) { k.innerHTML = h; k._h = h; }
+  }
+}
+$("devices").addEventListener("click", (ev) => {
+  const b = ev.target.closest(".dev-kort,.dev-dicht"); if (!b) return;
+  const el = b.closest("article"), id = el.dataset.id || el.id, open = b.classList.contains("dev-kort");
+  KEUS_DEV[id] = open ? 1 : 0;
+  try { sessionStorage.setItem("zs_kaart", JSON.stringify(KEUS_DEV)); } catch (e) { /* alleen voor nu */ }
+  kortTekenen($("devices"));
+  const doel = open ? el.querySelector(".dev-dicht") : el.querySelector(".dev-kort"); if (doel) doel.focus({ preventScroll: true });
+  if (!open) el.scrollIntoView({ block: "nearest" });
+});
 function rijen(wrap) { homeKaarten(wrap); profBadges(wrap); }
 // ---- 0.120: het professortje bij elk apparaat dat zelf leert en slim gestuurd wordt
 function profBadges(wrap) {
@@ -3391,6 +3456,7 @@ function renderDevices(s) {
   if (act && wrap.contains(act) && /^(SELECT|INPUT)$/.test(act.tagName)) return;
   // Alleen opnieuw tekenen als er echt iets veranderd is, en dan zonder de 'verschijn'-animatie:
   // anders lijkt het alsof de pagina elke paar seconden opnieuw laadt.
+  if (VIEW === "vandaag" && wrap.childElementCount) kortTekenen(wrap);
   for (const w of s.waarnemen || []) { const oc = wrap.querySelector(`[data-id="obs-${CSS.escape(w.id)}"]`); if (oc) obsFill(oc, w); }
   const sig = JSON.stringify([s.devices, s.batteries, (s.waarnemen || []).map((w) => w.id), s.has_panels, s.contract, PRICES ? (PRICES.slots || []).length : 0, Object.keys(PROGS).map((k) => [k, (PROGS[k].programs || []).length, PROGS[k].selected])]);
   if (sig === wrap.dataset.sig) return;
@@ -4985,6 +5051,14 @@ $("indLijst").addEventListener("change", (ev) => {
   const H = homeIndeling(); H.weg = H.weg.filter((x) => x !== c.dataset.ind); if (!c.checked) H.weg.push(c.dataset.ind); homeBewaar(H);
 });
 homeToepassen();
+// 0.135: weer, 'Wanneer aanzetten?' en het plan achter één knop (telefoon). Wie zijn Home zelf indeelde, ziet alles wat hij koos.
+function meerVandaag(open) {
+  document.body.classList.toggle("meer-dicht", !open);
+  $("meerVandaag").textContent = open ? "Minder tonen" : "Meer over vandaag"; $("meerVandaag").setAttribute("aria-expanded", String(open));
+}
+{ let o = false, zelf = false; try { o = localStorage.getItem("zs_meer_vandaag") === "1"; zelf = !!localStorage.getItem("zs_home"); } catch (e) { /* standaard dicht */ }
+  meerVandaag(o || zelf); if (zelf) $("meerVandaag").remove(); }
+if ($("meerVandaag")) $("meerVandaag").addEventListener("click", () => { const open = document.body.classList.contains("meer-dicht"); meerVandaag(open); try { localStorage.setItem("zs_meer_vandaag", open ? "1" : "0"); } catch (e) { /* alleen voor nu */ } });
 
 function drawCharts() {                     // één kapotte tekening mag de rest niet tegenhouden
   for (const f of [renderInzicht, drawCoach, drawToday, drawMonth, drawPrices, drawUsage, drawInsight, drawLanes, drawLearned, drawLog]) {

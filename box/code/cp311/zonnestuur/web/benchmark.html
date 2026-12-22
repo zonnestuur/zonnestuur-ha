@@ -69,18 +69,19 @@ async function laad() {
   $("periode").innerHTML = [7, 14, 30].map((n) => `<label><input type="radio" name="p" value="${n}" ${n === N ? "checked" : ""}><span>${n} dagen</span></label>`).join("");
   let r;
   try { r = await api("api/benchmark?dagen=" + N); } catch (e) { $("inhoud").innerHTML = `<p class="intro">${esc(e.message)}</p>`; return; }
-  if (!r.dagen) { $("inhoud").innerHTML = `<section class="kaart"><p>Er zijn nog geen volledige dagen gemeten. Kom over een paar dagen terug.</p></section>`; return; }
+  if (!r.dagen) { $("inhoud").innerHTML = `<section class="kaart"><p>${r.overgeslagen ? `Op de afgelopen ${r.overgeslagen} dagen klopte het gemeten verbruik van je apparaten niet. Die dagen tellen we daarom niet mee. Vanaf morgen komt hier een eerlijke vergelijking.` : "Er zijn nog geen volledige dagen gemeten. Kom over een paar dagen terug."}</p></section>`; return; }
   const T = r.totaal, ks = VOLG.filter((k) => T[k] && (k !== "batterij" || r.batterij));
   const mx = Math.max(...ks.map((k) => T[k].kosten_eur), 0.01);
   let h = `<section class="kaart"><h2>Kosten over ${r.dagen} ${r.dagen === 1 ? "dag" : "dagen"}</h2>
     ${ks.map((k) => `<div class="rij" style="grid-template-columns:minmax(0,1fr) auto"><b>${esc(r.namen[k])}${k === r.beste ? " · goedkoopst" : ""}</b><span>${eur(T[k].kosten_eur)}</span>
       <small><span style="display:block;height:8px;border-radius:99px;background:${k === "werkelijk" ? "#94a3b8" : k === "gezamenlijk" ? "var(--zs-groen,#34d399)" : "color-mix(in srgb, var(--zs-ink2) 40%, transparent)"};width:${Math.max(2, 100 * T[k].kosten_eur / mx)}%"></span></small></div>`).join("")}
-    <p class="hint">${esc(r.uitleg)}</p></section>`;
-  h += `<section class="kaart"><h2>Meer dan geld</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px">
+    ${r.verschil != null ? `<p><b>${r.verschil >= 0.05 ? "Het sturen scheelde " + eur(r.verschil) : r.verschil <= -0.05 ? "Het sturen kostte " + eur(-r.verschil) + " meer dan niets doen" : "Het sturen maakte in deze dagen geen verschil"}</b></p>` : ""}
+    <p class="hint">${esc(r.uitleg)}${r.overgeslagen ? ` ${r.overgeslagen} ${r.overgeslagen === 1 ? "dag telt" : "dagen tellen"} niet mee, omdat het verbruik van de apparaten toen niet klopte.` : ""}</p></section>`;
+  h += `<section class="kaart"><h2>Meer dan geld</h2><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Tabel"><table style="width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px">
     <thead><tr><th style="text-align:left;padding:6px 4px">Strategie</th><th style="text-align:right">Eigen zon</th><th style="text-align:right">Terug</th><th style="text-align:right">Piek</th>${r.batterij ? '<th style="text-align:right">Cycli</th>' : ""}</tr></thead><tbody>
-    ${ks.filter((k) => k !== "werkelijk").map((k) => `<tr style="border-top:1px solid var(--zs-lijn)"><td style="padding:8px 4px">${esc(r.namen[k])}</td><td style="text-align:right">${T[k].eigen_verbruik_pct != null ? T[k].eigen_verbruik_pct + "%" : "–"}</td><td style="text-align:right">${nl(T[k].terug_kwh)} kWh</td><td style="text-align:right">${nl(T[k].piek_kw, 1)} kW</td>${r.batterij ? `<td style="text-align:right">${nl(T[k].cycli, 1)}</td>` : ""}</tr>`).join("")}
+    ${ks.map((k) => `<tr style="border-top:1px solid var(--zs-lijn)"><td style="padding:8px 4px">${esc(r.namen[k])}</td><td style="text-align:right">${T[k].eigen_verbruik_pct != null ? T[k].eigen_verbruik_pct + "%" : "–"}</td><td style="text-align:right">${nl(T[k].terug_kwh)} kWh</td><td style="text-align:right">${nl(T[k].piek_kw, 1)} kW</td>${r.batterij ? `<td style="text-align:right">${nl(T[k].cycli, 1)}</td>` : ""}</tr>`).join("")}
     </tbody></table></div><p class="hint">Eigen zon: deel van de opwek dat je zelf gebruikte. Piek: hoogste uur van het net. Cycli: hoe vaak de batterij in deze periode helemaal leeg ging (minder = langer mee).</p></section>`;
-  h += `<section class="kaart"><h2>Per dag</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13.5px">
+  h += `<section class="kaart"><h2>Per dag</h2><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Tabel"><table style="width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13.5px">
     <thead><tr><th style="text-align:left;padding:6px 4px">Dag</th>${ks.map((k) => `<th style="text-align:right;padding:6px 4px">${esc(r.namen[k].split(" ")[0])}</th>`).join("")}</tr></thead><tbody>
     ${r.per_dag.map((d) => `<tr style="border-top:1px solid var(--zs-lijn)"><td style="padding:6px 4px">${new Date(d.dag + "T12:00").toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" })}</td>${ks.map((k) => `<td style="text-align:right;padding:6px 4px">${eur(d[k])}</td>`).join("")}</tr>`).join("")}
     </tbody></table></div></section>`;
