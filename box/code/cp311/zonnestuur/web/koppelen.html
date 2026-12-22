@@ -1280,13 +1280,14 @@ const IC = {
   was: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/><path d="M7 6.5h2"/>',
 };
 const ico = (k, cls = "") => `<span class="ic ${cls}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k] || IC.generic}</svg></span>`;
-const KNOP = { toevoegen: "Toevoegen", koppelen: "Koppelen", inloggen: "Inloggen", kiezen: "Kiezen" };
+const KNOP = { toevoegen: "Toevoegen", koppelen: "Koppelen", inloggen: "Inloggen", kiezen: "Kiezen", aanzetten: "Hoe?" };
 let HUIS = null, HUIS_BEZIG = false, STAND = {};
 function soortIcoon(g) {
   const t = (g.uitleg + " " + g.naam).toLowerCase();
   if (g.actie.type === "meter" || g.actie.type === "meter_lan") return "meter";
   if (g.actie.type === "omvormer_lan") return "zon";
   if (g.actie.type === "lan") return "stekker";
+  if (/^batterij/.test(g.actie.type)) return "battery";
   if (/laad|auto/.test(t)) return "ev";
   if (/boiler|warm water/.test(t)) return "boiler";
   if (/warmtepomp|klimaat|airco/.test(t)) return "heatpump";
@@ -1403,12 +1404,61 @@ async function stapDoen(g, b) {
       if (row && rt) return go(row, rt);
     }
     if (a.type === "lan") return lanKiezen(g);
+    if (a.type === "batterij") return batKoppel(g, b);
+    if (a.type === "batterij_aan") return batAanzetten(g);
     if (a.type === "categorie") {
       CAT = a.cat; $("cats").querySelectorAll("button").forEach((y) => y.classList.toggle("on", y.dataset.c === CAT));
       $("soortKies").querySelectorAll("button").forEach((y) => y.classList.toggle("on", y.dataset.cat === CAT));
       $("q").value = ""; openToevoegen(CAT); return;
     }
   } catch (e) { b.disabled = false; b.textContent = KNOP[g.stap] || "Toevoegen"; alertPanel(e.message); }
+}
+// ---- Thuisbatterij (0.134): gevonden in het netwerk, koppelen zonder adressen
+function batKlaar(r) {
+  panel(r.naam || "Thuisbatterij", `<p class="ok">Gekoppeld. Zonnestuur ziet hoe vol je batterij is en kijkt nu eerst mee.</p><p>Wil je dat Zonnestuur hem stuurt? Test dan of dat werkt. Dat duurt ongeveer een minuut.</p>`,
+    [["Later", closePanel, "ghost"], ["Verder", () => { location.href = "apparaat?id=bat-" + encodeURIComponent(r.battery); }]]);
+}
+async function batKoppel(g, b) {
+  const a = g.actie, stuur = (x) => post("api/koppel/batterij", Object.assign({ serial: a.serial, host: a.host }, x || {}));
+  if (a.hoe === "knop") {                                      // HomeWizard: knop op de meter, daarna op elke batterij
+    const stap = (wat, nr, tot) => {
+      panel(g.naam, `<p><b>Stap ${nr} van ${tot}</b></p><p>Tik hieronder op <b>Begin</b> en druk dan binnen 40 seconden één keer kort op de knop van <b>${esc(wat)}</b>.</p>`,
+        [["Stoppen", closePanel, "ghost"], ["Begin", async () => {
+          panel(g.naam, `<p><span class="spin"></span>Druk nu op de knop van <b>${esc(wat)}</b>…</p>`, [["Stoppen", closePanel, "ghost"]]);
+          try { const r = await stuur(); r.nog ? stap(r.druk, r.klaar + 1, r.totaal) : batKlaar(r); }
+          catch (e) { stap(wat, nr, tot); $("p_err").textContent = e.message; }
+        }]]);
+    };
+    return stap("de P1-meter", 1, 1 + a.aantal);
+  }
+  if (a.hoe === "sticker") {
+    panel(g.naam, `<p>Op je Sessy zit een sticker met een gebruikersnaam en een wachtwoord. Vul die hier in.</p>
+      <div class="field"><label for="b_user">Gebruikersnaam</label><input id="b_user" autocomplete="off" autocapitalize="none"></div>
+      <div class="field"><label for="b_pass">Wachtwoord</label><input id="b_pass" type="password" autocomplete="off"></div>`,
+      [["Annuleren", closePanel, "ghost"], ["Koppelen", async (ev) => {
+        ev.target.disabled = true; $("p_err").textContent = "";
+        try { batKlaar(await stuur({ user: $("b_user").value, password: $("b_pass").value })); }
+        catch (e) { ev.target.disabled = false; $("p_err").textContent = e.message; }
+      }]]);
+    return;
+  }
+  b.disabled = true; b.textContent = "Bezig…";
+  batKlaar(await stuur());
+}
+function batAanzetten(g) {
+  const UIT = {
+    marstek: ["Open de Marstek-app en tik op je batterij.", "Ga naar Instellingen en zet <b>Open API</b> (soms heet het Lokale API) aan.", "Staat het er niet bij? Werk dan eerst de software van de batterij bij in de app."],
+    zendure: ["Open de Zendure-app en tik op je batterij.", "Voeg <b>HEMS</b> toe en verlaat het daarna weer. Daarmee gaat de verbinding in huis open.", "Staat HEMS er niet bij? Werk dan eerst de software van de batterij bij in de app."],
+  }[g.actie.soort] || [];
+  panel(g.naam, `<p>Zonnestuur ziet je batterij, maar hij antwoordt nog niet. Dit zet je één keer goed:</p><ol class="uitleg-stappen">${UIT.map((x) => `<li>${x}</li>`).join("")}</ol>`,
+    [["Sluiten", closePanel, "ghost"], ["Opnieuw zoeken", async () => {
+      panel(g.naam, `<p><span class="spin"></span>Zoeken naar je batterij… dit duurt hooguit een halve minuut.</p>`);
+      try { const r = await post("api/koppel/batterij-zoek", {});
+        const f = (r.gevonden || []).find((x) => x.extra.direct_type === g.actie.soort);
+        if (!f) { batAanzetten(g); $("p_err").textContent = "Nog geen antwoord. Wacht een minuut nadat je de schakelaar omzette en probeer het opnieuw."; return; }
+        batKlaar(await post("api/koppel/batterij", { serial: f.serial, host: f.host }));
+      } catch (e) { batAanzetten(g); $("p_err").textContent = e.message; }
+    }]]);
 }
 function lanKiezen(g) {
   const SOORT = [["boiler", "Boiler"], ["heatpump", "Warmtepomp"], ["generic", "Wasmachine of droger"], ["ev", "Laadpaal"], ["generic", "Iets anders"]];

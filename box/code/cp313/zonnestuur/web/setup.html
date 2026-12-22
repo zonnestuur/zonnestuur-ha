@@ -120,6 +120,7 @@ html, body { overscroll-behavior-y: none; }
   .stap h3 { margin: 2px 0 0; font: 650 16px/1.3 "Inter Tight", Inter, sans-serif; letter-spacing: -.01em; }
   .stap p { margin: 2px 0 0; }
   .stap-n { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .zoekbat { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; } .zoekbat .small { flex: 1 1 220px; }
   .merken { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .merk, .keuze { font: inherit; text-align: left; display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card-solid); color: var(--ink); cursor: pointer; }
   .merk b, .keuze b { font-size: 15px; font-weight: 650; }
@@ -1383,6 +1384,8 @@ function batteryHtml(b) {
 
       ${stap(2, "Verbinden", "")}
       <div id="b_direct">
+        <div class="zoekbat"><button type="button" class="btn" id="d_zoek">Zoek mijn batterij</button><span class="small" id="d_zres" role="status">Zonnestuur zoekt zelf in je huis. Een adres opzoeken is meestal niet nodig.</span></div>
+        <div id="d_zlijst"></div>
         <p class="small muted" id="d_help" style="margin:0 0 10px"></p>
         <div class="row">${f("d_host", "IP-adres", b.direct_host)}
           <div data-dt="homewizard" class="field"><label for="d_tok">Token van de P1-meter</label><input id="d_tok" type="password" autocomplete="off" placeholder="${b.has_direct_token ? "bewaard (leeg = houden)" : "druk op Koppelen"}"></div>
@@ -1611,6 +1614,23 @@ function bindDirect() {
   $("d_bpair").onclick = () => { const ip = $("d_bip").value.trim();
     pair(ip, (tok) => { const cur = $("d_bats").value.split(",").map((x) => x.trim()).filter((x) => x && !x.startsWith(ip + "="));
       $("d_bats").value = cur.concat([ip + "=" + tok]).join(", "); $("d_bip").value = ""; }); };
+  $("d_zoek").onclick = async () => {
+    const k = $("d_zoek"); k.disabled = true; $("d_zres").innerHTML = '<span class="spin"></span>Zoeken… dit duurt hooguit een halve minuut.'; $("d_zlijst").innerHTML = "";
+    let g = [];
+    try { g = (await api("api/koppel/batterij-zoek", { method: "POST", body: "{}" })).gevonden || []; } catch (e) { $("d_zres").textContent = "Zoeken lukte niet: " + e.message; k.disabled = false; return; }
+    k.disabled = false; k.textContent = "Opnieuw zoeken";
+    if (!g.length) { $("d_zres").textContent = "Geen (nieuwe) batterij gevonden. Kijk hieronder wat je in de app van je batterij aan moet zetten, en zoek dan opnieuw."; return; }
+    const vul = (x) => { const e = x.extra; $("b_link").value = e.direct_type; $("b_link").onchange();
+      $("d_host").value = x.host; if ($("d_serial")) $("d_serial").value = e.direct_type === "sessy" ? "" : x.serial || ""; $("d_port").value = e.port || "";
+      if (e.direct_type === "sessy") $("d_suser").value = "";
+      if (e.kwh) $("b_cap").value = e.kwh; if (e.w) { $("b_ch").value = e.w; $("b_dis").value = e.w_uit || e.w; }
+      $("b_name").value = x.name;
+      $("d_zres").textContent = `${x.name} gevonden en ingevuld.` + (e.stap === "knop" ? " Druk nu op Koppelen en daarna op de knop van je meter." : e.stap === "sticker" ? " Vul nog de gegevens van de sticker in." : " Kijk of de grootte klopt en sla op.") + (e.let_op ? " " + e.let_op : ""); };
+    if (g.length === 1) return vul(g[0]);
+    $("d_zres").textContent = `${g.length} batterijen gevonden. Welke is het?`;
+    $("d_zlijst").innerHTML = `<div class="chips" style="margin:0 0 10px">${g.map((x, i) => `<button type="button" data-zb="${i}">${esc(x.name)} <small>${esc(x.host)}</small></button>`).join("")}</div>`;
+    $("d_zlijst").querySelectorAll("[data-zb]").forEach((b) => b.onclick = () => vul(g[+b.dataset.zb]));
+  };
   $("d_test").onclick = async () => {
     $("d_res").textContent = "Bezig…";
     try { const r = await api("api/setup/battery-test", { method: "POST", body: JSON.stringify(readDirect()) });
@@ -1651,7 +1671,9 @@ function readBattery(prev) {
     script_auto: v("s_auto"), script_save: v("s_save"), script_charge: v("s_charge"),
     setpoint_entity: v("b_sp"), charge_entity: v("b_ce"), discharge_entity: v("b_de"),
     setpoint_charge_positive: pos, power_charge_positive: (prev && prev.power_charge_positive !== undefined) ? prev.power_charge_positive : pos },
-    $("b_link") && $("b_link").value !== "ha" ? readDirect() : { direct_type: "" })];
+    $("b_link") && $("b_link").value !== "ha" ? readDirect() : { direct_type: "" },
+    { vanzelf: false }, $("b_st") && $("b_st").value === "zonnestuur" ? { leverancier: "" } : {}),
+    ...(CFG.batteries || []).filter((x) => prev && x.id !== prev.id)];      // andere batterijen blijven staan
 }
 // Instellingen in vijf groepen, met een vaste navigatie (links op een groot scherm, bovenaan op de telefoon).
 const GROEPEN = [

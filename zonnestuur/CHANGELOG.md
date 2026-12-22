@@ -1,5 +1,16 @@
 # Wijzigingen
 
+## 0.134.0
+- **Thuisbatterij wordt vanzelf gevonden en gekoppeld.** Marstek, Zendure en Victron doen meteen mee, zonder adres of wachtwoord. Zonnestuur kijkt eerst alleen mee; pas als jij dat kiest gaat hij sturen. HomeWizard koppel je met de knop op het apparaat, Sessy met de sticker.
+- **Proefrondje voor de batterij.** In ongeveer een minuut zie je of sturen echt werkt: even laden, stoppen en alles terugzetten zoals het stond.
+- Heb je meer batterijen van Marstek of Zendure? Die werken nu samen als één batterij.
+- Antwoordt je batterij niet? Dan staat er precies welke schakelaar je in de app van de batterij omzet.
+- **De eerste twee weken** staat er elke dag één zin op Home over wat Zonnestuur deed. Daarna één zin per week.
+- **Rust in je meldingen.** Bij Meldingen kun je kiezen voor "Alleen als ik iets moet doen".
+- Zet je zelf iets aan of uit? Dan vraagt Zonnestuur één keer waarom, en stelt zo nodig een betere tijd voor.
+- Opgelost: bij instellingen opslaan bleef van meerdere batterijen er maar één over.
+- Opgelost: sommige Marstek-batterijen gaven geen laadniveau door doordat ze eerst de vraag terugsturen.
+
 ## 0.133.0
 - Alle tekeningen zijn opnieuw gemaakt: auto, laadpaal, boiler, warmtepomp, wasmachine, droger, vaatwasser, airco, stekker, batterij en het huis op Home. Met licht en schaduw in plaats van dikke lijnen.
 - De autokaart is rustiger: het accupercentage staat groot, en een geschat percentage staat als korte regel onder de accubalk.

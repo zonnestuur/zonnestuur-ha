@@ -60,6 +60,7 @@
   <a class="terug" href="meer" style="color:var(--zs-ink2);text-decoration:none;font-weight:600">← Meer</a>
   <h1>Meldingen</h1>
   <p class="intro">Kies per onderwerp of je een melding wilt, vanaf welk niveau, en wie hem krijgt. Kanalen (telefoon, e-mail, ntfy, Telegram) stel je in bij <a href="instellingen?onderdeel=notifyCard">Instellingen</a>.</p>
+  <section class="kaart" id="rust"></section>
   <section class="kaart" id="stil"></section>
   <section class="kaart" id="ontv"></section>
   <section class="kaart" id="cats"></section>
@@ -91,6 +92,9 @@ async function laad() {
 }
 function teken() {
   const s = C.stille_uren;
+  $("rust").innerHTML = `<div class="kop"><h2>Alleen als ik iets moet doen</h2><span class="schakel"><input type="checkbox" id="r_aan" aria-label="Alleen als ik iets moet doen" ${D.rust ? "checked" : ""}></span></div>
+    <p class="hint">Dan krijg je alleen een melding bij een storing, als je iets klaar moet zetten of als de was klaar is. Plus één korte zin per week over wat het opleverde.</p>`;
+  $("rust").querySelector("input").onchange = (e) => { C.rust = e.target.checked; verzamel(); bewaar(C.rust ? "Rust staat aan" : "Je krijgt weer alle meldingen"); };
   $("stil").innerHTML = `<div class="kop"><h2>Stille uren</h2><span class="schakel"><input type="checkbox" id="s_aan" aria-label="Stille uren aan" ${s.aan ? "checked" : ""}></span></div>
     <p class="hint">In deze uren krijg je alleen storingen die direct iets kosten. De rest komt daarna.</p>
     <div class="velden" style="grid-template-columns:repeat(2,minmax(0,1fr))"><label class="veld">Van<input id="s_van" type="time" value="${esc(s.van)}"></label><label class="veld">Tot<input id="s_tot" type="time" value="${esc(s.tot)}"></label></div>
