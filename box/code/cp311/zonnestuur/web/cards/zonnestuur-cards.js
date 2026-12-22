@@ -12,7 +12,7 @@
  *
  * Optioneel bij elke kaart: entity: sensor.zonnestuur
  */
-const ZS_VERSION = "1.15.0";
+const ZS_VERSION = "1.16.0";
 // Waar dit bestand vandaan kwam (bij het laden uit de foutmelding-stapel gelezen: werkt ook als script-module)
 const ZS_SRC = (() => { try { throw new Error("zs"); } catch (e) { const m = String(e.stack || "").match(/(https?:\/\/[^\s)"']*?zonnestuur-cards\.js)/); return m ? m[1] : ""; } })();
 
@@ -494,7 +494,9 @@ class ZonnestuurHubCard extends HTMLElement {
     const st = hass.states[this._config.entity];
     const slot = Math.floor(Date.now() / 15000);
     const dicht = this._dicht && Date.now() < this._dicht;
-    const key = (st ? st.last_updated : "none") + new Date().getMinutes() + this._radioState() + (dicht ? "d" : "");
+    if (st && st.attributes.moment) this._momenten(st.attributes);
+    const stand = this._standNu();
+    const key = (st ? st.last_updated : "none") + new Date().getMinutes() + this._radioState() + (dicht ? "d" : "") + stand + (this._mom ? this._mom.t : "");
     if (key === this._key) {
       // Alleen de nieuwskop wisselt: dan alleen die balk vervangen, niet het hele scherm opnieuw opbouwen.
       if (slot !== this._nslot && this._c) {
@@ -507,7 +509,28 @@ class ZonnestuurHubCard extends HTMLElement {
     this._key = key; this._nslot = slot;
     if (!this.shadowRoot) {
       this.attachShadow({ mode: "open" });
+      // Vegen: naar de volgende of vorige stand (een veeg is geen tik)
+      this.shadowRoot.addEventListener("pointerdown", (e) => { this._p0 = [e.clientX, e.clientY]; });
+      this.shadowRoot.addEventListener("pointerup", (e) => {
+        if (!this._p0) return;
+        const dx = e.clientX - this._p0[0], dy = e.clientY - this._p0[1]; this._p0 = null;
+        if (Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(dy) || !window.zsStanden) return;
+        this._geveegd = Date.now();
+        const v = window.zsStanden.volg, i = v.indexOf(this._standNu());
+        this._kiesStand(v[(i + (dx < 0 ? 1 : v.length - 1)) % v.length]);
+      });
       this.shadowRoot.addEventListener("click", (e) => {
+        if (this._geveegd && Date.now() - this._geveegd < 400) return;
+        if (this._mom) { this._mom = null; this._key = null; this._hass && (this.hass = this._hass); return; }
+        const sk = e.target.closest("[data-stand]");
+        if (sk) { this._kiesStand(sk.dataset.stand); return; }
+        const her = e.target.closest("[data-her]");
+        if (her) {
+          const h = this._hass, a = ((h && h.states[this._config.entity]) || {}).attributes || {};
+          if (a.actie && h.callService) h.callService("input_text", "set_value", { entity_id: a.actie, value: `herinner:${her.dataset.her}|${her.dataset.at || "weg"}||${Date.now() % 100000}` });
+          this._herWacht = { s: her.dataset.her, at: +her.dataset.at || null, t: Date.now() };
+          this._kiesStand("wanneer"); return;
+        }
         const k = e.target.closest("[data-radio]");
         if (k) { this._radioKnop(k.dataset.radio === "aan"); return; }
         // Bijsturen vanaf het scherm: de opdracht gaat via een tekstveld in de koppelmotor naar Zonnestuur
@@ -522,6 +545,8 @@ class ZonnestuurHubCard extends HTMLElement {
           return;
         }
         if (e.target.closest(".radio") && this._audio) { this._audio.play().catch(() => {}); return; }
+        // In de andere standen: een tik = terug naar Vandaag
+        if (this._standNu() !== "vandaag") { this._kiesStand("vandaag"); return; }
         // Dichtbij: een tik ergens op het scherm toont 30 seconden meer; nog een tik = weer rustig
         this._dicht = this._dicht && Date.now() < this._dicht ? 0 : Date.now() + 30000;
         this._key = null; this._hass && (this.hass = this._hass);
@@ -531,14 +556,14 @@ class ZonnestuurHubCard extends HTMLElement {
       this._t = setInterval(() => { this._hass && (this.hass = this._hass); }, 5000);
     }
     if (!this._c) {
-      this.shadowRoot.innerHTML = `<style>${ZS_HUB_CSS}</style><div id="c"></div>`;
+      this.shadowRoot.innerHTML = `<style>${ZS_HUB_CSS}${window.zsStanden ? window.zsStanden.css : ""}</style><div id="c"></div>`;
       this._c = this.shadowRoot.getElementById("c");
       if (this._audio) this.shadowRoot.appendChild(this._audio);
     }
     const html = st && st.attributes.moment ? this.render(st.attributes) : `<div class="hub"><div></div><div class="empty">Zonnestuur is nog niet bereikbaar.</div><div></div></div>`;
     const teken = () => {
       this._c.innerHTML = html;
-      const hz = this._c.querySelector(".hubhuis svg");
+      const hz = this._c.querySelector(".hubhuis svg, .dhuis svg");
       if (hz && window.zsHuis) {
         if (!this.shadowRoot.getElementById("hzcss")) {
           const c = document.createElement("style"); c.id = "hzcss"; c.textContent = window.zsHuis.css; this.shadowRoot.appendChild(c);
@@ -552,6 +577,30 @@ class ZonnestuurHubCard extends HTMLElement {
     const wissel = this._toestand && this._toestand !== toestand && document.startViewTransition && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
     this._toestand = toestand;
     if (wissel) { try { document.startViewTransition(teken); } catch (e) { teken(); } } else teken();
+  }
+  // Welke stand staat er op het scherm? Zelf gekozen telt drie minuten, daarna weer de vaste keuze of vanzelf wisselen.
+  _standNu() {
+    const S = window.zsStanden, c = this._config;
+    if (!S) return "vandaag";
+    if (this._stand && Date.now() < this._standTot) return this._stand;
+    if (this._dicht && Date.now() < this._dicht) return "vandaag";
+    return S.volg.includes(c.stand) ? c.stand : S.vanzelf(new Date());
+  }
+  _kiesStand(s) { this._stand = s; this._standTot = Date.now() + 180e3; this._dicht = 0; this._key = null; this._hass && (this.hass = this._hass); }
+  // Momenten: vergelijk met de vorige keer kijken en laat hoogstens één ding tegelijk 45 seconden groot zien
+  _momenten(a) {
+    const S = window.zsStanden, c = this._config, t = Date.now() / 1000;
+    if (!S || c.momenten === false) return;
+    if (this._mom && Date.now() > this._mom.tot) this._mom = null;
+    this._her = this._her || {};
+    for (const x of a.wanneer || []) { if (x.her) this._her[x.s] = { n: x.n, at: x.her }; else if (this._her[x.s] && this._her[x.s].at > t + 120) delete this._her[x.s]; }
+    if (this._herWacht) { const w = this._herWacht, x = (a.wanneer || []).find((y) => y.s === w.s); if (w.at && x) this._her[w.s] = { n: x.n, at: w.at }; else delete this._her[w.s]; if (Date.now() - w.t > 60e3) this._herWacht = null; }
+    const auto = (a.devices || []).filter((d) => d.ev && d.ev.soc != null), C = a.cheap || {};
+    const nu = { t, on: !!C.on, tot: C.until, prijs: C.price ?? (a.price || {}).now, klaar: this._witgoed().filter((w) => w.nu).map((w) => w.b), her: Object.values(this._her),
+      autos: auto.map((d) => d.ev.car), vol: auto.filter((d) => d.ev.plug !== false && d.ev.soc >= d.ev.target).map((d) => d.ev.car) };
+    const nieuw = S.nieuw(this._momOud, nu, new Date().getHours());
+    this._momOud = nu;
+    if (nieuw.length && !zsNacht(c.nacht_van, c.nacht_tot)) this._mom = Object.assign(nieuw[0], { tot: Date.now() + 45e3 });
   }
   // Radio in het scherm: zo speelt de muziek door terwijl het scherm in beeld is (een Nest Hub draait maar één cast-app).
   // radio_entity: een input_text met een stream-URL (of een Music Assistant-id "builtin://radio/<url>"); leeg = geen radio.
@@ -872,12 +921,23 @@ class ZonnestuurHubCard extends HTMLElement {
     const uur = new Date().getHours();
     const groet = cf.begroeting ? `<span class="groet">${uur < 6 ? "Goedenacht" : uur < 12 ? "Goedemorgen" : uur < 18 ? "Goedemiddag" : "Goedenavond"}${cf.wie ? ", " + zsEsc(cf.wie) : ""}</span>` : "";
     const logo = `<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="zslg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf5c"/><stop offset="1" stop-color="#ff8a00"/></linearGradient></defs><circle cx="16" cy="16" r="7" fill="url(#zslg)"/><path d="M16 3v3M16 26v3M3 16h3M26 16h3M6.8 6.8l2.1 2.1M23.1 23.1l2.1 2.1M6.8 25.2l2.1-2.1M23.1 8.9l2.1-2.1" fill="none" stroke="#f79a1c" stroke-width="2.2" stroke-linecap="round"/></svg>`;
-    const top = `<div class="top"><span class="brand">${logo}${groet || "Zonnestuur"}${(a.save || {}).month > 0.5 && cf.besparing !== false ? `<em class="sv">${zsEur(a.save.month)} bespaard deze maand</em>` : ""}</span><span class="tr">${this._radioPill()}${this._radioKnopHtml()}<span class="clock">${clock}</span></span></div>`;
+    const top = `<div class="top"><span class="brand">${logo}${groet || "Zonnestuur"}${(a.save || {}).month > 0.5 && cf.besparing !== false ? `<em class="sv">${zsEur(a.save.month)} bespaard deze maand</em>` : ""}</span><span class="tr">${this._radioPill()}${this._radioKnopHtml()}${window.zsStanden ? window.zsStanden.knoppen(this._standNu()) : ""}<span class="clock">${clock}</span></span></div>`;
     if (zsNacht(cf.nacht_van, cf.nacht_tot)) {
       // Nachtstand: gedimd en warm, alleen de klok en wanneer het goedkoop is.
       return `<div class="hub donker nacht${lite ? " lite" : ""}" style="${stijl}">${top}
         <div class="mid nmid"><div class="nklok">${clock}</div><div class="nreg">${on ? `Goedkoop tot ${zsEsc(C.until)} · ${zsEur(pnow)}` : nx ? `Goedkope stroom ${nx.day ? "morgen " : ""}van ${zsEsc(nx.from)} tot ${zsEsc(nx.until)}` : ""}</div></div><div></div></div>`;
     }
+    const S = window.zsStanden, stand = this._standNu();
+    if (S && (stand !== "vandaag" || this._mom)) {
+      const ctx = { tijd: clock, uur, held, on, piek, tot: C.until, van: nx ? (nx.day ? "morgen " : "") + nx.from : "", kanDoen: !!(a.actie && this._hass && this._hass.states[a.actie]) };
+      const mom = this._mom ? S.moment(this._mom) : "", kl = klas.replace(" sfeer", "").replace(" dicht", "");
+      if (stand === "klok" || stand === "doek") return `<div class="${kl} vol s-${stand}" style="${stijl}">${S[stand](a, ctx)}${top}${mom}</div>`;
+      if (stand === "wanneer") {
+        const w = this._herWacht, b = w ? Object.assign({}, a, { wanneer: (a.wanneer || []).map((x) => x.s === w.s ? Object.assign({}, x, { her: w.at }) : x) }) : a;
+        return `<div class="${kl} s-wanneer" style="${stijl}">${top}${S.wanneer(b, ctx)}${mom}</div>`;
+      }
+      this._momHtml = mom;
+    } else this._momHtml = "";
     const duurLab = zsDuurLabel(H, now, blkFrom, blkTo);
     const metLabel = (!!blkFrom && H.some((r) => r[0] >= blkFrom)) || !!duurLab;
     const prijsDeel = bars && cf.prijs !== false ? (cf.prijs_stijl === "lijn" ? zsPrijsLijn(H, now, blkFrom, blkTo) : `<div class="strip${metLabel ? " met-label" : ""}" role="img" aria-label="Stroomprijs per uur">${zsBlokLabel(H, blkFrom, blkTo)}${duurLab}${bars}</div>`) + ax : "";
@@ -907,7 +967,7 @@ class ZonnestuurHubCard extends HTMLElement {
     return `<div class="${klas}" style="${stijl}">${sfeerLaag(sfeer && huis)}${top}
       <div class="mid${huis ? "" : " zonder-huis"}"><div class="links">${held}${doTip}${regelt}</div>
         ${huis ? `<div class="hubhuis"><div class="hstage"><svg class="hz" data-los="1" data-pop="2.3" viewBox="4 66 436 204" role="img" aria-label="Je huis"></svg>${zsHubChips(a)}</div></div>` : ""}</div>
-      <div class="onder">${onder}</div>
+      <div class="onder">${onder}</div>${this._momHtml}
     </div>`;
   }
   getCardSize() { return 12; }

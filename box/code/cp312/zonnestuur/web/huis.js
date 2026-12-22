@@ -511,13 +511,16 @@
       '<clipPath id="' + u + 'R"><rect width="' + W + '" height="' + H + '" rx="' + (svg.getAttribute && svg.getAttribute("data-los") === "1" ? 0 : 22) + '"/></clipPath></defs>';
     // vrijstaand (bijv. op de Nest Hub): geen eigen lucht en rand, de achtergrond van het scherm is de lucht
     var los = svg.getAttribute && svg.getAttribute("data-los") === "1";
+    // data-lucht="0": alleen het huis zelf; de tekening eromheen heeft al zon, wolken, regen en gras (het schilderij op de Hub)
+    var kaal = svg.getAttribute && svg.getAttribute("data-lucht") === "0";
     h += '<g clip-path="url(#' + u + 'R)">';
     if (!los) h += '<rect width="' + W + '" height="' + GR + '" fill="url(#' + u + 'L)"/>';
-    if (K.ster) h += sterren(28, K.ster * (wolken > 80 ? .25 : 1));
+    if (K.ster && !kaal) h += sterren(28, K.ster * (wolken > 80 ? .25 : 1));
 
     // zon of maan
     var zx = null, zy = null;
-    if (zon.hoogte != null && zon.hoogte > -3) {
+    if (kaal) { /* lucht staat al in de tekening */ }
+    else if (zon.hoogte != null && zon.hoogte > -3) {
       zx = clamp(20 + ((zon.azimut || 180) - 90) / 180 * 400, 18, W - 18);
       zy = clamp(GR - 10 - zon.hoogte * 5.6, 36, GR - 4);
       var dek = wolken >= 85 || nat ? .35 : wolken >= 50 ? .7 : 1;
@@ -529,12 +532,14 @@
     // wolken (na de zon: ze schuiven ervoor langs)
     var nW = wolken < 12 ? 0 : wolken < 40 ? 1 : wolken < 70 ? 2 : wolken < 90 ? 3 : 4;
     if (nat) nW = Math.max(nW, 3);
+    if (kaal) nW = 0;
     var WP = [[300, 58, 1], [92, 40, .8], [205, 30, .9], [380, 92, .7], [40, 96, .75]];
     for (var i = 0; i < nW; i++) h += wolk(WP[i][0], WP[i][1], WP[i][2], nat ? (fase === "nacht" ? "#48546b" : "#d3dae0") : K.wolk, inkt, i);
 
-    if (nat) h += regen(Math.round(clamp(18 + (wr.regen || 0) * 14, 18, 70)), wr.wind, wr.t != null && wr.t <= 1);
+    if (nat && !kaal) h += regen(Math.round(clamp(18 + (wr.regen || 0) * 14, 18, 70)), wr.wind, wr.t != null && wr.t <= 1);
     // grond, straat en bomen
-    if (los) {                                   // een zacht eilandje grond, zonder rechte randen
+    if (kaal) { /* geen eigen grond */ }
+    else if (los) {                              // een zacht eilandje grond, zonder rechte randen
       var eil = "M2 " + GR + "H" + (W - 1) + "C" + (W - 2) + " " + (GR + 30) + " 360 " + (GR + 42) + " 220 " + (GR + 42) + "S4 " + (GR + 30) + " 2 " + GR + "z";
       h += '<path d="' + eil + '" fill="' + K.grond2 + '"/><path d="M2 ' + GR + 'H' + (W - 1) + 'C' + (W - 2) + ' ' + (GR + 18) + ' 360 ' + (GR + 26) + ' 220 ' + (GR + 26) + 'S4 ' + (GR + 18) + ' 2 ' + GR + 'z" fill="' + K.grond + '"/>';
     } else {

@@ -1,5 +1,14 @@
 # Wijzigingen
 
+## 0.139.0
+- Het Google-scherm heeft nu vier standen. Veeg naar links of rechts, of tik op een knop bovenin:
+  - **Vandaag**: het scherm dat je al kende.
+  - **Zonneklok**: de komende 24 uur in een cirkel. De zon staat op zijn echte plek, goedkope uren zijn groen, en je ziet wanneer je apparaten aangaan.
+  - **Schilderij**: je huis in het echte weer van nu, met zonsondergang, sneeuw, sterren en de echte maan. De lantaarn is groen bij goedkope stroom en rood bij dure.
+  - **Wat kost het nu?**: wat een was, droogbeurt, vaat of oven nu kost, en wanneer het voordeliger is. Met één tik krijg je op dat moment een herinnering op het scherm.
+- Het scherm wisselt vanzelf mee met de dag. Liever één vast scherm? Dat kies je bij Huisscherm.
+- Even groot in beeld als er iets is: de was is klaar, stroom is nu goedkoop of gratis, de auto is geladen. Dit kun je uitzetten.
+
 ## 0.138.0
 - **Wat staat altijd aan?** Nieuw bij Inzichten: hoeveel stroom je huis dag en nacht gebruikt, wat dat per jaar kost, en een stekkerproef. Trek een stekker eruit en je ziet meteen hoeveel watt en euro dat apparaat kost.
 - **Cijfers die kloppen.** Oude dagen met foute metingen tellen niet meer mee in de voorspelling. Geeft je meter een half uur precies hetzelfde door, dan rekent Zonnestuur daar niet meer mee en krijg je dat te zien. Een cijfer dat niet kan kloppen, wordt nu zo genoemd.

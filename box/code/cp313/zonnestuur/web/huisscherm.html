@@ -170,6 +170,10 @@ html, body { overscroll-behavior-y: none; }
         <div class="field"><label for="e_van">Van</label><input id="e_van" type="time" value="06:30"></div>
         <div class="field"><label for="e_tot">Tot</label><input id="e_tot" type="time" value="23:00"></div>
       </div>
+      <div class="sub">Wat zie je?</div>
+      <div class="field"><div class="seg" role="group" aria-label="Stand van het scherm" id="s_stand" style="flex-wrap:wrap;border-radius:22px;width:fit-content;max-width:100%"><button type="button" data-v="vanzelf">Wisselt vanzelf</button><button type="button" data-v="vandaag">Vandaag</button><button type="button" data-v="klok">Zonneklok</button><button type="button" data-v="doek">Schilderij</button><button type="button" data-v="wanneer">Wat kost het nu?</button></div>
+        <span class="hint">Op het scherm zelf veeg je naar links of rechts voor een andere stand. Na drie minuten komt deze keuze terug.</span></div>
+      <label class="small" style="display:flex;gap:10px;align-items:center;font-weight:500;margin:10px 0 4px"><input type="checkbox" id="s_mom"> Even groot in beeld als er iets is: de was is klaar, stroom is nu goedkoop, de auto is geladen</label>
       <div class="sub">Jouw stijl</div>
       <div class="row" style="align-items:flex-end">
         <div class="field" style="flex:0 0 auto"><label>Kleur</label><div class="kleur" id="s_accent" role="group" aria-label="Kleur"></div><span class="hint">Zie je als de stroom goedkoop is</span></div>
@@ -342,7 +346,7 @@ function open(s) {
   ED = Object.assign({ scherm: true, van: "", tot: "", blokken: {}, nieuws: [], radio: {} }, s);
   ED.radio = Object.assign({ naam: "", url: "", aan: "", uit: "", dagen: DAGEN.map((d) => d[0]), volume: 20, knop: true }, ED.radio || {});
   BLOKKEN.forEach(([k]) => { if (ED.blokken[k] == null) ED.blokken[k] = true; });
-  ED.stijl = Object.assign({ accent: "groen", thema: "zon", tekst: "normaal", nacht_van: "", nacht_tot: "", begroeting: false, wie: "", tegels: [], volgorde: ["info", "prijs", "nieuws"] }, ED.stijl || {});
+  ED.stijl = Object.assign({ stand: "vanzelf", momenten: true, accent: "groen", thema: "zon", tekst: "normaal", nacht_van: "", nacht_tot: "", begroeting: false, wie: "", tegels: [], volgorde: ["info", "prijs", "nieuws"] }, ED.stijl || {});
   ED.stijl.tegels = (ED.stijl.tegels || []).slice(); ED.stijl.volgorde = (ED.stijl.volgorde || []).slice();
   for (const k of ["info", "prijs", "nieuws"]) if (!ED.stijl.volgorde.includes(k)) ED.stijl.volgorde.push(k);
   stijl();
@@ -430,7 +434,8 @@ const DELEN = { info: "Tegels (weer, afval, apparaten)", prijs: "Prijsbalk per u
 function stijl() {
   const st = ED.stijl;
   $("s_accent").innerHTML = KLEUREN.map(([k, c, n]) => `<button type="button" data-v="${k}" style="--c:${c}" class="${st.accent === k ? "on" : ""}" aria-label="${n}" aria-pressed="${st.accent === k}" title="${n}"></button>`).join("");
-  for (const id of ["s_thema", "s_tekst"]) for (const b of $(id).children) b.classList.toggle("on", b.dataset.v === st[id === "s_thema" ? "thema" : "tekst"]);
+  for (const id of ["thema", "tekst", "stand"]) for (const b of $("s_" + id).children) { b.classList.toggle("on", b.dataset.v === st[id]); b.setAttribute("aria-pressed", b.dataset.v === st[id]); }
+  $("s_mom").checked = st.momenten !== false;
   $("s_groet").checked = st.begroeting; $("s_wiev").hidden = !st.begroeting; $("s_wie").value = st.wie || "";
   $("s_nvan").value = st.nacht_van || ""; $("s_ntot").value = st.nacht_tot || "";
   const kand = OV.tegels || [], naam = (e) => (kand.find((x) => x.entity === e) || {}).naam || e;
@@ -442,6 +447,8 @@ function stijl() {
 }
 $("s_accent").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; ED.stijl.accent = b.dataset.v; stijl(); draw(); };
 $("s_thema").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; ED.stijl.thema = b.dataset.v; stijl(); draw(); };
+$("s_stand").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; ED.stijl.stand = b.dataset.v; stijl(); draw(); };
+$("s_mom").onchange = () => { ED.stijl.momenten = $("s_mom").checked; };
 $("s_tekst").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; ED.stijl.tekst = b.dataset.v; stijl(); draw(); };
 $("s_groet").onchange = () => { ED.stijl.begroeting = $("s_groet").checked; stijl(); draw(); };
 $("s_wie").oninput = () => { ED.stijl.wie = $("s_wie").value; draw(); };
@@ -475,7 +482,7 @@ function draw() {
   const b = ED.blokken, cfg = { licht: true, radio_knop: ED.radio.knop !== false, radio_entity: "input_text.voorbeeld", radio_stream: ED.radio.url || undefined, radio_name: ED.radio.naam || undefined };
   for (const k of ["huis", "afval", "weer", "witgoed", "agenda", "besparing", "prijs", "auto", "plan"]) if (!b[k]) cfg[k] = false;
   const st = ED.stijl || {}, tg = {};
-  Object.assign(cfg, { accent: st.accent, thema: st.thema, tekst: st.tekst, begroeting: st.begroeting, wie: st.wie, volgorde: st.volgorde, tegels: st.tegels });
+  Object.assign(cfg, { accent: st.accent, thema: st.thema, stand: st.stand === "vanzelf" ? "vandaag" : st.stand, tekst: st.tekst, begroeting: st.begroeting, wie: st.wie, volgorde: st.volgorde, tegels: st.tegels });
   // Voorbeeld van eigen tegels: we kennen hier alleen naam en eenheid, dus "…" als waarde
   for (const t of st.tegels || []) { const k = (OV.tegels || []).find((x) => x.entity === t.entity) || {}; tg[t.entity] = { state: k.waarde ?? "…", attributes: { friendly_name: k.naam || t.entity, unit_of_measurement: k.eenheid || "" } }; }
   c.setConfig(cfg);
