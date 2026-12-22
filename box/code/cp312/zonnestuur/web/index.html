@@ -175,7 +175,7 @@ html, body { overscroll-behavior-y: none; }
   .badge.zon { background: var(--glow-soft); color: var(--sun-ink); } .badge.prijs { background: color-mix(in srgb, var(--net) 14%, transparent); color: var(--net); }
   .badge.fout { background: var(--warn-soft); color: var(--warn); } .badge.jij { background: color-mix(in srgb, var(--batt) 15%, transparent); color: var(--batt); }
   .log-day { font-size: 12px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin: 14px 4px 2px; }
-  .why { font-size: 12.5px; color: var(--ink-2); margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--chip); line-height: 1.45; }
+  .why { font-size: 12.5px; color: var(--ink-2); margin: 10px 0 12px; padding: 8px 10px; border-radius: 10px; background: var(--chip); line-height: 1.45; }
   .goal { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--chip); font-size: 13.5px; line-height: 1.45; }
   .goal .st { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; margin-left: 6px; }
   .st.ok { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
@@ -366,6 +366,7 @@ html, body { overscroll-behavior-y: none; }
   .vb-cijfers b { font: 750 clamp(18px, 5vw, 24px)/1.2 "Inter Tight", Inter, sans-serif; letter-spacing: -.02em; }
   .vb-staven { display: flex; align-items: stretch; gap: 3px; height: 150px; margin-top: 10px; }
   .vb-staven.n30 { gap: 2px; }
+  @media (max-width: 420px) { .vb-staven { gap: 0; margin-inline: -10px; } .vb-staven button i { width: calc(100% - 4px) !important; justify-self: center; } }
   .vb-staven button { flex: 1 1 0; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink-3); font: inherit; cursor: pointer;
     display: grid; grid-template-rows: 1fr auto; gap: 5px; -webkit-tap-highlight-color: transparent; }
   .vb-staven button i { align-self: end; display: block; width: 100%; border-radius: 5px 5px 2px 2px; background: var(--zs-accent, #f5a524); opacity: .42; transition: height .5s var(--zs-uit, ease), opacity .15s; }
@@ -1486,7 +1487,7 @@ html, body { overscroll-behavior-y: none; }
   @keyframes ahPuls { to { box-shadow: 0 0 0 34px transparent; } }
   @media (prefers-reduced-motion: reduce) { .ah-vat .water::before, .ah-puls span { animation: none !important; } }
   @media (min-width: 1000px) {
-    body.v-apparaat .devs { display: grid !important; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 18px; align-items: stretch; }
+    body.v-apparaat .devs { display: grid !important; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 16px; align-items: stretch; }
     body.v-apparaat .devs > article { max-width: none; margin: 0 !important; }
     body.v-apparaat .devs > .app-held { margin: 0; min-height: 100%; }
     body.v-apparaat .devs > #bediening { grid-column: 1 / -1; }
@@ -1569,7 +1570,7 @@ html, body { overscroll-behavior-y: none; }
      overgang van een apparaatrij naar de kop van de apparaatpagina. De browser wacht hier nooit lang op. -->
 <link rel="expect" href="#zsEinde" blocking="render">
 </head>
-<body>
+<body class="breed">
 <main>
   <header class="top kop-home">
     <a class="brand groot" href="./" aria-label="Zonnestuur, home">
@@ -2124,7 +2125,7 @@ function renderSave(s) {
     <div class="lbl">bespaard dit jaar${zeker != null ? `, <span class="zeker" title="Zonder Zonnestuur had het apparaat op elk moment van de dag kunnen draaien. Dit is het bedrag als dat steeds een gunstig moment was geweest.">waarvan vrijwel zeker <b>${eur(zeker)}</b></span>` : ""}</div>
     ${pace != null ? `<div class="pace">In dit tempo ± <b>${eur(pace).replace(/,\d\d$/, "")}</b> per jaar.${(COACH && (COACH.tips || []).some((t) => t.eur_year > 0)) ? ` Met de tips hieronder kan er ± <b>€ ${nl((COACH.tips || []).reduce((a, t) => a + (t.eur_year || 0), 0))}</b> per jaar bij.` : ""}</div>` : ""}
     ${deelTonen(V) ? `<div class="deel"><span>Blij met Zonnestuur? Vertel het door: veel mensen weten niet dat dit kan.</span>
-      <span class="deel-k"><button type="button" class="btn ghost sm" id="deelBtn">Delen</button><a class="btn ghost sm" href="mailto:info@zonnestuur.nl?subject=Mijn%20ervaring%20met%20Zonnestuur">Vertel je ervaring</a><button type="button" class="deel-x" id="deelWeg" aria-label="Niet meer tonen">×</button></span></div>` : ""}`;
+      <span class="deel-k"><button type="button" class="btn ghost sm" id="deelBtn">Delen</button><a class="btn ghost sm" style="display:inline-flex;align-items:center" href="mailto:info@zonnestuur.nl?subject=Mijn%20ervaring%20met%20Zonnestuur">Vertel je ervaring</a><button type="button" class="deel-x" id="deelWeg" aria-label="Niet meer tonen">×</button></span></div>` : ""}`;
   if ($("deelBtn")) $("deelBtn").onclick = async () => {
     const tekst = `Zonnestuur zet mijn apparaten aan op eigen zon en de goedkoopste uren. Dit jaar al ${eur(V.year.eur)} bespaard.`;
     try { if (navigator.share) { await navigator.share({ title: "Zonnestuur", text: tekst, url: "https://zonnestuur.nl" }); return; } } catch (e) { return; }
@@ -2968,7 +2969,7 @@ function kortTekenen(wrap) {
       const dicht = document.createElement("button"); dicht.type = "button"; dicht.className = "dev-dicht"; dicht.textContent = "Inklappen"; x.el.append(dicht);
     }
     k.setAttribute("aria-expanded", String(open));
-    const h = `<span class="dk-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${x.g.ic}</svg></span><span class="dk-t"><b>${esc(x.g.naam)}${x.g.slim && window.zsProfBadge ? " " + zsProfBadge(x.g.slim) : ""}</b><small>${esc(x.g.zin)}</small></span><span class="dk-r num">${esc(x.g.rechts)}</span><span class="dk-p" aria-hidden="true"></span>`;
+    const h = `<span class="dk-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${x.g.ic}</svg></span><span class="dk-t"><b>${esc(x.g.naam)}${x.g.slim && window.zsProfBadge ? " " + zsProfBadge(x.g.slim, true) : ""}</b><small>${esc(x.g.zin)}</small></span><span class="dk-r num">${esc(x.g.rechts)}</span><span class="dk-p" aria-hidden="true"></span>`;
     if (k._h !== h) { k.innerHTML = h; k._h = h; }
   }
 }
@@ -3292,13 +3293,13 @@ function appHeld(wrap, d) {
     let niveau, tekst;
     if (d.water_c != null) {
       const doel = d.doel_c || 55; niveau = Math.max(.06, Math.min(1, (d.water_c - 15) / Math.max(10, doel - 15)));
-      lbl = "Warm water"; groot = `${nl(d.water_c)}<u>°C</u>`; tekst = d.doel_c ? `Doel ${nl(d.doel_c)} °C` : "";
+      lbl = "Watertemperatuur"; groot = `${nl(d.water_c)}<u>°C</u>`; tekst = d.doel_c ? `Doel ${nl(d.doel_c)} °C` : "";
       const o = d.opwarm;                                   // geleerd: hoe lang opwarmen nog duurt
       if (o) tekst = o.need_min > 0 ? `Nog ± ${o.need_min >= 90 ? nl(o.need_min / 60, 1) + " uur" : o.need_min + " min"} opwarmen tot ${nl(o.doel)} °C` : `Warm genoeg (doel ${nl(o.doel)} °C)`;
     } else if (d.guarantee_min) {
       const m = d.run_minutes_today || 0; niveau = Math.max(.06, Math.min(1, m / d.guarantee_min));
       lbl = "Vandaag opgewarmd"; groot = `${nl(Math.round(100 * Math.min(1, m / d.guarantee_min)))}<u>%</u>`; tekst = `${nl(m)} van ${nl(d.guarantee_min)} minuten`;
-    } else { niveau = d.on ? .6 : .25; lbl = "Warm water"; groot = d.on ? "Aan" : "Uit"; tekst = d.reason || ""; }
+    } else { niveau = d.on ? .6 : .25; lbl = "Watertemperatuur"; groot = d.on ? "Aan" : "Uit"; tekst = d.reason || ""; }
     beeld = `<div class="ah-vat${d.on ? " aan" : ""}" aria-hidden="true"><div class="water" style="height:${Math.round(niveau * 100)}%"></div><div class="streep"></div></div>`;
     sub = tekst;
   } else {
@@ -3490,7 +3491,7 @@ function renderDevices(s) {
     el.innerHTML = isEvCard ? evCard(s, d) : `
       <div class="dev-head">
         <div class="dev-ico"><svg viewBox="0 0 24 24">${devIcoon(d)}</svg></div>
-        <div style="min-width:0"><div class="dev-name"><i class="lamp ${d.online || (d.reason || "").startsWith("wacht") ? "ok" : "uit"}" title="${d.online ? "Verbonden" : "Niet bereikbaar"}"></i>${esc(d.name)}</div><div class="dev-state">${esc(korteStand(s, d, state))}</div></div>
+        <div style="min-width:0"><div class="dev-name"><i class="lamp ${d.online || (d.reason || "").startsWith("wacht") ? "ok" : "uit"}" title="${d.online ? "Verbonden" : "Niet bereikbaar"}"></i>${VIEW === "apparaat" ? "Wat hij nu doet" : esc(d.name)}</div><div class="dev-state">${esc(korteStand(s, d, state))}</div></div>
         ${running || VIEW !== "vandaag" ? `<div class="dev-power"><div class="v num">${kw(d.power_w)}</div><div class="small muted">kW</div></div>` : ""}
       </div>
       ${VIEW === "vandaag" && window.zsBeeld ? `<div class="dev-beeld">${zsBeeld.html(d, s, { hint: false })}</div>` : ""}

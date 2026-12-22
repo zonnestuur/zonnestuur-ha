@@ -63,7 +63,7 @@ html, body { overscroll-behavior-y: none; }
 </style>
 <link rel="stylesheet" href="stijl.css">
 </head>
-<body>
+<body class="breed">
 <main>
   <header><a href="./">← Dashboard</a></header>
   <h1>Zo werkt Zonnestuur</h1>
@@ -218,6 +218,7 @@ html, body { overscroll-behavior-y: none; }
     </section>
   </article>
 </main>
+<script src="zoekmerk.js"></script>
 <script>
 // Fouten in dit scherm melden aan Zonnestuur (die filtert en ontdubbelt); netwerkhaperingen tellen niet mee.
 window.zsFout = (function () { let n = 0; return function (msg, where) {
@@ -244,7 +245,7 @@ const STAP = {
   hacs: (m) => [`Open <a href="apparaten?q=${encodeURIComponent(m)}">Koppelen</a> en zoek op <b>${esc(m)}</b>.`, "Tik op <b>Koppelen</b>. Zonnestuur zet eerst een extra koppeling klaar; dat duurt een paar minuten.",
     "Vul daarna in wat er gevraagd wordt en kies bij <b>Instellingen → Apparaten</b> wat Zonnestuur ermee mag doen."],
   zonnestuur: (m, r) => r.route === "zonnestuur:ocpp" ? ["Open de app van je laadpaal en zoek de instelling <b>OCPP</b> (soms bij 'backend' of 'centrale').",
-      "Vul het adres in dat Zonnestuur toont bij <b>Instellingen → Koppelingen → Andere systemen</b> (onder OCPP).", "De laadpaal verschijnt vanzelf in Zonnestuur zodra hij verbinding maakt."]
+      "Vul het adres in dat Zonnestuur toont bij <b>Apparaten → Apparaat toevoegen → Laadpaal</b>.", "De laadpaal verschijnt vanzelf in Zonnestuur zodra hij verbinding maakt."]
     : [`Open <b>Instellingen</b> en kies bij het juiste onderdeel (apparaten, omvormer, batterij of meter) <b>${esc(m)}</b>.`, "Zonnestuur zoekt hem zelf in je wifi. Niet gevonden? Kies hem dan uit de lijst.", "Tik op <b>Test verbinding</b>: dan zie je meteen of het werkt."],
   evcc: (m) => [`Dit merk gaat via de laadmodule van Zonnestuur. Open <a href="apparaten?q=${encodeURIComponent(m)}">Koppelen</a> en zoek op <b>${esc(m)}</b>.`, "Volg de stappen; daarna verschijnt de laadpaal bij je apparaten."],
   relais: () => ["Zet een slimme stekker of schakelaar (bijv. Shelly) voor het apparaat. Bij vast aangesloten apparaten doet een installateur dat.", "Voeg de stekker toe bij <b>Instellingen → Apparaten</b>; Zonnestuur zet hem aan en uit."],
@@ -281,12 +282,12 @@ document.getElementById("hz").addEventListener("input", async (e) => {
   secs.forEach((x) => { const ja = x.textContent.toLowerCase().includes(q); x.classList.toggle("weg", !ja); if (ja) n++; });
   navEl.classList.add("zoekt");
   if (!MERKEN) { try { MERKEN = await (await fetch("koppellijst.json")).json(); } catch (err) { MERKEN = []; } }
-  const m = MERKEN.filter((x) => (x.merk + " " + (x.producten || "")).toLowerCase().includes(q))
-    .sort((a, b) => (a.merk.toLowerCase().startsWith(q) ? 0 : 1) - (b.merk.toLowerCase().startsWith(q) ? 0 : 1)).slice(0, 8);
+  const m = zsZoek.vind(MERKEN, q).slice(0, 8), niet = zsZoek.hoeftNiet(q);
   box.hidden = !m.length;
   box.innerHTML = m.length ? `<p class="small" style="margin:0">Handleiding per merk:</p>` + m.map(handleiding).join("") : "";
-  if (m.length === 1) box.querySelector("details").open = true;
-  leeg.hidden = !!(n || m.length);
+  if (niet) { box.hidden = false; box.innerHTML = `<p><b>${esc(niet.titel)}.</b> ${esc(niet.tekst)}</p>` + (zsZoek.vind(MERKEN, q, null, 50).length ? box.innerHTML : ""); }
+  if (m.length === 1 && box.querySelector("details")) box.querySelector("details").open = true;
+  leeg.hidden = !!(n || m.length || niet);
   leeg.textContent = `Niets gevonden voor "${e.target.value.trim()}". Probeer een ander woord, of vraag het ons via Hulp.`;
 });
 const qp = new URLSearchParams(location.search).get("q");

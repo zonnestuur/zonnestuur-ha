@@ -1,5 +1,17 @@
 # Wijzigingen
 
+## 0.136.0
+- **Bijna alles in huis staat er nu bij**: 185 merken en apparaten erbij, van elektrische kachel, airco, close-in boiler en ventilatie tot zwembad, sauna, e-bike en vijverpomp. In totaal ruim 600.
+- **Zoeken in gewone taal**: typ "droger", "terraskachel" of "thuisaccu". Een tikfout maakt niet uit.
+- Bij elk merk zie je vooraf wat je nodig hebt: inloggen, een slimme stekker, een onderdeel of een installateur.
+- Staat je merk er niet bij? Voor elke soort is er een manier die bij ieder merk werkt.
+- Zoek je iets dat je niet hoeft te koppelen, zoals een koelkast, oven of tv? Dan legt Zonnestuur uit waarom.
+- Bij het instellen kun je nu ook airco, elektrische verwarming en zwembad, spa of sauna aantikken.
+- Opgelost: bij sommige slimme meters en laadpalen opende "Instellen" een leeg of te technisch scherm.
+- **Strakker ontwerp**: elke pagina heeft nu dezelfde kop, breedte, kaarten en rijen, op telefoon en computer.
+- Apparaten: de stand en het vermogen staan rechts in de rij, dus je ziet in één blik wat alles doet.
+
+
 ## 0.135.0
 - **Zonnepanelen koppelen vaker vanzelf.** Zonnestuur zoekt nu ook omvormers van SMA, GoodWe, Sungrow en APsystems. Hij leest ze eerst echt uit en koppelt ze dan.
 - **Twee of meer omvormers.** Zonnestuur telt ze bij elkaar op. Weghalen kan bij Instellingen, Zonnepanelen.

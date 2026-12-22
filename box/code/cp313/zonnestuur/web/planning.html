@@ -79,7 +79,7 @@ const eur = (x) => "€ " + Number(x || 0).toLocaleString("nl-NL", { minimumFra
 const kwh = (x) => Number(x || 0).toLocaleString("nl-NL", { maximumFractionDigits: 1 }) + " kWh";
 const uur = (iso) => new Date(iso).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
 const dagUur = (iso) => new Date(iso).toLocaleString("nl-NL", { weekday: "short", hour: "2-digit", minute: "2-digit" });
-const KLEUR = ["#fb923c", "#f472b6", "#a3e635", "#e879f9", "#fdba74"];   // apparaten: nooit de vaste energiekleuren (zon, net, terug, batterij, auto)
+const KLEUR = ["#5b6ee1", "#c2613f", "#8a9a3b", "#8e5a9e", "#5b8fb0"];   // apparaten: nooit de vaste energiekleuren (zon, net, terug, batterij, auto)
 let D = null;
 async function laad(nu) {
   try { D = await api("api/planning" + (nu ? "?nu=1" : "")); } catch (e) { $("inhoud").innerHTML = `<p class="intro">${esc(e.message)}</p>`; return; }

@@ -205,13 +205,15 @@ html, body { overscroll-behavior-y: none; }
   .sluitknop { grid-column: 3; } .terugknop[hidden] + h2 { grid-column: 2; }
   .terugknop svg, .sluitknop svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .blad-vraag { margin: 6px 2px 10px; font-weight: 650; }
-  .tegels { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
-  .tegels button { font: inherit; font-weight: 650; font-size: 15px; display: grid; gap: 10px; justify-items: start; text-align: left; padding: 14px; border-radius: 18px; border: 0;
-    background: var(--card-solid); color: var(--ink); cursor: pointer; box-shadow: 0 0 0 1px var(--line); min-height: 104px; align-content: space-between; }
-  .tegels button:hover { box-shadow: 0 0 0 1.5px var(--ink); }
+  .tegels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 46%), 1fr)); gap: 10px; margin-bottom: 20px; }
+  .tegels button { font: 650 15px/1.25 Inter, sans-serif; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center; text-align: left; padding: 12px; min-height: 64px; border-radius: 16px; border: 0;
+    background: var(--zs-kaart, var(--card-solid)); color: var(--ink); box-shadow: 0 0 0 1px var(--line); cursor: pointer; transition: box-shadow .15s ease; }
+  .blad-in:focus { outline: none; }
+  .zoekveld { position: relative; margin: 0 0 14px; } .zoekveld svg { position: absolute; left: 14px; top: 50%; translate: 0 -50%; width: 20px; height: 20px; fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+  .zoekveld input { padding-left: 44px !important; min-height: 48px; }
   .tegels .ti { width: 40px; height: 40px; border-radius: 12px; background: var(--chip); display: grid; place-items: center; color: var(--ink-2); }
   .tegels .ti svg { width: 22px; height: 22px; }
-  .zoekveld { margin: 0 0 6px; }
+  .zoekveld { margin: 3px 0 18px; }
   .count { margin: 8px 4px; }
   details.brandrow { border-radius: 16px; border: 0; box-shadow: 0 0 0 1px var(--line); }
   details.brandrow[open] { box-shadow: 0 0 0 1.5px var(--ink); }
@@ -244,26 +246,33 @@ html, body { overscroll-behavior-y: none; }
   .lijst .plusrij .ic { width: 48px; height: 48px; border-radius: 14px; background: color-mix(in srgb, var(--zs-knop, #2f7cf6) 18%, transparent); color: var(--zs-knop, #2f7cf6); }
   .lijst { background: var(--zs-kaart, var(--card-solid)); }
   /* 0.81: toevoegen in drie stappen */
-  .merktegels { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
-  .merktegel { font: inherit; text-align: left; display: grid; gap: 4px; align-content: start; padding: 14px; min-height: 84px; border-radius: 18px; border: 0; cursor: pointer;
-    background: var(--zs-kaart, var(--card-solid)); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
-  .merktegel:hover { box-shadow: 0 0 0 1.5px var(--ink); }
-  .merktegel b { font-size: 16px; font-weight: 700; } .merktegel span { font-size: 13px; color: var(--ink-2); line-height: 1.35; }
-  .merktegel em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--sun-ink, #b45309); } .merktegel em.ok { color: var(--good); }
-  .merktegel.gevonden { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--sun) 60%, transparent); }
-  .merklijst { display: grid; gap: 8px; margin-bottom: 14px; }
-  .merkrij { font: inherit; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px 16px; min-height: 60px;
-    border-radius: 16px; border: 0; cursor: pointer; background: var(--zs-kaart, var(--card-solid)); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
-  .merkrij b { display: block; font-weight: 650; } .merkrij:hover { box-shadow: 0 0 0 1.5px var(--ink); }
+  .merktegels { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .merktegel { font: inherit; text-align: left; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 14px; min-height: 84px; min-width: 0; border-radius: 16px; border: 0; cursor: pointer;
+    background: var(--zs-kaart, var(--card-solid)); color: var(--ink); box-shadow: 0 0 0 1px var(--line); transition: box-shadow .15s ease; }
+  .merktegel:hover, .merkrij:hover, .tegels button:hover { box-shadow: 0 0 0 1.5px var(--zs-ink3, var(--ink-3)); }
+  .merktegel b { font-size: 15.5px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
+  .merktegel.gevonden { box-shadow: 0 0 0 1.5px var(--zs-knop, var(--sun)); }
+  .gemak { font: 550 12.5px/1.3 Inter, sans-serif; font-style: normal; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
+  .gemak::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--zs-ink3, var(--ink-3)); flex: none; }
+  .gemak.ok::before { background: var(--zs-groen, #16a34a); } .gemak.inlog::before { background: var(--zs-net, #3b82f6); } .gemak.werk::before { background: var(--zs-amber, #d97706); } .gemak.let::before { background: #dc2626; }
+  .merklijst { display: grid; margin-bottom: 14px; border-radius: 18px; background: var(--zs-kaart, var(--card-solid)); box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
+  .merkrij { font: inherit; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto 8px; gap: 12px; align-items: center; padding: 11px 16px; min-height: 60px;
+    border: 0; border-top: 1px solid var(--line); cursor: pointer; background: none; color: var(--ink); }
+  .merkrij:first-child { border-top: 0; } .merkrij:hover { box-shadow: none; background: var(--zs-zacht, var(--chip)); }
+  .merkrij > span:first-child { min-width: 0; }
+  .merkrij b { display: block; font-weight: 650; } .merkrij .bmeta { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .merkrij .pijl { width: 8px; height: 8px; border-right: 2px solid var(--ink-3); border-top: 2px solid var(--ink-3); transform: rotate(45deg); }
-  .cat-tip { margin: 0 2px 14px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--zs-knop, #2f7cf6) 12%, transparent); font-size: 14px; line-height: 1.45; }
+  .btn.alle { width: 100%; justify-content: center; margin: 0 0 14px; }
+  .hoe-go.knoppen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 480px) { .merkrij { grid-template-columns: minmax(0, 1fr) 8px; } .merkrij .gemak { grid-row: 2; } .merkrij .pijl { grid-row: 1 / 3; grid-column: 2; } .hoe-go.knoppen { grid-template-columns: 1fr; } }
   .weetniet { padding: 16px; border-radius: 18px; background: var(--chip); font-size: 14px; line-height: 1.5; margin: 6px 0 10px; }
+  .weetniet .btn { margin: 12px 0 4px; background: var(--zs-kaart, var(--card-solid)); }
   .weetniet p { margin: 6px 0 0; color: var(--ink-2); }
   .merk-prod { margin: 0 2px 12px; color: var(--ink-2); font-size: 14px; }
   .hoe { padding: 18px; border-radius: 20px; background: var(--zs-kaart, var(--card-solid)); box-shadow: 0 0 0 1px var(--line); margin-bottom: 12px; }
   .hoe.eerste { box-shadow: 0 0 0 1.5px var(--zs-knop, #2f7cf6); }
   .hoe h3 { margin: 4px 0 10px; font: 700 19px/1.25 "Inter Tight", Inter, sans-serif; letter-spacing: -.01em; }
-  .hoe-lbl { font-size: 12.5px; font-weight: 700; color: var(--zs-knop, #2f7cf6); }
+  .hoe-lbl { font-size: 12.5px; font-weight: 700; color: var(--zs-accent, #9a5800); }
   .hoe-nodig { margin: 0 0 4px; font-weight: 650; font-size: 14px; }
   .hoe ul { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.45; }
   .hoe-nut { margin: 0 0 14px; font-size: 14.5px; color: var(--ink-2); line-height: 1.45; }
@@ -344,26 +353,37 @@ html, body { overscroll-behavior-y: none; }
 </main>
 
 <div class="blad" id="anderMerk" hidden role="dialog" aria-modal="true" aria-labelledby="t_titel">
-  <div class="blad-in">
+  <div class="blad-in" tabindex="-1">
     <div class="blad-kop"><button type="button" class="terugknop" id="t_terug" hidden aria-label="Andere soort kiezen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h2 class="t" id="t_titel">Apparaat toevoegen</h2><button type="button" class="sluitknop" id="t_dicht" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div id="t_soort">
-      <p class="blad-vraag">Wat wil je toevoegen?</p>
-      <div class="tegels" id="soortKies">
-        <button type="button" data-cat="Laadpaal" data-ic="laad"><span class="ti"></span>Laadpaal</button>
-        <button type="button" data-cat="Elektrische auto" data-ic="ev"><span class="ti"></span>Auto</button>
-        <button type="button" data-cat="Warmtepomp" data-ic="heatpump"><span class="ti"></span>Warmtepomp</button>
-        <button type="button" data-cat="Warm water" data-ic="boiler"><span class="ti"></span>Boiler</button>
-        <button type="button" data-cat="Thuisbatterij" data-ic="battery"><span class="ti"></span>Thuisbatterij</button>
-        <button type="button" data-cat="Omvormer" data-ic="zon"><span class="ti"></span>Zonnepanelen</button>
-        <button type="button" data-cat="Witgoed" data-ic="was"><span class="ti"></span>Wasmachine of vaatwasser</button>
-        <button type="button" data-cat="Slimme meter / P1" data-ic="meter"><span class="ti"></span>Slimme meter</button>
-        <button type="button" data-cat="Slimme stekker en relais" data-ic="stekker"><span class="ti"></span>Slimme stekker</button>
-        <button type="button" data-cat="" data-ic="meer"><span class="ti"></span>Iets anders</button>
+    <div id="zoekBlok"><div class="zoekveld"><label for="q" id="q_label" class="vh">Zoek een merk of apparaat</label>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input id="q" type="search" placeholder="Zoek een merk of apparaat" autocomplete="off" enterkeyhint="search"></div></div>
+    <div id="t_soort"><div id="soortKies">
+      <p class="blad-vraag">Grote verbruikers</p>
+      <div class="tegels">
+        <button type="button" data-cat="Laadpaal" data-ic="laad"><span class="ti"></span><span>Laadpaal</span></button>
+        <button type="button" data-cat="Elektrische auto" data-ic="ev"><span class="ti"></span><span>Auto</span></button>
+        <button type="button" data-cat="Warmtepomp" data-ic="heatpump"><span class="ti"></span><span>Warmtepomp</span></button>
+        <button type="button" data-cat="Warm water" data-ic="boiler"><span class="ti"></span><span>Boiler</span></button>
+        <button type="button" data-cat="Witgoed" data-ic="was"><span class="ti"></span><span>Was en vaatwas</span></button>
+        <button type="button" data-cat="Airco" data-ic="airco"><span class="ti"></span><span>Airco</span></button>
       </div>
-    </div>
-    <div id="zoekBlok"><div class="field zoekveld"><label for="q" id="q_label">Of zoek het merk</label>
-      <input id="q" type="search" placeholder="Bijv. Daikin, Tesla, Miele, Shelly" autocomplete="off"></div></div>
+      <p class="blad-vraag">Zon en meten</p>
+      <div class="tegels">
+        <button type="button" data-cat="Omvormer" data-ic="zon"><span class="ti"></span><span>Zonnepanelen</span></button>
+        <button type="button" data-cat="Thuisbatterij" data-ic="battery"><span class="ti"></span><span>Thuisbatterij</span></button>
+        <button type="button" data-cat="Slimme meter / P1" data-ic="meter"><span class="ti"></span><span>Slimme meter</span></button>
+      </div>
+      <p class="blad-vraag">Verder in huis</p>
+      <div class="tegels">
+        <button type="button" data-cat="CV-ketel en thermostaat" data-ic="thermo"><span class="ti"></span><span>Thermostaat</span></button>
+        <button type="button" data-cat="Ventilatie en overig klimaat" data-ic="kachel"><span class="ti"></span><span>Kachel en ventilatie</span></button>
+        <button type="button" data-cat="Overig verbruik" data-ic="bad"><span class="ti"></span><span>Zwembad, fiets en tuin</span></button>
+        <button type="button" data-cat="Slimme stekker en relais" data-ic="stekker"><span class="ti"></span><span>Slimme stekker</span></button>
+        <button type="button" data-cat="Hub en platform" data-ic="meer"><span class="ti"></span><span>Homey, Hue en KNX</span></button>
+      </div>
+    </div></div>
     <div class="chips" id="cats" hidden></div>
     <p class="count" id="count"></p>
     <div class="results" id="results"></div>
@@ -376,6 +396,7 @@ html, body { overscroll-behavior-y: none; }
   <div class="acts" id="p_acts"></div>
 </div></div>
 
+<script src="zoekmerk.js"></script>
 <script>
 // Fouten in dit scherm melden aan Zonnestuur (die filtert en ontdubbelt); netwerkhaperingen tellen niet mee.
 window.zsFout = (function () { let n = 0; return function (msg, where) {
@@ -429,10 +450,14 @@ function zsLink(key) {
   if (ZS_LINK.inverter.includes(key)) return `instellingen?omvormer=${key}&onderdeel=feedCard`;
   if (key === "laadpaal") return "setup#toevoegen";
   if (key.startsWith("bat_")) return `instellingen?batterij=${key.slice(4)}&onderdeel=batCard`;
-  if (["p1_serial", "homewizard_p1", "shelly_em", "youless", "dsmr_reader", "esphome_p1", "mqtt_meter", "homey_meter"].includes(key)) return "instellingen#editCard";
+  if (["p1_serial", "homewizard_p1", "shelly_em", "youless", "dsmr_reader", "esphome_p1", "mqtt_meter", "homey_meter"].includes(key)) return "instellingen?onderdeel=inst_meter";
   if (["shelly", "shelly_gen1", "homewizard_socket", "tasmota", "esphome"].includes(key)) return "setup#toevoegen";
   if (["domoticz", "openhab", "iobroker"].includes(key)) return "instellingen#sysCard";
-  if (key === "alfen" || key === "sprsun") return `instellingen?toevoegen=${key}&onderdeel=addCard`;
+  if (key === "zonder" || key === "meekijken") return "instellingen?onderdeel=" + (key === "zonder" ? "inst_zon" : "inst_meter");
+  if (key === "verwarming") return "verwarming";
+  // één formulier voor dit soort apparaat, zonder de lijst met systemen
+  const vorm = { alfen: "alfen", sprsun: "sprsun", ocpp: "ocpp", sg_ready: "sgready", homey: "homey", z2m: "z2m", mqtt_switch: "mqttfree" }[key];
+  if (vorm) return `instellingen?toevoegen=${vorm}&onderdeel=addCard`;
   return "instellingen#addCard";
 }
 function routeInfo(r, row) {
@@ -443,6 +468,10 @@ function routeInfo(r, row) {
     evcc: [`Via evcc (${arg})`, "motor"], enode: ["Via de cloud (Enode)", "cloud"], relais: ["Met een relais of slimme stekker", ""],
     meten: ["Meten met een slimme stekker", ""],
   }[k] || [r.route, ""];
+  if (r.route === "zonnestuur:zonder") return { kind: k, arg, label: "Werkt ook zonder koppeling", cls: "direct" };
+  if (r.route === "zonnestuur:meekijken") return { kind: k, arg, label: "Meekijken via je slimme meter", cls: "direct" };
+  if (r.route === "zonnestuur:verwarming") return { kind: k, arg, label: "Zonnestuur wordt de thermostaat", cls: "direct" };
+  if (r.route === "meten:omvormer") return { kind: k, arg, label: "Meten met een kWh-meter", cls: "" };
   if (r.route === "zonnestuur:laadpaal") return { kind: k, arg, label: "Met de laadpaal, zonder de auto uit te lezen", cls: "direct" };
   if (r.handmatig) return { kind: k, arg, label: "Nog niet met een knop", cls: "" };
   return { kind: k, arg, label: t[0], cls: t[1] };
@@ -596,6 +625,8 @@ const NUT = {
   "Slimme meter / P1": "Zonnestuur ziet elke paar seconden wat je huis verbruikt en teruglevert. Dit is het belangrijkste onderdeel.",
   "Slimme stekker en relais": "Zonnestuur zet het apparaat dat erachter zit aan op goedkope uren of bij zon.",
   "Airco": "Zonnestuur verwarmt of koelt slim: wat warmer of koeler als stroom goedkoop is of de zon schijnt.",
+  "Hub en platform": "Wat je daar al bedient, kan Zonnestuur meteen gebruiken.",
+  "Energiemanagement": "Zonnestuur werkt ermee samen.",
   "CV-ketel en thermostaat": "Zonnestuur zorgt dat het precies op tijd warm is. Heb je een hybride warmtepomp, dan stookt hij ook slim met goedkope stroom en zonnestroom.",
   "Ventilatie en overig klimaat": "Zonnestuur kan hem meenemen als stroom goedkoop is.",
   "Overig verbruik": "Zonnestuur zet hem aan op de goedkoopste uren.",
@@ -620,9 +651,14 @@ function leek(rt, r) {
   const niets = /^\s*niets\b/i.test(n);
   const jargon = JARGON.test(n);
   const st = [];
+  const eigen = /^(zonnestuur:(zonder|meekijken|verwarming)|meten:omvormer)$/.test(rt.route);   // de tekst uit de lijst is al gewone taal
+  const zin = (x) => { const y = String(x || "").trim(); return y ? y.charAt(0).toUpperCase() + y.slice(1) + (/[.!?]$/.test(y) ? "" : ".") : ""; };
   let titel = info.label;
   if (info.kind === "ha" || info.kind === "hacs") titel = account ? (m === "het apparaat" ? "Inloggen met je account van de app" : `Inloggen met je ${m}-account`) : niets && !lokaalWw ? "Zonnestuur vindt hem vanzelf" : "Koppelen via je wifi";
+  else if (eigen) titel = info.label;
   else if (viaPaal) titel = "Via je laadpaal";
+  else if (rt.route === "zonnestuur:sg_ready") titel = "Met twee schakelaars op de warmtepomp";
+  else if (info.kind === "meten" && /niets aan te sturen/i.test(n)) titel = "Hoef je niet te koppelen";
   else if (rt.route === "zonnestuur:ocpp") titel = "Je laadpaal laten praten met Zonnestuur";
   else if (info.kind === "zonnestuur") titel = "Rechtstreeks met Zonnestuur";
   else if (info.kind === "meten") titel = "Meten met een slimme stekker";
@@ -632,6 +668,8 @@ function leek(rt, r) {
   else if (info.kind === "evcc") titel = r.categorie === "Elektrische auto" || account ? `Inloggen met je ${m}-account` : "Koppelen via je netwerk";
   else if (info.kind === "enode") titel = "Via de cloud";
   if (VOORKEUR_TEKST[rt.route]) st.push(VOORKEUR_TEKST[rt.route]);
+  else if (eigen) { st.push(zin(n)); if (rt.sturen) st.push(zin(rt.sturen)); }
+  else if (rt.route === "zonnestuur:sg_ready") st.push("De meeste warmtepompen hebben een aansluiting met de naam SG-ready of EVU. Je installateur zet daar twee slimme schakelaars op (Shelly Pro 2). Dan kan Zonnestuur de warmtepomp extra laten stoken of even laten wachten.");
   else if (viaPaal) st.push("Je laadpaal staat al in Zonnestuur (of koppel die eerst). Zonnestuur laadt de auto dan via de laadpaal; hoe vol hij is vul je zelf ongeveer in.");
   else if (rt.route === "zonnestuur:ocpp") st.push(`In de ${/app\b/i.test(n) && !MERKNAAM[m] ? `${m}-app` : "instellingen van de laadpaal"} vul je één adres in dat Zonnestuur je geeft. Dan stuurt Zonnestuur de laadpaal rechtstreeks.`);
   else if (account) st.push(m === "het apparaat" ? "Je e-mailadres en wachtwoord van de app waarmee je het apparaat bedient." : `Je e-mailadres en wachtwoord van de ${m}-app.`);
@@ -642,15 +680,41 @@ function leek(rt, r) {
   else if (!jargon && n.length && n.length <= 170 && !/^zie /i.test(n) && info.kind !== "relais" && info.kind !== "meten") st.push(n.charAt(0).toUpperCase() + n.slice(1) + (/[.!?]$/.test(n) ? "" : "."));
   else if (info.kind === "zonnestuur" || info.kind === "ha" || info.kind === "hacs") st.push("Het apparaat zit aan je wifi of met een kabel aan je modem. Zonnestuur zoekt het zelf; lukt dat niet, dan vul je het IP-adres in (dat staat in de app van het apparaat).");
   if (info.kind === "hacs") st.push("Zonnestuur zet eerst een extra onderdeel klaar. Dat duurt 1 tot 3 minuten.");
-  if (info.kind === "relais" || info.kind === "meten") st.push(info.kind === "meten" ? `Een slimme stekker met meting tussen het stopcontact en de stekker${prijs ? ` (ongeveer ${prijs})` : ""}. Zonnestuur ziet dan wanneer hij draait en zegt wanneer je hem het beste aanzet.`
+  const kaal = /rechtstreeks in het stopcontact|niets aan te sturen|eigen groep en een schakelaar/i.test(n);      // deze tekst is zelf al duidelijk (en soms belangrijk)
+  if (kaal) { st.push(zin(n.replace(/^niets aan te sturen:\s*/i, ""))); if (rt.sturen && !/^aan\/uit op/i.test(rt.sturen) || /nooit/i.test(rt.sturen || "")) st.push(zin(rt.sturen)); }
+  else if (eigen) { /* al uitgelegd */ }
+  else if (info.kind === "relais" || info.kind === "meten") st.push(info.kind === "meten" ? `Een slimme stekker met meting tussen het stopcontact en de stekker${prijs ? ` (ongeveer ${prijs})` : ""}. Zonnestuur ziet dan wanneer hij draait en zegt wanneer je hem het beste aanzet.`
     : `Een slimme schakelaar${prijs ? ` (ongeveer ${prijs})` : ""}. Bij een vaste aansluiting, zoals een boiler of omvormer, plaatst een installateur hem in de meterkast.`);
+  if (/\bnooit\b/i.test(rt.sturen || "") && !kaal && !eigen) st.push(zin(rt.sturen));
+  if (eigen || kaal || info.kind === "relais" || info.kind === "meten") { /* prijs staat er al bij */ }
   else if (prijs) st.push(`Je moet er iets voor kopen: ongeveer ${prijs}.`);
   if (VOORKEUR_TEKST[rt.route]) { /* al uitgelegd */ }
+  else if (eigen || rt.route === "zonnestuur:sg_ready") { /* al uitgelegd */ }
   else if (installateur && info.kind !== "relais" && info.kind !== "meten") st.push("Een installateur zet eerst iets aan. Laat hem de technische uitleg onderaan zien.");
   else if (jargon && !niets && !installateur && info.kind !== "relais" && info.kind !== "meten" && rt.route !== "zonnestuur:ocpp" && !account) st.push("Er moet één instelling aan in het apparaat of de app. Zie de technische uitleg onderaan, of vraag ons om hulp.");
   const lezen = /alleen (lezen|uitlezen|meten)|^\s*uitlezen|alleen uitlezen/i.test(rt.sturen || "");
-  return { titel, st, installateur, prijs, lezen, info, jargon, account };
+  return { titel, st, installateur, prijs, lezen, info, jargon, account, niets, eigen, viaPaal };
 }
+// Hoe makkelijk is het? Eén woord op de tegel, zodat je vooraf weet wat er komt
+function gemak(r) {
+  const rts = routesOf(r); if (rts.some(connected)) return ["ok", "Gekoppeld"];
+  if (!rts.length) return ["", ""];
+  const rt = rts.slice().sort((a, b) => routeScore(a, r) - routeScore(b, r))[0], L = leek(rt, r), k = L.info.kind;
+  if (rt.storing) return ["let", "Nu storing bij het merk"];
+  if (rt.handmatig) return ["let", "Met onze hulp"];
+  if (rt.route === "zonnestuur:zonder" || rt.route === "zonnestuur:meekijken") return ["ok", "Werkt zonder koppeling"];
+  if (/Hoef je niet/.test(L.titel)) return ["", "Hoeft niet"];
+  if (L.viaPaal) return ["ok", "Via je laadpaal"];
+  if (rt.route === "zonnestuur:sg_ready" || (L.installateur && k !== "ha" && k !== "hacs")) return ["werk", "Met installateur"];
+  if (L.account) return ["inlog", "Inloggen"];
+  if (k === "relais" || k === "meten" || rt.route === "zonnestuur:verwarming") return ["werk", "Slimme stekker nodig"];
+  if (L.prijs || k === "zigbee") return ["werk", "Onderdeel nodig"];
+  if (L.installateur) return ["werk", "Met installateur"];
+  if (rt.route === "zonnestuur:ocpp") return ["inlog", "Adres invullen"];
+  if (L.niets || VOORKEUR_TEKST[rt.route]) return ["ok", "Vanzelf"];
+  return ["ok", "Via je wifi"];
+}
+const gemakHtml = (r) => { const [c, t] = gemak(r); return t ? `<i class="gemak ${c}">${esc(t)}</i>` : ""; };
 // Voor de meest voorkomende merken weten we welke manier het makkelijkst is (getest of officieel)
 const VOORKEUR = { Fronius: "zonnestuur:fronius", GoodWe: "zonnestuur:goodwe", HomeWizard: "zonnestuur:homewizard_p1", Marstek: "zonnestuur:bat_marstek",
   Zendure: "zonnestuur:bat_zendure", Victron: "zonnestuur:bat_victron", Sungrow: "zonnestuur:sungrow", Shelly: "ha:shelly" };
@@ -669,11 +733,12 @@ function huizenStand(rt) {
 function routeScore(rt, r) {
   const L = leek(rt, r), k = L.info.kind;
   return (connected(rt) ? -1000 : 0) + (VOORKEUR[r.merk] === rt.route ? -80 : 0) + (rt.storing ? 500 : 0) + (rt.handmatig ? 400 : 0) + (rt.zeker === false ? 60 : 0) +
+    (/^Overig/.test(r.categorie) && rt === r.routes[0] && /^(relais|meten)$/.test(rt.route) ? -150 : 0) +      // losse apparaten: eerst wat bij elk merk werkt
 ((huizenStand(rt) || {}).slecht ? 300 : 0) + ((huizenStand(rt) || {}).bewezen ? -20 : (huizenStand(rt) || {}).goed ? -8 : 0) +
     (L.installateur ? 30 : 0) + (L.prijs ? 25 : 0) + (L.lezen ? 15 : 0) + (L.jargon && !L.account ? 5 : 0) +
     ({ ha: 0, zonnestuur: 2, hacs: 3, matter: 5, evcc: 36, meten: 9, relais: 9, zigbee: 12, enode: 14 }[k] ?? 10);
 }
-const MERKNAAM = { "Generiek OCPP 1.6J": "Ander merk laadpaal (OCPP)" };
+const MERKNAAM = { "Generiek OCPP 1.6J": "Ander merk laadpaal" };
 const merkNaam = (r) => MERKNAAM[r.merk] || (typeof MERKNAAM2 !== "undefined" && MERKNAAM2[r.merk]) || r.merk;
 let MERK = null, ALLE = false;
 // De merken die je in Nederlandse huizen het meest ziet, in deze volgorde als tegels
@@ -686,10 +751,20 @@ const TOP = {
   "Witgoed": ["Miele", "Bosch", "Siemens", "AEG", "Samsung", "LG", "Beko", "Niet-verbonden witgoed (algemeen)"],
   "Warm water": ["Generiek (relais/contactor)", "Itho Daalderop", "Inventum", "Ariston", "Atlantic", "Quooker", "Daikin", "Vaillant"],
   "Airco": ["Daikin", "Mitsubishi Electric", "Mitsubishi Heavy Industries", "LG", "Samsung", "Panasonic", "Toshiba", "Mobiele airco (Qlima, De'Longhi Pinguino, Trotec, Tristar)"],
+  "CV-ketel en thermostaat": ["tado", "Google Nest", "Honeywell / Resideo", "Nefit / Bosch", "Remeha", "Netatmo", "Plugwise", "Zigbee/Thread radiatorknoppen (Danfoss Ally, Sonoff TRVZB, Aqara E1, Eurotronic, Tuya)"],
+  "Ventilatie en overig klimaat": ["Elektrische kachel", "Infraroodpanelen (Herschel, Welltherm, Eurom, Qlima)", "Elektrische vloerverwarming (Magnum, Warmup, Heatit/Thermofloor)", "Handdoekradiator (elektrisch)", "Ontvochtigers en kachels overig (Qlima, Trotec, De'Longhi, Eurom)", "Itho Daalderop", "Zehnder", "Duco"],
+  "Overig verbruik": ["Zwembadpomp", "Zwembadwarmtepomp", "Hottub of bubbelbad", "Sauna", "E-bike laders", "Vijverpomp / vijverfilter", "Losse vriezer / koel-vriescombinatie", "Scootmobiel of elektrische rolstoel"],
+  "Hub en platform": ["Homey Pro (Athom)", "Philips Hue Bridge", "IKEA DIRIGERA", "Samsung SmartThings", "KNX", "Tuya / Smart Life cloud", "Loxone Miniserver", "Niko Home Control"],
   "Slimme meter / P1": ["HomeWizard", "Tibber", "Zonneplan", "Youless", "SlimmeLezer / ESPHome DSMR", "Shelly", "P1 Monitor (ZTATZ)", "DSMR P1-poort (generiek)"],
   "Slimme stekker en relais": ["Shelly Gen2/Gen3", "HomeWizard", "TP-Link Tapo", "IKEA (Zigbee)", "Philips Hue", "Tuya / Smart Life (generiek)", "LSC Smart Connect (Action)", "Installatierelais / magneetschakelaar"],
 };
-const MERKNAAM2 = { "Generiek (relais/contactor)": "Gewone elektrische boiler", "Niet-verbonden witgoed (algemeen)": "Machine zonder app", "Shelly Gen2/Gen3": "Shelly",
+const MERKNAAM2 = { "Zigbee/Thread radiatorknoppen (Danfoss Ally, Sonoff TRVZB, Aqara E1, Eurotronic, Tuya)": "Slimme radiatorknoppen", "IR-bridges (Sensibo, Broadlink + SmartIR, tado Smart AC Control)": "Sensibo, Broadlink of tado AC", "OpenTherm Gateway (OTGW, Nodo-shop)": "OpenTherm Gateway",
+  "Eneco Toon / Quby (ook Engie Boxx)": "Eneco Toon", "Elektrische vloerverwarming (Magnum, Warmup, Heatit/Thermofloor)": "Elektrische vloerverwarming", "Infraroodpanelen (Herschel, Welltherm, Eurom, Qlima)": "Infraroodpaneel",
+  "Ontvochtigers (Midea/Comfee/Inventor)": "Ontvochtiger met wifi", "Ontvochtigers en kachels overig (Qlima, Trotec, De'Longhi, Eurom)": "Ontvochtiger of kachel zonder wifi", "Midea (ook Comfee, Inventor deels, Carrier)": "Midea / Comfee",
+  "Midea (ook Clivet, Kaisai, Comfee)": "Midea / Kaisai", "Generiek (zonder API)": "Auto met een OBD-stekker", "Eastron / Huawei / Chint / Carlo Gavazzi (Modbus kWh-meters)": "Losse kWh-meter", "AECC-platform (Lunergy, Sunpura, JET, AEG Solarcube, TSUN e.a.)": "Sunpura / Lunergy / AEG Solarcube",
+  "Overige via-omvormer merken (AlphaESS, FoxESS, SolaX, GoodWe Lynx, Sungrow SBR, Deye/Dyness, Kostal/BYD)": "Batterij aan je omvormer", "BlauHoff / eCactus (Weiheng)": "BlauHoff / eCactus", "FoxESS / GoodWe / SolaX / Huawei / Sigenergy (omvormer-merken)": "Laadpaal van je omvormermerk",
+  "Bestway Lay-Z-Spa / Intex PureSpa": "Opblaasspa (Lay-Z-Spa, Intex)", "Matter-controllers (generiek)": "Matter", "deCONZ / Phoscon (ConBee/RaspBee)": "Phoscon (ConBee)", "Zigbee stekkers (generiek)": "Zigbee-stekker", "Matter stekkers (generiek)": "Matter-stekker", "Z-Wave stekkers (generiek)": "Z-Wave-stekker",
+  "ESPHome (generiek)": "ESPHome", "Tasmota (generiek)": "Tasmota", "IKEA (Zigbee)": "IKEA", "Losse vriezer / koel-vriescombinatie": "Losse vriezer", "E-scooter / e-step / speed-pedelec": "E-scooter of e-step", "NAS / serverkast / thuisserver": "NAS of server", "Generiek (relais/contactor)": "Gewone elektrische boiler", "Niet-verbonden witgoed (algemeen)": "Machine zonder app", "Shelly Gen2/Gen3": "Shelly",
   "Mobiele airco (Qlima, De'Longhi Pinguino, Trotec, Tristar)": "Mobiele airco", "DSMR P1-poort (generiek)": "Kabel in de meter (P1)", "Installatierelais / magneetschakelaar": "Schakelaar in de meterkast",
   "Tuya / Smart Life (generiek)": "Tuya / Smart Life", "Bosch / Nefit / Buderus": "Bosch / Nefit", "SlimmeLezer / ESPHome DSMR": "SlimmeLezer" };
 // Wat een leek vooraf moet weten, per soort
@@ -702,20 +777,43 @@ const TIP = {
   "Thuisbatterij": "Laat de batterij in de app van het merk op de gewone stand staan. Zonnestuur neemt het sturen over en geeft het terug als je hem weghaalt.",
 };
 function rijen() {
-  const q = $("q").value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
-  const order = { groot: 0, middel: 1, klein: 2 };
-  return LIST.filter((r) => (!CAT || r.categorie === CAT) && words.every((w) => (r.merk + " " + r.producten + " " + r.categorie + " " + merkNaam(r)).toLowerCase().includes(w)))
-    .sort((a, b) => (MERKNAAM[a.merk] ? 1 : 0) - (MERKNAAM[b.merk] ? 1 : 0) || (order[a.aandeel_nl] ?? 3) - (order[b.aandeel_nl] ?? 3) || a.merk.localeCompare(b.merk));
+  const q = $("q").value.trim(), order = { groot: 0, middel: 1, klein: 2 };
+  const L = CAT ? LIST.filter((r) => r.categorie === CAT) : LIST;
+  if (q) return zsZoek.vind(L, q, merkNaam);
+  return L.slice().sort((a, b) => (laatst(a) - laatst(b)) || (order[a.aandeel_nl] ?? 3) - (order[b.aandeel_nl] ?? 3) || merkNaam(a).localeCompare(merkNaam(b)));
 }
+const laatst = (r) => (zsZoek.ANDERS[r.categorie] === r.merk ? 1 : 0);
+const andersRij = (cat) => LIST.find((r) => r.categorie === cat && r.merk === zsZoek.ANDERS[cat]);
 function merkTegel(r, extra) {
-  const on = routesOf(r).some(connected);
-  return `<button type="button" class="merktegel${extra ? " gevonden" : ""}" data-merk="${LIST.indexOf(r)}"><b>${esc(merkNaam(r))}</b>
-    <span>${esc(String(r.producten || "").split(/[,(]/)[0].slice(0, 46))}</span>${on ? '<em class="ok">gekoppeld</em>' : extra ? `<em>${esc(extra)}</em>` : ""}</button>`;
+  return `<button type="button" class="merktegel${extra ? " gevonden" : ""}" data-merk="${LIST.indexOf(r)}"><b>${esc(merkNaam(r))}</b>${extra ? `<i class="gemak ok">${esc(extra)}</i>` : gemakHtml(r)}</button>`;
 }
 function merkRij(r) {
-  const on = routesOf(r).some(connected);
-  return `<button type="button" class="merkrij" data-merk="${LIST.indexOf(r)}"><span><b>${esc(merkNaam(r))}</b><span class="bmeta">${esc(r.producten)}</span></span>${on ? '<span class="pill direct">Gekoppeld</span>' : '<span class="pijl" aria-hidden="true"></span>'}</button>`;
+  return `<button type="button" class="merkrij" data-merk="${LIST.indexOf(r)}"><span><b>${esc(merkNaam(r))}</b><span class="bmeta">${esc(CAT ? r.producten : (SOORTNAAM[r.categorie] || r.categorie) + " · " + r.producten)}</span></span>${gemakHtml(r)}<span class="pijl" aria-hidden="true"></span></button>`;
 }
+const SOORTNAAM = { "Warm water": "Boiler", "Omvormer": "Zonnepanelen", "Slimme meter / P1": "Slimme meter", "Elektrische auto": "Auto", "CV-ketel en thermostaat": "Thermostaat",
+  "Ventilatie en overig klimaat": "Verwarming en ventilatie", "Overig verbruik": "In en om het huis", "Slimme stekker en relais": "Slimme stekker", "Laadtegoed/aggregator": "Slim laden", "Witgoed": "Was en vaatwas" };
+// Merk niet in de lijst, of een apparaat zonder app: er is altijd een manier
+function andersBlok(cat) {
+  const r = andersRij(cat);
+  return `<div class="weetniet"><b>Staat je merk er niet bij?</b><p>${ANDERS_TEKST[cat] || "Vaak kan het toch, met een slimme stekker of schakelaar."}</p>
+    ${r ? `<button type="button" class="btn ghost" data-merk="${LIST.indexOf(r)}">Zo werkt het met elk merk</button>` : ""}
+    <p class="small">Weet je het merk niet? Kijk op de sticker op het apparaat, of in de app op je telefoon. Kom je er niet uit, <a href="hulp?soort=vraag#meld">vraag het ons</a>: een foto van de sticker is genoeg.</p></div>`;
+}
+const ANDERS_TEKST = {
+  "Laadpaal": "Bijna elke laadpaal kan met Zonnestuur praten. Je vult één adres in, in de app van de laadpaal of door je installateur.",
+  "Elektrische auto": "Dat hoeft niet: Zonnestuur laadt elke auto via je laadpaal.",
+  "Omvormer": "Dat geeft niet. Zonnestuur rekent uit het weer uit wat je panelen opwekken, en controleert dat met je slimme meter.",
+  "Thuisbatterij": "Zonnestuur kan dan meekijken via je slimme meter. Hangt de batterij aan een omvormer? Zoek dan ook het merk van de omvormer.",
+  "Warmtepomp": "Bijna elke warmtepomp heeft een aansluiting om hem slim te sturen. Je installateur zet er twee schakelaars op.",
+  "Warm water": "Elke elektrische boiler werkt, ook zonder app: een slimme schakelaar in de meterkast is genoeg.",
+  "Airco": "Heeft hij een afstandsbediening? Dan werkt hij met een kastje dat de afstandsbediening nadoet.",
+  "Witgoed": "Een machine zonder app kan ook. Zonnestuur meet hem met een slimme stekker en zegt wanneer je hem het beste aanzet.",
+  "CV-ketel en thermostaat": "Ook een gewone thermostaat zonder app kan slim worden, met een schakelaar en een temperatuurmeter.",
+  "Ventilatie en overig klimaat": "Een elektrische radiator of paneel zonder app werkt met een slimme stekker of schakelaar.",
+  "Slimme meter / P1": "Elke slimme meter in Nederland heeft een poortje voor een kabel. Dat werkt altijd.",
+  "Overig verbruik": "Alles met een stekker kan mee, met een slimme stekker ertussen.",
+  "Slimme stekker en relais": "Zoek op het merk van de app waarmee je de stekker bedient, bijvoorbeeld Tuya of Smart Life.",
+};
 function render() {
   if (BLAD) return;                                  // instelformulier of 'gelukt' in het blad: niet overschrijven
   if (MERK) return merkScherm(MERK);
@@ -723,35 +821,41 @@ function render() {
   const iets = !!CAT || words.length > 0;
   $("count").hidden = !iets; $("results").hidden = !iets; $("more").hidden = true;
   $("zoekBlok").hidden = false;
+  $("t_soort").hidden = iets;                        // zoeken: de tegels maken plaats voor het antwoord
   if (!iets) { $("results").innerHTML = ""; return; }
-  const rows = rijen();
+  const niet = words && zsZoek.hoeftNiet(words), rows = niet ? zsZoek.vind(LIST, words, merkNaam, 50) : rijen();
   let h = "";
+  $("count").textContent = "";
   if (CAT && !words) {
     if (TIP[CAT]) h += `<p class="cat-tip">${esc(TIP[CAT])}</p>`;
     const netNamen = new Set(NETMERKEN.map((m) => m.merk.toLowerCase()));
     const gevonden = rows.filter((r) => netNamen.has(r.merk.toLowerCase()) || routesOf(r).some(connected));
     const top = (TOP[CAT] || []).map((n) => rows.find((r) => r.merk === n)).filter((r) => r && !gevonden.includes(r));
-    const veel = (top.length >= 4 ? top : [...top, ...rows.filter((r) => !gevonden.includes(r) && !top.includes(r) && !MERKNAAM[r.merk])]).slice(0, 8);
-    $("count").textContent = "";
-    if (gevonden.length) h += `<p class="blad-vraag">Gevonden in je huis</p><div class="merktegels">${gevonden.map((r) => merkTegel(r, routesOf(r).some(connected) ? "" : "in je wifi gezien")).join("")}</div>`;
+    const veel = (top.length >= 4 ? top : [...top, ...rows.filter((r) => !gevonden.includes(r) && !top.includes(r) && !laatst(r))]).slice(0, 8);
+    if (gevonden.length) h += `<p class="blad-vraag">Gevonden in je huis</p><div class="merktegels">${gevonden.map((r) => merkTegel(r, routesOf(r).some(connected) ? "" : "In je wifi gezien")).join("")}</div>`;
     h += `<p class="blad-vraag">${gevonden.length ? "Of kies je merk" : "Welk merk is het?"}</p><div class="merktegels">${veel.map((r) => merkTegel(r)).join("")}</div>`;
     const rest = rows.filter((r) => !gevonden.includes(r) && !veel.includes(r));
     if (rest.length) h += ALLE ? `<div class="merklijst">${rest.map(merkRij).join("")}</div>`
-      : `<button type="button" class="btn ghost" id="alleMerken" style="margin:4px 0 14px">Alle merken (${rows.length})</button>`;
-    h += `<div class="weetniet"><b>Weet je het merk niet?</b><p>Kijk op het typeplaatje: een sticker op de zijkant, onderkant of achter een klepje. Of kijk welke app je op je telefoon gebruikt voor dit apparaat.</p>
-      <p>Kom je er niet uit? Maak een foto van het plaatje en stuur die via <b>Meld het hier</b> bovenaan. Dan zoeken wij het uit.</p></div>`;
+      : `<button type="button" class="btn ghost alle" id="alleMerken">Alle ${rows.length} merken</button>`;
+    h += andersBlok(CAT);
   } else {
-    $("count").textContent = !rows.length ? "Niets gevonden. Probeer een ander woord, of kies hierboven een soort." : `${rows.length} gevonden`;
-    h = `<div class="merklijst">${rows.slice(0, LIMIT).map(merkRij).join("")}</div>`;
+    const soort = CAT || zsZoek.soort(words) || (rows[0] || {}).categorie || "";
+    if (niet) h += `<div class="hoe eerste niet"><span class="hoe-lbl">Goed nieuws</span><h3>${esc(niet.titel)}</h3><p class="hoe-nut">${esc(niet.tekst)}</p></div>`;
+    if (rows.length) h += `<div class="merklijst">${rows.slice(0, LIMIT).map(merkRij).join("")}</div>`;
+    else if (!niet) h += `<div class="hoe"><h3>"${esc(words)}" staat er niet bij</h3><p class="hoe-nut">${CAT ? "Geen probleem, hieronder staat hoe het toch kan." : "Waarschijnlijk kan het toch. Heeft het een stekker? Dan werkt een slimme stekker ertussen bijna altijd. Kies anders het soort apparaat; daar staat bij elk soort hoe het werkt zonder bekend merk."}</p>
+      ${CAT ? "" : '<div class="hoe-go knoppen"><button type="button" class="btn" id="z_stekker">Met een slimme stekker</button><button type="button" class="btn ghost" id="z_soort">Soort kiezen</button></div>'}</div>`;
+    if (!niet || rows.length) h += soort ? andersBlok(soort) : `<p class="small muted">Liever hulp? <a href="hulp?soort=vraag#meld">Vraag het ons</a>, dan zoeken wij het uit.</p>`;
     $("more").hidden = rows.length <= LIMIT;
   }
   $("results").innerHTML = h;
   $("results").querySelectorAll("[data-merk]").forEach((b) => b.onclick = () => openMerk(LIST[+b.dataset.merk]));
   if ($("alleMerken")) $("alleMerken").onclick = () => { ALLE = true; render(); };
+  if ($("z_stekker")) $("z_stekker").onclick = () => { $("q").value = ""; kiesSoort("Slimme stekker en relais", "Slimme stekker"); };
+  if ($("z_soort")) $("z_soort").onclick = () => { $("q").value = ""; kiesSoort("", ""); };
 }
 function openMerk(r) {
   MERK = r; BLAD = null; $("t_terug").hidden = false; $("t_soort").hidden = true; $("t_titel").textContent = merkNaam(r);
-  render(); $("anderMerk").scrollTop = 0;
+  render(); $("anderMerk").querySelector(".blad-in").scrollTop = 0;
 }
 function sluitMerk() {
   MERK = null; $("t_titel").textContent = CAT ? ($("soortKies").querySelector(`[data-cat="${CSS.escape(CAT)}"]`) || {}).textContent?.trim() || CAT : "Apparaat toevoegen";
@@ -759,13 +863,13 @@ function sluitMerk() {
 }
 function hoeKaart(r, rt, j, eerste) {
   const L = leek(rt, r), ri = LIST.indexOf(r), HS = huizenStand(rt);
-  const nut = L.lezen ? "Zonnestuur kan hem zo alleen uitlezen, niet sturen." : (NUT[r.categorie] || "");
+  const nut = L.eigen || /Hoef je niet/.test(L.titel) ? "" : L.lezen ? "Zonnestuur kan hem zo alleen uitlezen, niet sturen." : (NUT[r.categorie] || "");
   return `<div class="hoe${eerste ? " eerste" : ""}">
     ${eerste ? `<span class="hoe-lbl">${connected(rt) ? "Al gekoppeld" : "Zo koppel je hem"}</span>` : ""}
     <h3>${esc(L.titel)}</h3>
     ${rt.storing ? `<p class="storing">${esc(rt.storing)}</p>` : ""}
     ${HS ? `<p class="huizen${HS.slecht ? " slecht" : ""}">${esc(HS.tekst)}</p>` : ""}
-    ${L.st.length ? `<p class="hoe-nodig">Wat je nodig hebt</p><ul>${L.st.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${L.st.length ? `<p class="hoe-nodig">${L.eigen || /Hoef je niet/.test(L.titel) ? "Hoe het werkt" : "Wat je nodig hebt"}</p><ul>${L.st.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
     ${nut ? `<p class="hoe-nut">${esc(nut)}</p>` : ""}
     ${rt.zeker === false && !(HS && HS.goed) ? '<p class="small muted">Nog niet bij een klant getest. Werkt het niet, meld het dan: we helpen je.</p>' : ""}
     ${rt.handmatig ? `<p class="small">${esc(rt.uitleg || "Dit kan nog niet met een knop.")}</p>` : ""}
@@ -774,7 +878,7 @@ function hoeKaart(r, rt, j, eerste) {
 function merkScherm(r) {
   $("count").hidden = true; $("more").hidden = true; $("zoekBlok").hidden = true; $("results").hidden = false;
   const rts = routesOf(r).map((rt, j) => [rt, j]).sort((a, b) => routeScore(a[0], r) - routeScore(b[0], r) || a[1] - b[1]);
-  if (!rts.length) { $("results").innerHTML = `<p class="small muted">Voor ${esc(merkNaam(r))} weten we nog geen koppeling. Meld het via <b>Meld het hier</b>: dan kijken we of het kan.</p>`; return; }
+  if (!rts.length) { $("results").innerHTML = `<p class="small muted">Voor ${esc(merkNaam(r))} weten we nog geen koppeling. <a href="hulp?soort=vraag#meld">Vraag het ons</a>, dan kijken we of het kan.</p>`; return; }
   const [best, ...rest] = rts;
   $("results").innerHTML = `<p class="merk-prod">${esc(r.producten)}</p>${hoeKaart(r, best[0], best[1], true)}
     ${rest.length ? `<details class="anders"><summary>Lukt dit niet? ${rest.length === 1 ? "Er is nog een manier" : `Er zijn nog ${rest.length} manieren`}</summary>${rest.map(([rt, j]) => hoeKaart(r, rt, j, false)).join("")}</details>` : ""}
@@ -795,9 +899,13 @@ function goButton(info, ri, j, rt) {
   }
   if (info.kind === "zonnestuur") {
     const nm = LIST[ri] && NETMERKEN.find((m) => m.ip && m.merk.toLowerCase() === LIST[ri].merk.toLowerCase());   // in het netwerk gezien: IP alvast invullen
+    if (info.arg === "verwarming") return `<a class="btn" href="verwarming">Naar Verwarming</a>`;
+    if (info.arg === "meekijken") return `<a class="btn" href="instellingen?onderdeel=inst_meter">Bekijk je meter</a>`;
     const u = metVan(zsLink(info.arg)), [a0, h0] = u.split("#"), url = nm ? `${a0}&host=${encodeURIComponent(nm.ip)}${h0 ? "#" + h0 : ""}` : u;
     return `<button class="btn" type="button" data-blad="${esc(url)}" data-titel="${esc(LIST[ri] ? merkNaam(LIST[ri]) : "")}">Instellen</button>`;
   }
+  if (info.kind === "meten" && /niets aan te sturen/i.test((rt && rt.nodig) || "")) return "";
+  if (rt && rt.route === "meten:omvormer") return `<button class="btn" type="button" data-blad="instellingen?onderdeel=inst_zon" data-titel="Zonnepanelen">Meter kiezen</button>`;
   if (info.kind === "relais" || info.kind === "meten") return `<button class="btn" type="button" data-blad="setup?van=apparaten#toevoegen" data-titel="Slimme stekker">Stekker zoeken en toevoegen</button>`;
   if ((info.kind === "ha" || info.kind === "hacs") && rt && connected(rt)) return `<button class="btn" data-go="${ri},${j}">Apparaten kiezen</button>`;
   return `<button class="btn" data-go="${ri},${j}">${rt && leek(rt, LIST[ri]).account ? "Inloggen en koppelen" : "Koppelen"}</button>`;
@@ -1139,7 +1247,7 @@ function openToevoegen(cat) {
   $("anderMerk").hidden = false; document.body.classList.add("blad-open");
   const t = [...$("soortKies").querySelectorAll("[data-cat]")].find((b) => b.dataset.cat === cat);
   kiesSoort(cat || "", t ? t.textContent.trim() : cat || "");
-  setTimeout(() => $("t_dicht").focus(), 50);
+  setTimeout(() => $("anderMerk").querySelector(".blad-in").focus({ preventScroll: true }), 50);
 }
 function sluitToevoegen() {
   BLAD = null; MERK = null;
@@ -1150,10 +1258,10 @@ function kiesSoort(cat, label) {
   CAT = cat; LIMIT = 40; MERK = null; ALLE = false; BLAD = null;
   $("t_soort").hidden = !!cat; $("t_terug").hidden = !cat;
   $("t_titel").textContent = cat ? label : "Apparaat toevoegen";
-  $("q_label").textContent = cat ? "Kies het merk, of zoek het" : "Of zoek het merk";
+  $("q").placeholder = cat ? "Zoek je merk" : "Zoek een merk of apparaat";
   $("cats").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.c === CAT));
   render();
-  $("anderMerk").scrollTop = 0;
+  $("anderMerk").querySelector(".blad-in").scrollTop = 0;
 }
 
 // ---------- Eerst drie vragen (eerste keer): stroomcontract, zonnepanelen, provincie ----------
@@ -1262,6 +1370,11 @@ async function load() {
 }
 // ---------- Jouw huis: één overzicht ----------
 const IC = {
+  vaat: '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 8h16M8 5.5h.01M11 5.5h.01"/><path d="M8 17a4 4 0 0 1 8 0zM12 13v-2"/>',
+  droger: '<rect x="4" y="3" width="16" height="18" rx="2.5"/><circle cx="12" cy="13" r="4.5"/><path d="M10.2 14.5c0-1.5 1.3-1.5 1.3-3M13 14.5c0-1.5 1.3-1.5 1.3-3M7 6h3"/>',
+  airco: '<rect x="3" y="5" width="18" height="8" rx="2"/><path d="M6 10h12M7 16c0 2-1.5 2-1.5 4M12 16v4M17 16c0 2 1.5 2 1.5 4"/>',
+  kachel: '<rect x="4" y="6" width="16" height="11" rx="2"/><path d="M8 6v11M12 6v11M16 6v11M7 17v3M17 17v3"/>',
+  bad: '<path d="M3 15c2 0 2-1.5 4.500-1.5S10 15 12 15s2-1.5 4.500-1.5S19 15 21 15M3 19c2 0 2-1.5 4.500-1.5S10 19 12 19s2-1.5 4.500-1.5S19 19 21 19"/><path d="M8 11V6a2 2 0 0 1 4 0M16 11V6a2 2 0 0 1 4 0M8 8h8"/>',
   ev: '<path d="M5 16V9l2-4h10l2 4v7"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="16" r="1.5"/><circle cx="16.5" cy="16" r="1.5"/>',
   boiler: '<rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 9v5"/>',
   heatpump: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="9" cy="12" r="3"/><path d="M15 10h3M15 14h3"/>',
@@ -1311,8 +1424,8 @@ function huisTekenen() {
   const naarMee = (d) => d.driver === "batterij" ? `apparaat?id=bat-${encodeURIComponent(d.id)}` : d.driver === "meekijken" ? `apparaat?id=obs-${encodeURIComponent(d.id)}`
     : `apparaat?id=${encodeURIComponent(d.id)}`;
   const KLEUR = { thermo: "amber", heatpump: "paars", boiler: "blauw", ev: "groen", battery: "groen", zon: "indigo", generic: "grijs" };
-  const rijHtml = (href, kind, naam, st) => `<a class="rij link app-rij" href="${href}"><span class="ic vol ${KLEUR[kind] || "grijs"}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[kind] || IC.generic}</svg>${st && st.ok != null ? `<i class="stip ${st.ok ? "ok" : "fout"}"></i>` : ""}</span>
-    <span><b>${esc(naam)}${st && st.slim && window.zsProfBadge ? zsProfBadge(st.slim) : ""}${st && st.ok != null ? `<span class="vh">${st.ok ? " (verbonden)" : " (geen verbinding)"}</span>` : ""}${st && st.label ? ` <i class="lbl ${st.cls}">${esc(st.label)}</i>` : ""}</b><span class="sub">${st ? `${st.kw ? `<span class="kw">${esc(st.kw)}</span>` : ""}${st.extra ? `<span>${esc(st.extra)}</span>` : ""}` : ""}</span></span>${PIJL}</a>`;
+  const rijHtml = (href, kind, naam, st) => `<a class="rij link app-rij" href="${href}"><span class="ic vol ${KLEUR[kind] || "grijs"}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${/vaatwas|afwas/i.test(naam) ? IC.vaat : /droger/i.test(naam) ? IC.droger : IC[kind] || IC.generic}</svg>${st && st.ok != null ? `<i class="stip ${st.ok ? "ok" : "fout"}"></i>` : ""}</span>
+    <span><b>${esc(naam)}${st && st.slim && window.zsProfBadge ? zsProfBadge(st.slim, true) : ""}${st && st.ok != null ? `<span class="vh">${st.ok ? " (verbonden)" : " (geen verbinding)"}</span>` : ""}</b><span class="sub">${st && st.extra ? `<span>${esc(st.extra)}</span>` : ""}</span></span>${st && (st.kw || st.label) ? `<span class="stand">${st.label ? `<i class="lbl ${st.cls}">${esc(st.label)}</i>` : ""}${st.kw ? `<span class="kw">${esc(st.kw)}</span>` : ""}</span>` : ""}${PIJL}</a>`;
   const zon = STAND._zon;
   const fout = (d) => (STAND[d.id] && STAND[d.id].ok === false ? 0 : 1);     // apparaten met een probleem bovenaan
   mee.sort((x, y) => fout(x) - fout(y));
@@ -1564,7 +1677,7 @@ function alertNiet(t) { const p = document.createElement("p"); p.className = "sm
   $("zoekNu").onclick = () => huisLaden("nu");
   $("soortKies").querySelectorAll("[data-cat]").forEach((b) => {
     b.querySelector(".ti").innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[b.dataset.ic] || IC.generic}</svg>`;
-    b.onclick = () => { if (b.dataset.cat) kiesSoort(b.dataset.cat, b.textContent.trim()); else { $("q").focus(); } };
+    b.onclick = () => { $("q").value = ""; kiesSoort(b.dataset.cat, b.textContent.trim()); };
   });
   $("toevoegKnop").onclick = () => openToevoegen("");
   $("t_dicht").onclick = sluitToevoegen;
