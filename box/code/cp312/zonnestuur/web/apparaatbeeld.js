@@ -35,7 +35,6 @@
 .zb-bel button{font:600 13px Inter,system-ui,sans-serif;padding:7px 11px;border-radius:99px;border:0;background:var(--zs-vlak2,#eef1f4);color:inherit;cursor:pointer}
 .zb-bel button.hoofd{background:var(--zs-knop,#f59e0b);color:var(--zs-knop-tekst,#1f1300)}
 .zb-bel .dicht{position:absolute;top:6px;right:8px;background:none;padding:4px 6px;font-size:16px;line-height:1}
-.zb.auto .zb-hint{bottom:auto;top:-10px}
 .zb-hint{position:absolute;left:50%;bottom:-16px;z-index:2;padding:2px 9px;border-radius:99px;background:var(--zs-kaart,#fff);box-shadow:0 0 0 1px var(--zs-lijn,rgba(0,0,0,.08));translate:-50% 0;font-size:12px;color:var(--zs-ink2,#475569);white-space:nowrap;pointer-events:none;opacity:.85}
 @keyframes zbDraai{to{transform:rotate(360deg)}}
 @keyframes zbVloei{to{stroke-dashoffset:-14}}
@@ -246,22 +245,30 @@ ${hot("stekker", 94, 56, "Stopcontact")}${hot("apparaat", 286, 58, "Wat hij van 
 
   // ---------- de auto met laadpaal (viewBox 400×160, past in het laadbeeld) ----------
   // i = {naam, soc, doel, km, laadt, erin, kw, klaar, plan[], need_kwh, prijs, zon, wie}
-  function wiel(p, x) {
+  function wiel(p, x, r) {
+    if (r) return `<g transform="translate(${x} ${147 - 21 * r}) scale(${r}) translate(-126 -126)">${wiel(p, 126)}</g>`;
     return `<circle cx="${x}" cy="126" r="21" fill="#12161c"/><circle cx="${x}" cy="126" r="20.4" fill="none" stroke="#56616f" stroke-width=".9"/><circle cx="${x}" cy="126" r="15" fill="#20272f"/>
 <g fill="url(#${p}C)">${[0, 72, 144, 216, 288].map((a) => `<path transform="rotate(${a} ${x} 126)" d="M${x - 2.2} 123L${x - 4.6} 112.4A14.4 14.4 0 0 1 ${x + 4.6} 112.4L${x + 2.2} 123Z"/>`).join("")}<circle cx="${x}" cy="126" r="4.4"/></g><circle cx="${x}" cy="126" r="14.4" fill="none" stroke="#c4ccd6" stroke-width="1.3"/><circle cx="${x}" cy="126" r="1.7" fill="#3a434f"/>`;
   }
+  // drie vormen (gewoon, klein, hoog) uit één tekening: de carrosserie rekt mee, de wielen blijven rond
+  const LAK = { wit: ["#f4f6f9", "#eef1f5", "#d3dae3", "#a9b4c2"], blauw: ["#6f9ad4", "#4a7abb", "#34609c", "#234573"], rood: ["#dd6a6e", "#c0393f", "#9c2a31", "#701c23"],
+    antraciet: ["#76828f", "#4b5662", "#363f49", "#232a32"], groen: ["#86ab96", "#587f6b", "#436453", "#2e473a"], zilver: ["#dfe4e9", "#c2c9d1", "#9fa8b3", "#77818d"] };
+  const VORM = { "": [1, 1, 1], klein: [.86, .98, .93], hoog: [1.02, 1.1, 1.09] };
   function auto(i) {
+    const [vx, vy, vw] = VORM[i.vorm || ""] || VORM[""], lak = LAK[i.kleur] || LAK.wit, donker = ["blauw", "rood", "antraciet", "groen"].includes(i.kleur);
+    const X = (x) => +(107 + (x - 107) * vx).toFixed(1), Y = (y) => +(134 + (y - 134) * vy).toFixed(1), cx = X(137), cy = Y(99);
     const soc = i.soc != null ? Math.max(0, Math.min(100, i.soc)) : null, p = "zbAuto" + String(i.naam || "").replace(/[^a-z0-9]/gi, "");
-    const kabel = i.erin ? "M44 98C44 152 104 158 137 99" : "M44 98C44 132 62 132 60 108C59 96 60 92 60 88";
+    const kabel = i.erin ? `M44 98C44 152 104 158 ${cx} ${cy}` : "M44 98C44 132 62 132 60 108C59 96 60 92 60 88";
     const romp = "M117 133C110 131 107 124 107 114C107 104 109 97 113 90C119 78 129 66 142 58C154 51 170 48 198 47C232 46 258 52 281 67L305 83C331 86 355 91 368 98C378 104 381 112 381 121C381 129 378 133 370 134L350 134A24 24 0 1 0 302 134L183 134A24 24 0 1 0 135 134Z";
-    return `<svg viewBox="0 0 400 160"><defs>${verf(p)}${lg(p + "L", [[0, "#f4f6f9"], [.42, "#eef1f5"], [.62, "#d3dae3"], [1, "#a9b4c2"]], NEER)}${lg(p + "R", [[0, "#3c4c5d"], [.5, "#1a232e"], [1, "#0f151c"]], NEER)}</defs>
-${schaduw(p, 244, 156, 147)}<ellipse cx="44" cy="147" rx="24" ry="4" fill="url(#${p}S)"/>
+    return `<svg viewBox="0 0 400 160"><defs>${verf(p)}${lg(p + "L", [[0, lak[0]], [.42, lak[1]], [.62, lak[2]], [1, lak[3]]], NEER)}${lg(p + "R", [[0, "#3c4c5d"], [.5, "#1a232e"], [1, "#0f151c"]], NEER)}</defs>
+${schaduw(p, X(244), 156 * vx, 147)}<ellipse cx="44" cy="147" rx="24" ry="4" fill="url(#${p}S)"/>
 ${i.zon ? zonnetje(p, 44, 22, 10) : ""}
 <!-- laadpaal -->
 <rect x="39" y="96" width="10" height="51" rx="3" fill="url(#${p}D)"/>
 <rect x="24" y="46" width="40" height="58" rx="11" fill="url(#${p}V)" class="rand"/><rect x="29" y="51" width="30" height="48" rx="8" fill="url(#${p}G)"/>
 <rect class="led" x="36" y="58" width="16" height="3.4" rx="1.7"/><path class="bliksem" d="M46 69l-7.5 11h5.4l-2 9 8-12h-5.4z" fill="#ffc53d"/>
 <!-- auto -->
+<g transform="translate(107 134) scale(${vx} ${vy}) translate(-107 -134)">
 <path d="M135 134A24 24 0 0 1 183 134ZM302 134A24 24 0 0 1 350 134Z" fill="#0d1116"/>
 <path d="${romp}" fill="url(#${p}L)" class="rand"/>
 <path d="M181 125H304C303 128 302 131 302 134H183C183 131 182 128 181 125Z" fill="#1b222b"/>
@@ -269,22 +276,23 @@ ${i.zon ? zonnetje(p, 44, 22, 10) : ""}
 <path d="M137 82C141 71 149 63 160 58.500C171 54.5 184 53 200 53C230 53 252 58 272 70.500L291 83.500C290 84.5 288 85 285 85H141C138 85 136.5 84 137 82Z" fill="url(#${p}R)"/>
 <path d="M214 53H221L223 85H214ZM168 55.500L173 54.500L166 85H161Z" fill="#0b0f14"/>
 <path d="M228 54C246 56 259 62 272 70.500L291 83.500H276C262 70 246 60 228 54Z" fill="#fff" opacity=".13"/><path d="M178 54L198 53L184 85H170Z" fill="#fff" opacity=".09"/>
-<path d="M150 57C168 48 200 46 226 48.500C250 51 268 59 284 70" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.6" stroke-linecap="round"/>
-<path d="M112 101C170 93 300 93 374 105" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.4"/><path d="M184 116C220 110 270 110 300 116" fill="none" stroke="#5b6776" stroke-opacity=".35" stroke-width="1.4"/>
+<path d="M150 57C168 48 200 46 226 48.500C250 51 268 59 284 70" fill="none" stroke="#fff" stroke-opacity="${donker ? .5 : .9}" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M112 101C170 93 300 93 374 105" fill="none" stroke="#fff" stroke-opacity="${donker ? .38 : .8}" stroke-width="1.4"/><path d="M184 116C220 110 270 110 300 116" fill="none" stroke="#5b6776" stroke-opacity=".35" stroke-width="1.4"/>
 <path d="M218 86V124M294 86C299 98 299 106 297 112M161 86C163 98 172 104 180 116" fill="none" stroke="#475569" stroke-opacity=".42" stroke-width=".9"/>
 <rect x="224" y="93" width="15" height="3" rx="1.5" fill="#7c8897"/><rect x="169" y="93" width="15" height="3" rx="1.5" fill="#7c8897"/>
 <path d="M277 84C277 77 283 75 289 77C292 78 292 83 289 85H280Z" fill="#161c24"/>
 <path d="M345 94.500C357 97 368 101 374 108C365 108 354 104 345 94.500Z" fill="#26313d"/><path d="M349 96.500C359 98.5 367 102 372 106.5" fill="none" stroke="#f3f8ff" stroke-width="1.9" stroke-linecap="round"/>
 <path d="M111 94L128 92C127 97 124 100 119 101L108.5 102C109 99 110 96 111 94Z" fill="#d9363e"/><path d="M111 96.500L125 95" stroke="#ff9a9a" stroke-width="1.2" stroke-linecap="round"/>
-${wiel(p, 159)}${wiel(p, 326)}
+</g>
+${wiel(p, X(159), vw)}${wiel(p, X(326), vw)}
 <!-- accu in de bodem -->
-<rect x="190" y="128" width="104" height="4" rx="2" fill="#39434f"/>${soc != null ? `<rect class="accu-vol" x="190" y="128" width="${(104 * soc / 100).toFixed(1)}" height="4" rx="2"/>` : ""}
+<rect x="${X(242) - 52}" y="128" width="104" height="4" rx="2" fill="#39434f"/>${soc != null ? `<rect class="accu-vol" x="${X(242) - 52}" y="128" width="${(104 * soc / 100).toFixed(1)}" height="4" rx="2"/>` : ""}
 <!-- kabel -->
-${i.erin ? `<rect x="131" y="92" width="13" height="11" rx="4" fill="#1b222b"/>` : ""}
+${i.erin ? `<rect x="${cx - 6}" y="${cy - 7}" width="13" height="11" rx="4" fill="#1b222b"/>` : ""}
 <path d="${kabel}" fill="none" stroke="#0f141b" stroke-width="4.4" stroke-linecap="round"/><path d="${kabel}" fill="none" stroke="#6b7787" stroke-width="1.4" stroke-linecap="round" stroke-opacity=".7"/>
-${i.erin ? `<path d="M132 105L139 95" stroke="#e7ebf0" stroke-width="5" stroke-linecap="round"/>` : `<rect x="56" y="82" width="8" height="13" rx="3" fill="#e7ebf0" class="rand"/>`}
+${i.erin ? `<path d="M${cx - 5} ${cy + 6}L${cx + 2} ${cy - 4}" stroke="#e7ebf0" stroke-width="5" stroke-linecap="round"/>` : `<rect x="56" y="82" width="8" height="13" rx="3" fill="#e7ebf0" class="rand"/>`}
 ${[0, .55, 1.1].map((t) => `<circle class="vonk" r="3.2" fill="#ffc53d" style="offset-path:path('${kabel}');animation-delay:${t}s"/>`).join("")}
-${hot("auto", 252, 57, "De auto")}${hot("accu", 242, 130, "De accu")}${hot("paal", 60, 50, "De laadpaal")}${hot("plan", 84, 138, "Wanneer hij laadt")}
+${hot("auto", X(252), Y(57), "De auto")}${hot("accu", X(242), 130, "De accu")}${hot("paal", 60, 50, "De laadpaal")}${hot("plan", 84, 138, "Wanneer hij laadt")}
 </svg>`;
   }
   function autoDelen(i) {

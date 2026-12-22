@@ -1,5 +1,18 @@
 # Wijzigingen
 
+## 0.137.0
+- **Auto laden is helemaal vernieuwd.** Bovenaan staat in één zin wat er gaat gebeuren, met daaronder de prijzen en de laaduren. Kies Slim, Alleen zon of Nu laden, en schuif op de accubalk hoe vol hij moet.
+- **Zonnestuur ziet zelf welke auto eraan hangt**: aan wat de auto doorgeeft, de laadpas, het aantal fasen en de laadsnelheid. Twijfelt hij, dan vraagt hij het één keer en onthoudt hij het.
+- **Nog een andere sturing?** Zonnestuur merkt het als je leverancier, de laadpaal of de auto zelf ook aan- en uitzet, en vraagt wie het laden mag regelen.
+- Valt de auto in slaap, dan maakt Zonnestuur hem wakker. Daarna laadt hij die auto zo veel mogelijk in één stuk.
+- Instellen in drie vragen: welke auto, wanneer rijd je weg, en wie regelt het laden.
+- Elke auto heeft een eigen vorm en kleur in de tekening.
+- Zonnestuur rekent mee dat langzaam laden meer stroom verspilt.
+- Opgelost: met zonnepanelen keek Zonnestuur voor de auto alleen naar de laatste uren voor je vertrek. Nu telt ook de goedkope middag mee.
+- Opgelost: een beetje zon telde bij een laadpaal als een vol laaduur. Daardoor plande hij soms te weinig.
+- Opgelost: met zonnepanelen kon het sturen elke paar minuten even stilstaan door een rekenfout in de dagtip.
+- Opgelost: Instellingen opslaan gooide de tweede auto bij meekijken weg.
+
 ## 0.136.0
 - **Bijna alles in huis staat er nu bij**: 185 merken en apparaten erbij, van elektrische kachel, airco, close-in boiler en ventilatie tot zwembad, sauna, e-bike en vijverpomp. In totaal ruim 600.
 - **Zoeken in gewone taal**: typ "droger", "terraskachel" of "thuisaccu". Een tikfout maakt niet uit.

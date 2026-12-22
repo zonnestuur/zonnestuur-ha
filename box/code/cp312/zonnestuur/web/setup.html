@@ -2554,8 +2554,9 @@ async function settings() {
     next.ocpp = { enabled: $("o_on").checked, port: Number($("o_port").value) || 8887 };
     next.batteries = readBattery(B);
     if ($("w_on")) next.waarnemen = $("w_on").checked && $("w_pe").value.trim() ? [Object.assign({}, (CFG.waarnemen || [])[0] || {}, {
-      id: ((CFG.waarnemen || [])[0] || {}).id || "auto", naam: "Auto", power_entity: $("w_pe").value.trim(), leverancier: $("w_lev").value.trim(),
-      klaar: $("w_kl").value || "07:30", max_kw: Number($("w_kw").value) || 11, vergoeding_kwh: Number($("w_vg").value) || 0, vergoeding_entity: $("w_ve") ? $("w_ve").value.trim() : "" })] : [];
+      id: ((CFG.waarnemen || [])[0] || {}).id || "auto", naam: ((CFG.waarnemen || [])[0] || {}).naam || "Auto", power_entity: $("w_pe").value.trim(), leverancier: $("w_lev").value.trim(),
+      klaar: $("w_kl").value || "07:30", max_kw: Number($("w_kw").value) || 11, vergoeding_kwh: Number($("w_vg").value) || 0, vergoeding_entity: $("w_ve") ? $("w_ve").value.trim() : "" }),
+      ...(CFG.waarnemen || []).slice(1).map((w) => w.power_entity === CFG.waarnemen[0].power_entity ? Object.assign({}, w, { power_entity: $("w_pe").value.trim(), leverancier: $("w_lev").value.trim() }) : w)] : [];
     next.inverter = readInverter();
     next.notify = readNotify();
     next.motivation = $("g_mot").value;

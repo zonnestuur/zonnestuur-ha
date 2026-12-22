@@ -321,15 +321,6 @@ html, body { overscroll-behavior-y: none; }
   /* 0.114 proefrondje */
   .proef { margin-top: 14px; }
   .proef h2 { margin: 0 0 6px; }
-  .evc-vertrek { display: flex; gap: 12px; align-items: flex-start; margin: 14px 20px 0; padding: 12px 14px; border-radius: 16px;
-    background: color-mix(in srgb, var(--zs-amber, #f59e0b) 10%, var(--zs-kaart, transparent)); border: 1px solid color-mix(in srgb, var(--zs-amber, #f59e0b) 30%, transparent); }
-  .evc-vertrek .vt-tekst { flex: 1; min-width: 0; }
-  .evc-vertrek b { display: block; font-size: 15px; }
-  .evc-vertrek small { display: block; color: var(--ink-2, inherit); margin-top: 2px; font-size: 13px; }
-  .evc-vertrek .vt-velden { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-top: 10px; }
-  .evc-vertrek label { flex: 1 1 7em; display: grid; gap: 3px; font-size: 12px; color: var(--ink-2, inherit); }
-  .evc-vertrek input { font: inherit; font-size: 15px; padding: 6px 8px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--zs-vlak2, transparent); color: inherit; min-width: 0; width: 100%; }
-  .evc-vertrek .evc-go { margin: 0; }
   .slimleer .sl-kop { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
   .slimleer .sl-kop h2 { margin: 0; }
   .slimleer .sl-kop p { margin: 2px 0 0; }
@@ -731,51 +722,11 @@ html, body { overscroll-behavior-y: none; }
   .tip-h { align-items: baseline; }
 
   /* ---- auto laden: de laadkaart ---- */
-  .evviz { position: relative; margin: -4px -4px 4px; }
-  .evviz svg { width: 100%; height: auto; display: block; overflow: visible; }
-  .evviz .body { stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }
-  .evviz .bd-a { stop-color: var(--card); } .evviz .bd-b { stop-color: color-mix(in srgb, var(--card) 92%, var(--ink)); } .evviz .bd-c { stop-color: color-mix(in srgb, var(--card) 80%, var(--ink)); }
-  .evviz .gl-a { stop-color: color-mix(in srgb, var(--ink) 55%, transparent); } .evviz .gl-b { stop-color: color-mix(in srgb, var(--ink) 22%, transparent); }
-  .evviz .rm-a { stop-color: #e3e8ec; } .evviz .rm-b { stop-color: #8e979f; }
-  .evviz .glass { stroke: var(--ink); stroke-width: 1; }
-  .evviz .crease { fill: none; stroke: color-mix(in srgb, var(--ink) 18%, transparent); stroke-width: 1; }
-  .evviz .line { fill: none; stroke: color-mix(in srgb, var(--ink) 28%, transparent); stroke-width: 1; }
-  .evviz .handle { fill: color-mix(in srgb, var(--ink) 40%, transparent); }
-  .evviz .hl { fill: none; stroke: var(--glow); stroke-width: 2.6; stroke-linecap: round; }
-  .evviz .tl { fill: none; stroke: #d93d3d; stroke-width: 2.6; stroke-linecap: round; }
-  .evviz .tire { fill: #161b20; stroke: color-mix(in srgb, var(--ink) 35%, transparent); stroke-width: 1; }
-  .evviz .spoke { stroke: #2b333b; stroke-width: 2.4; stroke-linecap: round; } .evviz .hubc { fill: #2b333b; }
-  .evviz .shadow { fill: var(--ink); opacity: .1; }
-  .evviz .scr2 { fill: color-mix(in srgb, var(--ink) 25%, transparent); }
-  .evviz .scr { fill: color-mix(in srgb, var(--ink) 75%, transparent); } .evviz .plug { fill: var(--ink-3); }
-  .evviz .soc-bg { fill: color-mix(in srgb, var(--ink) 14%, transparent); }
-  .evviz.charging .socf { filter: drop-shadow(0 0 4px var(--glow)); }
 
 
-  .evviz .box { fill: var(--card); stroke: var(--ink); stroke-width: 1.6; }
-  .evviz .socf { transition: width .8s ease; }
-  .evviz .tgt { stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; } .evviz .minm { stroke: var(--warn); stroke-width: 1.4; stroke-linecap: round; }
-  .evviz .cable { fill: none; stroke: var(--ink-3); stroke-width: 3; stroke-linecap: round; opacity: .55; }
-  .evviz .dots { fill: none; stroke: var(--ink-3); stroke-width: 4.2; stroke-linecap: round; stroke-dasharray: 0 10; opacity: .35; }
-  .evviz .port { fill: var(--card); stroke: var(--ink-3); stroke-width: 1.6; }
-  .evviz .led { fill: var(--ink-3); }
-  .evviz.plugged .cable { stroke: var(--glow); opacity: .9; }
-  .evviz.plugged .dots { stroke: var(--glow); opacity: 1; filter: drop-shadow(0 0 3px var(--glow)); }
-  .evviz.plugged .port { stroke: var(--glow); fill: var(--glow-soft); }
-  .evviz.plugged .halo { fill: var(--glow); opacity: .0; animation: halo 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
-  .evviz.plugged .led { fill: var(--glow); }
-  .evviz.charging .dots { animation: flowdots .7s linear infinite; }
-  .evviz.charging .led { animation: ledblink 1.4s ease-in-out infinite; }
   @keyframes flowdots { to { stroke-dashoffset: -10; } }
   @keyframes halo { 0% { opacity: .55; transform: scale(.6); } 100% { opacity: 0; transform: scale(2.4); } }
   @keyframes ledblink { 50% { opacity: .35; } }
-  @media (prefers-reduced-motion: reduce) { .evviz .dots, .evviz .halo, .evviz .led { animation: none !important; } }
-  .evstate { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .evstate .pct { font: 650 40px/1 "Inter Tight", Inter, sans-serif; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-  .evstate .pct small { font-size: 16px; color: var(--ink-2); letter-spacing: -.01em; margin-left: 6px; }
-  .evstate .st { font-size: 13.5px; font-weight: 600; color: var(--ink-2); display: inline-flex; align-items: center; gap: 7px; }
-  .evstate .st i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); }
-  .evstate .st.plugged i { background: var(--glow); box-shadow: 0 0 0 4px var(--glow-soft); }
   .evp { background: transparent; padding: 0; gap: 12px; }
   .ev-ctl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .ev-ctl .ready-row { background: var(--chip); border-radius: 12px; padding: 6px 8px 6px 12px; margin: 0; justify-content: space-between; }
@@ -783,7 +734,17 @@ html, body { overscroll-behavior-y: none; }
   .save-t { color: var(--save); font-weight: 600; }
   .c-evoffer { border: 1px solid var(--card-line); }
   .evo { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 28px; align-items: center; }
-  .evo-viz .evviz { margin: 0; }
+  .evo-stap { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; } .evo-stap span { margin-right: 6px; }
+  .evo-stap i { width: 26px; height: 5px; border-radius: 9px; background: color-mix(in srgb, var(--ink) 13%, transparent); transition: background .3s; } .evo-stap i.aan { background: var(--zs-amber); }
+  .evo-pct { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .evo-pct button { font: 650 17px/1.2 Inter, sans-serif; min-height: 62px; border-radius: 14px; border: 1.5px solid var(--line); background: none; color: var(--ink); cursor: pointer; padding: 6px; }
+  .evo-pct button small { display: block; font-size: 12px; font-weight: 500; color: var(--ink-2); } .evo-pct button[aria-pressed="true"] { border-color: var(--zs-amber); background: color-mix(in srgb, var(--zs-amber) 11%, transparent); }
+  .evo-wie { display: grid; gap: 10px; margin-top: 14px; }
+  .evo-wie label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 14px; border-radius: 16px; border: 1.5px solid var(--line); cursor: pointer; }
+  .evo-wie label:has(input:checked) { border-color: var(--zs-amber); background: color-mix(in srgb, var(--zs-amber) 9%, transparent); }
+  .evo-wie input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--zs-amber); } .evo-wie b { display: block; font-size: 15.5px; } .evo-wie small { display: block; font-size: 13.5px; color: var(--ink-2); line-height: 1.4; margin-top: 2px; }
+  .evo-wie select { display: none; font: inherit; font-size: 15px; min-height: 44px; margin-top: 10px; padding: 8px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card-solid); color: var(--ink); width: 100%; } .evo-wie label:has(input:checked) select { display: block; }
+  .evo-knop { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 18px; } .evo-knop .evc-go { min-width: 130px; flex: 0 1 auto; } .evo-knop .evc-go:disabled { opacity: .5; }
   .evo-sub { margin: 6px 0 0; color: var(--ink-2); font-size: 14px; }
   .evo-note { margin: 14px 0 0; font-size: 13px; color: var(--ink-2); padding: 10px 12px; border-radius: 12px; background: var(--chip); }
   .ev-offer-cars { margin-top: 16px; }
@@ -864,12 +825,13 @@ html, body { overscroll-behavior-y: none; }
   .evc-strook { margin: 16px 20px 0; }
   .evc-strook .st-b { display: flex; align-items: flex-end; gap: 3px; height: 64px; }
   .evc-strook .st-b i { flex: 1 1 0; min-width: 0; border-radius: 5px 5px 2px 2px; background: color-mix(in srgb, var(--zs-ink) 13%, transparent); }
-  .evc-strook .st-b i.laad { background: var(--glow); box-shadow: 0 0 0 1px color-mix(in srgb, var(--glow) 40%, transparent); }
+  .evc-strook .st-b i.laad { background: var(--e-auto); }
+  .evc-strook .st-b i.zon { background: var(--e-zon); }
   .evc-strook .st-t { display: flex; gap: 3px; margin-top: 5px; }
   .evc-strook .st-t span { flex: 1 1 0; min-width: 0; font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: visible; }
   .evc-strook .st-l { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12.5px; color: var(--ink-2); }
   .evc-strook .st-l i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; background: color-mix(in srgb, var(--zs-ink) 16%, transparent); vertical-align: -1px; }
-  .evc-strook .st-l i.laad { background: var(--glow); }
+  .evc-strook .st-l i.laad { background: var(--e-auto); } .evc-strook .st-l i.zon { background: var(--e-zon); }
   .evc-strook .st-k { margin-left: auto; font-weight: 650; color: var(--ink); }
   .evcard .evc-story { border-top: 0; gap: 8px; margin-top: 14px; }
   .evcard .evc-q { padding: 12px 14px; border-radius: 16px; background: var(--zs-vlak2); }
@@ -878,8 +840,6 @@ html, body { overscroll-behavior-y: none; }
     .evcard .evc-q { display: block; } .evcard .evc-q span { display: block; margin-bottom: 6px; } .evcard .evc-q b { font-size: 20px; } }
   body.v-apparaat .evc-stage { view-transition-name: zs-app; }
   body.v-vandaag #apparatenBlok .devs .evc-stage { margin: 0; }
-  body.v-vandaag #apparatenBlok .devs .evcard .evc-story, body.v-vandaag #apparatenBlok .devs .evcard .evc-strook,
-  body.v-vandaag #apparatenBlok .devs .evcard .evc-vertrek { margin-left: 0; margin-right: 0; }
   @media (prefers-reduced-motion: reduce) { .evc-stage.laadt::before, .evc-stage.laadt .evc-sub > i, .evc-accu.laadt .bij { animation: none; } }
 
   .evc-q { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 0 12px; align-items: baseline; padding: 12px 0; min-width: 0; }
@@ -918,21 +878,96 @@ html, body { overscroll-behavior-y: none; }
   .evc-hand .num { min-width: 3.2em; text-align: right; font-size: 18px; }
   .hand-add { display: inline-flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
   .evc-warn { margin: 12px 20px 0; font-size: 13px; padding: 10px 12px; border-radius: 12px; background: var(--warn-soft, rgba(181,71,8,.1)); }
-  .evc-set { margin: 14px 0 0; border-top: 1px solid var(--card-line); }
-  .evc-set > summary { list-style: none; cursor: pointer; padding: 14px 20px; font-size: 14px; font-weight: 600; color: var(--ink-2); display: flex; justify-content: space-between; }
-  .evc-set > summary::-webkit-details-marker { display: none; }
-  .evc-set > summary::after { content: "+"; font-size: 18px; line-height: 1; }
-  .evc-set[open] > summary::after { content: "–"; }
-  .evc-set .inner { padding: 0 20px 18px; display: grid; gap: 12px; }
   .evcard .ev-cars { margin: 12px 20px 0; }
   .evcard > :last-child:not(details) { margin-bottom: 18px; }
-  @media (min-width: 1100px) {
-    .devs .dev.evcard { grid-column: span 2; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-auto-flow: row dense; column-gap: 6px; align-content: start; }
-    .evcard > * { grid-column: 2; } .evcard > .evc-hero, .evcard > .ev-cars, .evcard > .evc-set { grid-column: 1 / -1; }
-    .evcard > .evc-stage { grid-column: 1; grid-row: span 7; align-self: start; margin: 12px 8px 12px 12px; }
-    .evcard > .evc-story { grid-template-columns: 1fr; margin-top: 12px; } .evcard > .evc-story .evc-q { display: grid; } .evcard > .evc-story .evc-q span { margin: 0; }
-  }
   @media (max-width: 520px) { .evc-q { grid-template-columns: 92px minmax(0, 1fr); } .evc-q b { font-size: 20px; } .evc-go { flex: 1; } }
+  /* ---- 0.137 laadkaart: links de auto, rechts het plan; op de telefoon onder elkaar ---- */
+  .dev.evcard { container-type: inline-size; }
+  @media (min-width: 1100px) { body.v-apparaat .devs .dev.evcard { grid-column: 1 / -1; } }
+  .evk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 10px 10px 18px; }
+  .evk > .evc-stage { margin: 0; }
+  .evk-plan { padding: 0 10px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+  .evk-plan > * { margin: 0 !important; min-width: 0; }
+  .evk-kop { font: 680 26px/1.15 "Inter Tight", Inter, sans-serif; letter-spacing: -.025em; text-wrap: balance; }
+  .evk-zin { margin: -8px 0 0 !important; font-size: 15px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
+  .evk-modi { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border-radius: 18px; background: var(--zs-vlak2); }
+  .evk-modi button { font: 650 14px/1.2 Inter, sans-serif; display: grid; justify-items: center; gap: 5px; padding: 11px 6px 10px; border: 0; border-radius: 14px; background: none; color: var(--ink-2); cursor: pointer; }
+  .evk-modi svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .evk-modi button[aria-pressed="true"] { background: var(--zs-kaart, var(--card-solid)); color: var(--ink); box-shadow: 0 1px 2px rgba(15,23,42,.08), 0 6px 16px -8px rgba(15,23,42,.28); }
+  .evk-modi button[aria-pressed="true"] svg { color: var(--zs-amber); }
+  .evk-uitleg { margin: -6px 2px 0 !important; font-size: 13.5px; color: var(--ink-2); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; }
+  .evk-uitleg .evc-lnk { font-size: 13.5px; padding: 6px 0; }
+  .evk .evc-story { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .evk .evc-q { display: block; padding: 2px 12px; background: none; border-radius: 0; }
+  .evk .evc-q:first-child { padding-left: 0; }
+  .evk .evc-q + .evc-q { border-left: 1px solid var(--line); border-top: 0; }
+  .evk .evc-q span { display: block; margin: 0 0 4px; font-size: 12.5px; }
+  .evk .evc-q b { font-size: 18px; white-space: nowrap; }
+  .evk .evc-q small { font-size: 12.5px; margin-top: 2px; }
+  /* onder de vouw: rustige rijen */
+  .evk-rijen { margin: 0 10px; border-top: 1px solid var(--line); min-width: 0; }
+  .evk-rij { display: block; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+  .evk-rij:last-child { border-bottom: 0; }
+  .evk-rij > summary, a.evk-rij, .evk-rij.on { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 8px 0; cursor: pointer; list-style: none; }
+  .evk-rij > summary::-webkit-details-marker { display: none; }
+  .evk-rij > summary > span, a.evk-rij > span { font-weight: 620; font-size: 15px; flex: 1 1 auto; }
+  .evk-rij > summary > em, a.evk-rij > em { font-style: normal; font-size: 14px; color: var(--ink-2); text-align: right; min-width: 0; flex: 0 1 auto; text-wrap: balance; }
+  .evk-rij > summary::after, a.evk-rij::after { content: ""; flex: none; width: 8px; height: 8px; border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); transform: rotate(-45deg); transition: transform .2s; }
+  .evk-rij[open] > summary::after { transform: rotate(45deg); }
+  .evk-rij > .in { padding: 0 0 18px; display: grid; gap: 12px; }
+  .evk-rij > .in > * { margin: 0; }
+  .evk-rij > .in > p { font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+  .evk-rij.on { justify-content: space-between; cursor: default; }
+  .evk-rij.on small { display: block; color: var(--ink-2); font-size: 13px; }
+  .vt-velden, .evk-form, .evk .rit-f { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; margin: 0; }
+  .vt-velden label, .evk-form label, .evk .rit-f label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .vt-velden input, .evk-form :is(select, input), .evk .rit-f :is(select, input), .hand-add select { font: inherit; font-size: 16px; font-weight: 550; min-height: 46px; padding: 8px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--zs-kaart, var(--card-solid)); color: var(--ink); width: 100%; min-width: 0; }
+  .hand-add { display: flex; gap: 8px; margin: 0; } .hand-add select { flex: 1 1 160px; width: auto; min-height: 44px; font-size: 15px; } .hand-add .btn-line { white-space: nowrap; }
+  .evk-voet { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+  .evk-kleur { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .evk-kleur button { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--line); cursor: pointer; padding: 0; }
+  .evk-kleur button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--zs-kaart, #fff), 0 0 0 4px var(--ink); }
+  .k-wit { background: #eef1f5; } .k-blauw { background: #3f6fb0; } .k-rood { background: #b8353c; } .k-antraciet { background: #3b444f; } .k-groen { background: #4d7a63; } .k-zilver { background: #aeb7c1; }
+  /* welke auto */
+  .evk-wie { margin: 14px 18px 0; display: grid; gap: 7px; }
+  .evk-wie > small { font-size: 12.5px; color: var(--ink-2); }
+  .evk .evk-wie .ev-cars { margin: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+  .evk-wie .ev-car { border-radius: 99px; padding: 8px 14px; min-height: 40px; align-items: center; background: color-mix(in srgb, var(--zs-kaart, #fff) 55%, transparent); }
+  .evk-wie .ev-car.on { background: var(--zs-kaart, var(--card-solid)); border-color: var(--e-auto); box-shadow: none; }
+  .evc-hand input[type=range] { accent-color: var(--e-auto); min-height: 28px; }
+  .evk-autos > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .evk .rit-f select, .evk .rit-f input { white-space: nowrap; font-size: 15px; padding-left: 12px; padding-right: 10px; }
+  .evk-vraag { margin: 14px 12px 0; padding: 14px; border-radius: 18px; background: var(--zs-kaart, var(--card-solid)); display: grid; gap: 4px; box-shadow: 0 8px 24px -14px rgba(15,23,42,.4); }
+  .evk-vraag > b, .evk-leeg > b { font: 660 17px/1.25 "Inter Tight", Inter, sans-serif; } .evk-vraag > small, .evk-leeg > small { font-size: 13.5px; color: var(--ink-2); line-height: 1.4; }
+  .evk-autos { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 8px; }
+  .evk-autos button { font: inherit; text-align: left; display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: none; color: var(--ink); cursor: pointer; min-width: 0; }
+  .evk-autos button span { font-weight: 650; overflow: hidden; text-overflow: ellipsis; } .evk-autos button small { color: var(--ink-2); font-size: 13px; }
+  .evk-autos button:hover { border-color: var(--e-auto); }
+  .evk-leeg { display: grid; gap: 6px; } .evk-leeg .ev-hand { display: grid; gap: 6px; margin-top: 6px; } .evk-leeg .ev-hand > small { color: var(--ink-2); font-size: 13.5px; }
+  /* aandacht */
+  .evk-op { padding: 14px 16px; border-radius: 18px; background: color-mix(in srgb, var(--zs-amber) 11%, var(--zs-kaart, transparent)); display: grid; gap: 6px; }
+  .evk-op.zacht { background: var(--zs-vlak2); }
+  .evk-op b { font-size: 15.5px; } .evk-op p { margin: 0; font-size: 14px; line-height: 1.45; } .evk-op small { font-size: 13px; color: var(--ink-2); line-height: 1.4; }
+  .evk-keus { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; } .evk-keus .btn { min-height: 44px; }
+  .evk-laat { display: grid; gap: 8px; justify-items: start; } .evk-laat small { color: var(--ink-2); font-size: 13.5px; }
+  .evk .evc-hand { margin: 0; background: var(--zs-vlak2); }
+  .evk .evc-accu .bij { transition: width .15s; }
+  /* het doel schuif je op de accu zelf */
+  .evc-accu.schuif { position: relative; }
+  .evc-accu.schuif .baan { height: 18px; } .evc-accu.schuif .baan b { opacity: 0; }
+  .evc-accu.schuif input { -webkit-appearance: none; appearance: none; position: absolute; left: -15px; top: -12px; width: calc(100% + 30px); height: 42px; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; cursor: grab; touch-action: pan-y; }
+  .evc-accu.schuif input::-webkit-slider-runnable-track { background: none; height: 42px; }
+  .evc-accu.schuif input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: 6px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 0 0 1px rgba(15,23,42,.12), 0 3px 10px rgba(15,23,42,.32), inset 0 0 0 8px #fff, inset 0 0 0 15px var(--e-auto); }
+  .evc-accu.schuif input::-moz-range-track { background: none; }
+  .evc-accu.schuif input::-moz-range-thumb { width: 30px; height: 30px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 0 0 1px rgba(15,23,42,.12), 0 3px 10px rgba(15,23,42,.32), inset 0 0 0 8px #fff, inset 0 0 0 15px var(--e-auto); }
+  .evc-accu.schuif input:focus-visible { outline: 3px solid var(--e-auto); outline-offset: -4px; border-radius: 22px; }
+  .evc-accu.schuif .voet { margin-top: 13px; }
+  @container (min-width: 760px) {
+    .evk { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 20px 26px; padding: 14px 22px 20px 14px; }
+    .evk > .evc-stage { grid-column: 1; grid-row: 1; align-self: start; } .evk > .evk-plan { grid-column: 2; grid-row: 1; padding: 10px 0 0; } .evk > .evk-rijen { grid-column: 1 / -1; grid-row: 2; margin: 0 6px; }
+    .evk-kop { font-size: 32px; }
+    .evk-rij > .in { max-width: 760px; }
+  }
   /* ---- telefoon: alles op één kolom, compact en zonder horizontaal schuiven ---- */
   html, body { overflow-x: hidden; }
   details.table { overflow-x: auto; max-width: 100%; }
@@ -990,32 +1025,11 @@ html, body { overscroll-behavior-y: none; }
     .dev .seg button { font-size: 13px; padding: 10px 6px; }
     .devs { grid-template-columns: 1fr; }
     .ev-ctl { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-    .evstate .pct { font-size: 34px; }
     .coach-grid { grid-template-columns: 1fr; gap: 16px; }
     footer { flex-direction: column; gap: 6px; font-size: 12px; }
   }
 
   /* laadkaart: lijntekening */
-  .evviz.lineart .ln { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .evviz.lineart .ln.thin { stroke-width: 1.1; opacity: .7; }
-  .evviz.lineart .ground { stroke-width: 1.2; opacity: .5; }
-  .evviz.lineart .hub { fill: var(--ink); }
-  .evviz.lineart .hl { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
-  .evviz.lineart .tl { fill: none; stroke: #d93d3d; stroke-width: 2; stroke-linecap: round; }
-  .evviz.lineart .cable { stroke: var(--ink); stroke-width: 1.6; opacity: 1; }
-  .evviz.lineart .dots { stroke-width: 3.4; stroke-dasharray: 0 9; opacity: 0; }
-  .evviz.lineart .port { fill: var(--card); stroke: var(--ink); stroke-width: 1.4; }
-  .evviz.lineart .led { fill: var(--ink-3); }
-  .evviz.lineart .socbg { stroke: color-mix(in srgb, var(--ink) 16%, transparent); stroke-width: 2.6; stroke-linecap: round; }
-  .evviz.lineart .socln { stroke: var(--good); stroke-width: 2.6; stroke-linecap: round; transition: d .8s ease; }
-  .evviz.lineart .mk { stroke-width: 1.3; stroke-linecap: round; }
-  .evviz.lineart .tgt { stroke: var(--ink); } .evviz.lineart .minm { stroke: var(--warn); }
-  .evviz.lineart.plugged .cable { stroke: var(--glow); stroke-width: 2; }
-  .evviz.lineart.plugged .dots { stroke: var(--glow); opacity: 1; filter: drop-shadow(0 0 2.5px var(--glow)); }
-  .evviz.lineart.plugged .port { stroke: var(--glow); fill: var(--glow-soft); }
-  .evviz.lineart.plugged .led { fill: var(--glow); }
-  .evviz.lineart.charging .socln { stroke: var(--glow); filter: drop-shadow(0 0 3px var(--glow)); }
-  .evviz.lineart.charging .hl { stroke: var(--glow); }
 
   /* ===== 0.76: nieuwe indeling. Vandaag = nu en straks, Inzicht = terugkijken ===== */
   body.v-vandaag .adv, body.v-vandaag .app, body.v-inzicht .nu, body.v-inzicht .app, body.v-apparaat .nu, body.v-apparaat .adv { display: none !important; }
@@ -1491,6 +1505,8 @@ html, body { overscroll-behavior-y: none; }
     body.v-apparaat .devs > article { max-width: none; margin: 0 !important; }
     body.v-apparaat .devs > .app-held { margin: 0; min-height: 100%; }
     body.v-apparaat .devs > #bediening { grid-column: 1 / -1; }
+    body.v-apparaat .devs:has(> .evcard) > #verbruik { grid-column: 2; grid-row: 2 / span 2; align-self: start; }
+    body.v-apparaat .devs:has(> .evcard) > #proefKaart { grid-column: 1; align-self: start; }
   }
   /* ===== 0.99 Daglicht: het huis staat vrij in de lucht van het moment, zonder kader; de lucht loopt onderaan over in de pagina ===== */
   #hero { --lucht-a: #7dbfee; --lucht-b: #d6ecfb; }
@@ -1725,19 +1741,25 @@ html, body { overscroll-behavior-y: none; }
       <div class="evo">
         <div class="evo-viz" id="evoViz" aria-hidden="true"></div>
         <div class="evo-main">
-          <h2 class="sec" id="evTitle">Auto laden in de goedkoopste uren</h2>
+          <div class="evo-stap"><span id="evStapNr">Vraag 1 van 3</span><i></i><i></i><i></i></div>
+          <h2 class="sec" id="evTitle" tabindex="-1">Welke auto laadt hier?</h2>
           <p class="evo-sub" id="evFound"></p>
-          <div class="ev-offer-cars" id="evCars"></div>
-          <div class="ev-form">
-            <label>Vol om<select id="evReady"></select></label>
-            <label id="evKmL">Km per dag<select id="evKm"></select></label>
-            <button class="btn-line on-sun" id="evAdd">Koppelen</button>
+          <div data-stap="1">
+            <div class="ev-offer-cars" id="evCars"></div>
+            <div class="hand-add" id="evZelf" style="margin-top:12px"><select id="evZelfModel" aria-label="Model van de auto"></select><button type="button" class="btn-line" id="evZelfBij">Auto erbij</button></div>
           </div>
-          <div class="evo-note" id="evNote">Laadt je auto nu slim via een andere app, zoals Tibber of Jedlix? Kies dan:
-            <ul style="margin:6px 0 0;padding-left:18px"><li><b>Koppelen</b>: Zonnestuur laadt. Zet slim laden in die andere app uit, anders sturen ze allebei.</li>
-            <li><b>Alleen meekijken</b>: die app blijft laden, Zonnestuur laat live zien wat er gebeurt en rekent uit wat hij zelf had gedaan.</li></ul>
-            <div class="ev-form" style="margin-top:10px"><label>Wie laadt nu?<select id="evWie"><option>Tibber</option><option>Jedlix</option><option>ANWB Slim Laden</option><option>Vattenfall</option><option>Eneco</option><option>Frank Energie</option><option>Zonneplan</option><option>NextEnergy</option><option>ENGIE</option><option>Andere app</option></select></label>
-              <button class="btn-line" id="evWatch">Alleen meekijken</button></div></div>
+          <div data-stap="2" hidden>
+            <div class="vt-velden" style="margin-top:14px"><label>Ma tot en met vr<input type="time" step="900" id="evWd" value="07:30"></label><label>Weekend<input type="time" step="900" id="evWe" value="09:00"></label></div>
+            <p class="evo-sub" style="margin-top:16px"><b>Hoe vol moet hij dan zijn?</b></p>
+            <div class="evo-pct" id="evPct" role="group" aria-label="Hoe vol"><button type="button" data-p="60">60%</button><button type="button" data-p="80" aria-pressed="true">80%<small>beste voor de accu</small></button><button type="button" data-p="100">100%</button></div>
+          </div>
+          <div data-stap="3" hidden>
+            <div class="evo-wie" role="radiogroup" aria-label="Wie regelt het laden?">
+              <label><input type="radio" name="evSt" value="zs" checked><span><b>Zonnestuur</b><small>Laadt in de goedkoopste uren<span class="metzon"> en op je zon</span>. Laat je het nu door een andere app doen? Zet slim laden daar dan uit.</small></span></label>
+              <label><input type="radio" name="evSt" value="ander"><span><b>Een andere app blijft het doen</b><small>Zonnestuur kijkt mee en laat zien wat het je kost, en wat hij zelf had gedaan.</small>
+                <select id="evWie" aria-label="Welke app"><option>Tibber</option><option>Zonneplan</option><option>Frank Energie</option><option>Jedlix</option><option>ANWB Slim Laden</option><option>Vattenfall</option><option>Eneco</option><option>Een andere app</option></select></span></label></div>
+          </div>
+          <div class="evo-knop"><button type="button" class="evc-lnk" id="evTerug" hidden>Terug</button><button type="button" class="evc-go" id="evVerder">Verder</button></div>
           <p class="small muted" id="evRes" role="status"></p>
         </div>
       </div>
@@ -2705,50 +2727,41 @@ function gewoonteBlok(g, week, knop) {
   return `<div class="evc-rit on"><div><b>${kop}</b><small>${sub}.</small></div>${actie}</div>`;
 }
 
-// ---- 0.120: vertrektijd vooraan. Het enige wat je hoeft te zeggen is wanneer je wegrijdt; de rest doet Zonnestuur.
-function vertrekBlok(d, car, tgt) {
-  const w = d.ready_week || {}, rt = (d.ready_times || [])[0] || "";
-  const wd = w["0"] || w["1"] || w["2"] || w["3"] || w["4"] || (Object.keys(w).length ? "" : rt) || "";
-  const we = w["5"] || w["6"] || (Object.keys(w).length ? "" : rt) || "";
-  const volgende = d.next_ready ? dagTijd(d.next_ready, (STATUS || {}).now) : "";
-  const kop = wd || we ? `Klaar ${esc(volgende)} op ${Math.round(tgt || car.target_pct || 80)}%` : "Wanneer rijd je weg?";
-  const uitleg = wd || we ? "Zonnestuur rekent uit hoeveel er nog bij moet en laadt in de goedkoopste uren of met zon, precies op tijd."
-    : "Vul in wanneer je meestal wegrijdt. Zonnestuur zorgt dat de auto dan vol genoeg is, in de goedkoopste uren.";
-  return `<div class="evc-vertrek">${window.zsProf ? zsProf({ grootte: 46 }) : ""}<div class="vt-tekst"><b>${kop}</b><small>${uitleg}</small>
-    <div class="vt-velden"><label>Doordeweeks<input type="time" step="900" data-vt="wd" value="${esc(wd)}"></label>
-    <label>Weekend<input type="time" step="900" data-vt="we" value="${esc(we)}"></label>
-    <button class="evc-go" data-vt-ok>Opslaan</button></div></div></div>`;
-}
-
 // Het laadbeeld (0.116): de accu groot, met wat erbij komt gearceerd en het doel als vlag
-function accuHtml(soc, doel, min, kmNu, laadt) {
+function accuHtml(soc, doel, min, kmNu, laadt, schuif) {
   if (soc == null) return "";
   const v = Math.max(0, Math.min(100, soc)), d = doel != null ? Math.max(0, Math.min(100, doel)) : null;
-  const bij = d != null && d > v + 1;
-  const kmDoel = bij && kmNu != null && v > 3 ? Math.round(kmNu * d / v) : null;
-  return `<div class="evc-accu${laadt ? " laadt" : ""}" role="img" aria-label="Accu ${Math.round(v)}%${d != null ? `, doel ${Math.round(d)}%` : ""}">
-    <div class="baan"><i class="vol" style="width:${v}%"></i>${bij ? `<i class="bij" style="left:${v}%;width:${d - v}%"></i>` : ""}
+  return `<div class="evc-accu${laadt ? " laadt" : ""}${schuif ? " schuif" : ""}" data-soc="${v}" data-km="${kmNu != null ? kmNu : ""}"><div class="baan" role="img" aria-label="Accu ${Math.round(v)}%${d != null ? `, doel ${Math.round(d)}%` : ""}"><i class="vol" style="width:${v}%"></i>${d != null ? `<i class="bij" style="left:${v}%;width:${Math.max(0, d - v)}%"></i>` : ""}
       ${min != null && min > 0 ? `<em style="left:${min}%" title="Altijd minstens ${min}%"></em>` : ""}${d != null ? `<b style="left:${d}%"></b>` : ""}</div>
-    <div class="voet"><span>${kmNu != null ? `± ${kmNu} km` : "nu"}</span>${d != null ? `<span class="doel" style="--x:${d}%">${bij ? `doel ${Math.round(d)}%${kmDoel ? ` · ± ${kmDoel} km` : ""}` : `doel ${Math.round(d)}% gehaald`}</span>` : ""}</div></div>`;
+    ${schuif && d != null ? `<input type="range" min="0" max="100" step="5" value="${Math.round(d)}" data-doel aria-label="Laden tot hoeveel procent">` : ""}
+    <div class="voet"><span>${min ? `minstens ${Math.round(min)}%` : kmNu != null ? `± ${kmNu} km` : "nu"}</span>${d != null ? `<span class="doel">${doelTekst(v, d, kmNu)}</span>` : ""}</div></div>`;
+}
+const doelTekst = (v, d, km) => d > v + 1 ? `tot ${Math.round(d)}%${km != null && km !== "" && v > 3 ? ` · ± ${Math.round(km * d / v)} km` : ""}` : `tot ${Math.round(d)}%: gehaald`;
+function doelTonen(el, d) {
+  const v = Number(el.dataset.soc), b = el.querySelector(".baan b"), bij = el.querySelector(".baan .bij"), t = el.querySelector(".doel");
+  if (b) b.style.left = d + "%";
+  if (bij) bij.style.width = Math.max(0, d - v) + "%";
+  if (t) t.textContent = doelTekst(v, d, el.dataset.km);
 }
 // Prijsstaafjes van nu tot de klaar-tijd, met de uren waarin geladen wordt gekleurd
-function laadStrook(nowD, end, starts, endT) {
+function laadStrook(nowD, end, starts, endT, zon) {
   const u0 = Math.floor(nowD / 3600e3) * 3600e3, n = Math.ceil((end - u0) / 3600e3);
   if (!(n >= 2 && n <= 40)) return "";
   const per = {};
   (PRICES && PRICES.slots || []).forEach((r) => { const u = Math.floor(r.ts / 3600) * 3600e3; (per[u] = per[u] || []).push(r.all_in); });
   ((PRICES && PRICES.verwachting && PRICES.verwachting.dagen) || []).forEach((dg) => (dg.uren || []).forEach((r) => { const u = r.ts * 1000; if (!per[u]) per[u] = [r.all_in]; }));
   const plan = new Set(starts.map((t) => Math.floor(t / 3600e3) * 3600e3));
-  const uren = []; for (let i = 0; i < n; i++) { const u = u0 + i * 3600e3, l = per[u]; uren.push({ u, p: l ? l.reduce((a, v) => a + v, 0) / l.length : null, laad: plan.has(u) }); }
+  const zonU = new Set((zon || []).map((i) => Math.floor(new Date(i) / 3600e3) * 3600e3));
+  const uren = []; for (let i = 0; i < n; i++) { const u = u0 + i * 3600e3, l = per[u]; uren.push({ u, p: l ? l.reduce((a, v) => a + v, 0) / l.length : null, laad: plan.has(u), zon: zonU.has(u) }); }
   const ps = uren.map((x) => x.p).filter((x) => x != null), lo = ps.length ? Math.min(...ps) : 0, hi = ps.length ? Math.max(...ps) : 0;
   const h = (p) => p == null || hi - lo < 0.005 ? 46 : 26 + 74 * (p - lo) / (hi - lo);
   const hh = (u) => String(new Date(u).getHours()).padStart(2, "0");
   const eerste = uren.find((x) => x.laad);
   const ticks = uren.map((x, i) => (i === 0 ? "nu" : new Date(x.u).getHours() % (n > 20 ? 6 : 3) === 0 ? hh(x.u) : ""));
   return `<div class="evc-strook" role="img" aria-label="Stroomprijs per uur tot ${esc(endT)}; in de gekleurde uren laadt de auto">
-    <div class="st-b">${uren.map((x) => `<i class="${x.laad ? "laad" : ""}" style="height:${h(x.p).toFixed(0)}%" title="${hh(x.u)}:00${x.p != null ? " · " + eur3(x.p) : ""}${x.laad ? " · laden" : ""}"></i>`).join("")}</div>
+    <div class="st-b">${uren.map((x) => `<i class="${x.zon ? "zon" : x.laad ? "laad" : ""}" style="height:${h(x.p).toFixed(0)}%" title="${hh(x.u)}:00${x.p != null ? " · " + eur3(x.p) : ""}${x.zon ? " · laden op eigen zon" : x.laad ? " · laden" : ""}"></i>`).join("")}</div>
     <div class="st-t">${ticks.map((t) => `<span>${t}</span>`).join("")}</div>
-    <div class="st-l"><span><i class="laad"></i>${eerste ? "laden" : "nog geen laaduren"}</span><span><i></i>${ps.length ? "stroomprijs per uur" : "prijs nog niet bekend"}</span><span class="st-k">klaar ${esc(endT)}</span></div></div>`;
+    <div class="st-l">${zonU.size ? `<span><i class="zon"></i>op je zon</span>` : ""}${!eerste || uren.some((x) => x.laad && !x.zon) ? `<span><i class="laad"></i>${eerste ? (zonU.size ? "goedkoop" : "laden") : "nog geen laaduren"}</span>` : ""}<span><i></i>${ps.length ? "stroomprijs per uur" : "prijs nog niet bekend"}</span><span class="st-k">klaar ${esc(endT)}</span></div></div>`;
 }
 // 0.122: wat de autotekening per onderdeel vertelt
 // Voortgang van de gastauto: hoeveel van de afgesproken kWh zit erin
@@ -2764,17 +2777,28 @@ function evBeeldInfo(d, car, soc, tgt, charging, plugged) {
     klaar: d.next_ready ? String(d.next_ready).slice(11, 16) : E.done_at || null, plan: E.plan || [], need_kwh: E.need_kwh,
     prijs: STATUS && STATUS.price_now, zon: /zon/.test(d.reason || "") };
 }
+// Meekijken met meer auto's aan één laadpaal: op Home één kaart, met de auto die eraan hangt (of het laatst laadde).
+function obsVoor(s) {
+  const alle = s.waarnemen || [];
+  if (VIEW !== "vandaag") return alle;
+  const per = new Map();
+  alle.forEach((w) => { const g = w.groep != null ? w.groep : w.id, o = per.get(g);
+    const score = (x) => ((x.herkend && x.herkend.deze) ? 1000 : 0) + (x.power_w > 300 ? 500 : 0) + (x.kwh || 0);
+    if (!o || score(w) > score(o)) per.set(g, w); });
+  return [...per.values()];
+}
 function obsCard(s, w) {
   // Zelfde laadkaart als wanneer Zonnestuur laadt (auto, kabel, oplichtend lampje), maar de leverancier stuurt.
-  // De foto wordt één keer getekend; de cijfers worden elke paar seconden bijgewerkt (obsFill), zonder knipperen.
+  // De tekening wordt één keer gemaakt; de cijfers worden elke paar seconden bijgewerkt (obsFill), zonder knipperen.
   const el = document.createElement("article");
   el.className = "card dev evcard is-ev";
   el.dataset.id = "obs-" + w.id;
-  el.innerHTML = `<div class="evc-stage" data-o="stage"><div class="evc-hero" data-o="hero"></div>
-    <div class="evc-pic" data-o="pic"></div>
-    <div data-o="bat"></div></div><div class="evc-story" data-o="story"></div>
-    <div class="evc-why">${esc(w.wie)} stuurt het laden; Zonnestuur kijkt alleen mee. <a href="laadtijdlijn?bron=ev:${encodeURIComponent(w.id)}">Laadbeurten</a> · <a href="vergelijk">Vergelijking</a></div>
-    ${gewoonteBlok(w.gewoonte, null, false)}`;
+  el.innerHTML = `<div class="evk"><div class="evc-stage" data-o="stage"><div class="evc-hero" data-o="hero"></div>
+    <div class="evc-pic" data-o="pic"></div><div data-o="bat"></div><div data-o="wie"></div></div>
+    <div class="evk-plan"><h3 class="evk-kop" data-o="kop"></h3><p class="evk-zin" data-o="zin"></p><div class="evc-story" data-o="story"></div>${VIEW === "vandaag" ? "" : gewoonteBlok(w.gewoonte, null, false)}</div>
+    ${VIEW === "vandaag" ? "" : `<div class="evk-rijen"><a class="evk-rij" href="laadtijdlijn?bron=ev:${encodeURIComponent(w.id)}"><span>Laadbeurten en kosten</span><em>bekijken</em></a>
+      <a class="evk-rij" href="vergelijk"><span>Wie laadt er voordeliger?</span><em>${esc(w.wie)} of Zonnestuur</em></a>
+      <a class="evk-rij" href="instellingen?onderdeel=obsCard"><span>Instellingen</span><em>${esc(w.wie)} stuurt</em></a></div>`}</div>`;
   obsFill(el, w);
   return el;
 }
@@ -2787,25 +2811,38 @@ function obsFill(el, w) {
     : w.plug === false ? "Stekker eruit" : `${wie} laadt nu niet`;
   const q = (a, b, c, cls) => `<div class="evc-q"><span>${a}</span><b>${esc(b)}</b><small class="${cls || ""}">${esc(c)}</small></div>`;
   const zs = w.zs || "Zonnestuur rekent elke nacht uit wat hij zelf had gedaan.";
-  el.querySelector('[data-o="hero"]').innerHTML = `<div class="evc-name">${esc(w.naam)}</div><div class="evc-sub"><i></i>${st}</div>
-    <div class="evc-soc">${w.soc != null ? Math.round(w.soc) + "%" : laadt ? nl(pw / 1000, 1) + "<small>kW</small>" : "–"}${w.soc != null ? `<small>accu</small>` : ""}</div>`;
+  const zet = (n, h) => { const x = el.querySelector(`[data-o="${n}"]`); if (x && x._h !== h) { x._h = h; x.innerHTML = h; } };
+  zet("hero", `<div class="evc-name">${esc(w.naam)}</div><div class="evc-sub"><i></i>${st}</div>
+    <div class="evc-soc">${w.soc != null ? Math.round(w.soc) + "%" : laadt ? nl(pw / 1000, 1) + "<small>kW</small>" : "–"}${w.soc != null ? `<small>${w.bereik_km != null ? `± ${w.bereik_km} km` : "accu"}</small>` : ""}</div>`);
+  const alle = (STATUS && STATUS.waarnemen) || [], nr = Math.max(0, alle.findIndex((x) => x.id === w.id));
   const pic = el.querySelector('[data-o="pic"]');
   pic.className = "evc-pic " + (laadt ? "laadt" : erin ? "erin" : "los");
-  const ai = { naam: w.naam, soc: w.soc, km: w.bereik_km, laadt, erin, kw: pw / 1000, klaar: w.klaar, wie: w.wie, prijs: w.prijs_nu, zon: w.zon };
+  const ai = { naam: w.naam, soc: w.soc, km: w.bereik_km, laadt, erin, kw: pw / 1000, klaar: w.klaar, wie: w.wie, prijs: w.prijs_nu, zon: w.zon, vorm: autoVorm(w.model, w.naam), kleur: autoKleur({}, nr) };
   const sl = [laadt, erin, w.soc != null ? Math.round(w.soc) : "", w.zon, Math.round(pw / 500)].join("|");
   if (pic._sl !== sl) {
     pic._sl = sl;
-    pic.innerHTML = window.zsBeeld ? zsBeeld.autoHtml(ai, { hint: VIEW !== "vandaag" }) : '<img src="img/auto.webp" alt="" width="1200" height="480" decoding="async">';
+    pic.innerHTML = window.zsBeeld ? zsBeeld.autoHtml(ai, { hint: false }) : '<img src="img/auto.webp" alt="" width="1200" height="480" decoding="async">';
     if (window.zsBeeld) zsBeeld.bindAuto(pic, ai);
   }
   el.querySelector('[data-o="stage"]').className = "evc-stage " + (laadt ? "laadt" : erin ? "erin" : "los");
-  el.querySelector('[data-o="bat"]').innerHTML = accuHtml(w.soc, null, null, w.bereik_km, laadt)
+  zet("bat", accuHtml(w.soc, null, null, null, laadt)
     + (w.soc != null && w.soc_geschat ? `<div class="evc-noot">Schatting: ${oudTekst(w.soc_oud_u)} geleden gaf de auto ${nl(w.soc_gemeten)}% door. Wat er sindsdien geladen is, telt Zonnestuur erbij.</div>`
-      : w.soc != null && w.soc_oud_u >= 12 ? `<div class="evc-noot">Dit percentage is ${oudTekst(w.soc_oud_u)} oud. Open de app van je auto om het te verversen.</div>` : "");
-  el.querySelector('[data-o="story"]').innerHTML =
-    q("Nu", laadt ? `${nl(pw / 1000, 1)} kW` : "Niet aan het laden", `via ${w.wie} · stroom nu ${eur3(w.prijs_nu)} per kWh`)
-    + q("Sinds 12:00", `${nl(w.kwh, 1)} kWh`, w.kwh > 0.05 ? `± ${eur(w.kosten)} · klaar om ${w.klaar}` : `nog niets geladen · klaar om ${w.klaar}`)
-    + q("Zonnestuur", w.zon ? "Zou nu laden" : laadt && /wachten/.test(zs) ? "Zou wachten" : laadt ? "Zou ook laden" : "Kijkt mee", zs, /Goed moment|Zon over/.test(zs) ? "goed" : "");
+      : w.soc != null && w.soc_oud_u >= 12 ? `<div class="evc-noot">Dit percentage is ${oudTekst(w.soc_oud_u)} oud. Open de app van je auto om het te verversen.</div>` : ""));
+  // welke auto hangt eraan
+  const H = w.herkend, buren = alle.filter((x) => x.groep === w.groep);
+  zet("wie", H && H.vraag ? `<div class="evk-vraag" role="group" aria-label="Welke auto laadt er?"><b>Welke auto laadt er?</b><small>Zonnestuur ziet het deze keer niet zeker. Tik op de goede auto, dan onthoudt hij hoe die laadt.</small>
+      <div class="evk-autos">${H.autos.map((a) => `<button type="button" data-wie="${esc(a.id)}"><span>${esc(a.naam)}</span></button>`).join("")}<button type="button" data-wie="gast"><span>Andere auto</span></button></div></div>`
+    : buren.length > 1 ? `<div class="evk-wie"><div class="ev-cars">${buren.map((x) => `<a class="ev-car ${x.id === w.id ? "on" : ""}" href="apparaat?id=obs-${encodeURIComponent(x.id)}">${esc(x.naam)}<small>${x.soc != null ? Math.round(x.soc) + "%" : "?"}</small></a>`).join("")}</div>${H && H.deze && (H.redenen || []).length ? `<small>${esc(`Herkend: ${H.redenen.slice(0, 2).join(" en ")}.`)} <button type="button" class="evc-lnk" data-klopt-niet>Klopt niet</button></small>` : ""}</div>` : "");
+  const stuur = async (auto) => { const r = await api("api/wie-laadt", { method: "POST", body: JSON.stringify({ paal: H.paal, auto }) }).catch((e) => ({ ok: false, error: e.message })); if (!r.ok) alert(r.error); refresh(); };
+  el.querySelectorAll("[data-wie]").forEach((b) => (b.onclick = () => stuur(b.dataset.wie)));
+  el.querySelectorAll("[data-klopt-niet]").forEach((b) => (b.onclick = () => { const x = b.closest("[data-o]"); x._h = "";
+    x.innerHTML = `<div class="evk-vraag"><b>Welke auto is het dan?</b><div class="evk-autos">${H.autos.map((a) => `<button type="button" data-wie="${esc(a.id)}"><span>${esc(a.naam)}</span></button>`).join("")}<button type="button" data-wie="gast"><span>Andere auto</span></button></div></div>`;
+    x.querySelectorAll("[data-wie]").forEach((k) => (k.onclick = () => stuur(k.dataset.wie))); }));
+  const goed = /Goed moment|Zon over/.test(zs);
+  zet("kop", laadt ? `${wie} laadt nu` : `${wie} regelt het laden`);
+  zet("zin", esc(zs));
+  zet("story", q("Geladen", `${nl(w.kwh, 1)} kWh`, `sinds ${w.klaar}`) + q("Kost", w.kwh > 0.05 ? `± ${eur(w.kosten)}` : "€ 0", w.kwh > 0.05 ? `${nl(w.kosten / w.kwh * 100, 0)} ct per kWh` : "nog niets")
+    + q("Stroom nu", `${nl(w.prijs_nu * 100, 0)} ct`, goed ? "goed moment" : "per kWh", goed ? "goed" : ""));
 }
 // Knop 'Opnieuw verbinden': het apparaat nu uitlezen en in gewone taal laten zien hoe het gaat
 function verbindKnop(el, sel, pad) {
@@ -3458,14 +3495,14 @@ function renderDevices(s) {
   // Alleen opnieuw tekenen als er echt iets veranderd is, en dan zonder de 'verschijn'-animatie:
   // anders lijkt het alsof de pagina elke paar seconden opnieuw laadt.
   if (VIEW === "vandaag" && wrap.childElementCount) kortTekenen(wrap);
-  for (const w of s.waarnemen || []) { const oc = wrap.querySelector(`[data-id="obs-${CSS.escape(w.id)}"]`); if (oc) obsFill(oc, w); }
-  const sig = JSON.stringify([s.devices, s.batteries, (s.waarnemen || []).map((w) => w.id), s.has_panels, s.contract, PRICES ? (PRICES.slots || []).length : 0, Object.keys(PROGS).map((k) => [k, (PROGS[k].programs || []).length, PROGS[k].selected])]);
+  for (const w of obsVoor(s)) { const oc = wrap.querySelector(`[data-id="obs-${CSS.escape(w.id)}"]`); if (oc) obsFill(oc, w); }
+  const sig = JSON.stringify([s.devices, s.batteries, obsVoor(s).map((w) => w.id), s.has_panels, s.contract, PRICES ? (PRICES.slots || []).length : 0, Object.keys(PROGS).map((k) => [k, (PROGS[k].programs || []).length, PROGS[k].selected])]);
   if (sig === wrap.dataset.sig) return;
   const again = wrap.dataset.sig !== undefined;
   wrap.dataset.sig = sig;
   const now = new Date(s.now);
   $("devices").closest("section").hidden = !s.devices.length && !(s.batteries || []).length && !(s.waarnemen || []).length;
-  const openEv = new Set([...wrap.querySelectorAll("details.ev-edit[open]")].map((x) => x.closest("article").dataset.id));
+  const openD = new Map([...wrap.querySelectorAll("details[data-d]")].map((x) => [x.closest("article").dataset.id + "|" + x.dataset.d, x.open]));
   // De autofoto's bewaren: opnieuw laden en decoderen bij elke ververs-ronde laat ze even wit knipperen.
   const oudeFoto = new Map([...wrap.querySelectorAll(".evc-pic img")].map((i) => [i.closest("article").dataset.id, i]));
   wrap.innerHTML = "";
@@ -3546,7 +3583,7 @@ function renderDevices(s) {
       refresh();
     }));
     el.dataset.id = d.id;
-    if (openEv.has(d.id)) { const dt = el.querySelector("details.ev-edit"); if (dt) dt.open = true; }
+    el.querySelectorAll("details[data-d]").forEach((x) => { const o = openD.get(d.id + "|" + x.dataset.d); if (o != null) x.open = o; });
     if (d.ev) bindEv(el, d);
     if (d.driver === "ha_start_button") bindProg(el, d);
     if (VIEW === "vandaag") beeldBinden(el, d);
@@ -3563,7 +3600,7 @@ function renderDevices(s) {
     wrap.appendChild(el);
   } catch (e) { console.error("apparaat", d.id, e); zsFout(e, "apparaatkaart\n" + (e.stack || "")); } }
   for (const b of s.batteries || []) { const bc = batteryCard(s, b); if (again) bc.classList.add("again"); wrap.appendChild(bc); }
-  for (const w of s.waarnemen || []) { try { const oc = obsCard(s, w); if (again) oc.classList.add("again"); wrap.appendChild(oc); } catch (e) { zsFout(e, "meekijkkaart"); } }
+  for (const w of obsVoor(s)) { try { const oc = obsCard(s, w); if (again) oc.classList.add("again"); wrap.appendChild(oc); } catch (e) { zsFout(e, "meekijkkaart"); } }
   wrap.querySelectorAll(".evc-pic img").forEach((i) => { const o = oudeFoto.get(i.closest("article").dataset.id); if (o && o.complete) i.replaceWith(o); });
   if (VIEW === "apparaat") apparaatAlleen(s, wrap);
   rijen(wrap);
@@ -3602,43 +3639,16 @@ function bindProg(el, d) {
 
 // ---------- auto laden: auto's aan de laadpaal ----------
 const evPost = (id, body) => api(`api/device/${encodeURIComponent(id)}/ev`, { method: "POST", body: JSON.stringify(body) });
-// De laadkaart: laadpaal, kabel en auto. Stekker erin: kabel en lichtpuntjes gloeien; tijdens het laden lopen
-// de puntjes naar de auto en vult de accuband zich (doel en minimum als streepjes).
-function evViz(soc, car, E, plugged, charging) {
-  // Lijntekening: één dunne lijn, geen vlakken. Kabel en accustreep zijn de enige kleur.
-  const x0 = 160, w = 96, f = Math.max(0, Math.min(100, soc ?? 0)) / 100, tgt = E.target ?? car.target_pct;
-  const cable = plugged ? "M34 90 C34 124 74 128 94 114 S114 92 119 86" : "M34 90 C34 116 46 122 58 118";
-  const plug = plugged ? "" : `<path class="ln" d="M58 113.5 h9 a3.5 3.5 0 0 1 3.5 3.5 v3 a3.5 3.5 0 0 1 -3.5 3.5 h-9 z M70.5 116 h6 M70.5 121 h6"/>`;
-  const mx = (x0 + w * car.min_pct / 100).toFixed(1), tx = (x0 + w * tgt / 100).toFixed(1);
-  return `<div class="evviz lineart ${plugged ? "plugged" : ""} ${charging ? "charging" : ""}" role="img" aria-label="${esc(car.name)}: ${soc != null ? Math.round(soc) + "%" : "onbekend"}, ${plugged ? "stekker erin" : "stekker eruit"}${charging ? ", laadt" : ""}">
-    <svg viewBox="0 0 360 140">
-      <path class="ln ground" d="M8 127.5 H352"/>
-      <path class="ln" d="M24 34 h20 a10 10 0 0 1 10 10 v36 a10 10 0 0 1 -10 10 h-20 a10 10 0 0 1 -10 -10 v-36 a10 10 0 0 1 10 -10 z M26 44 h16"/>
-      <circle class="led" cx="34" cy="62" r="2.6"/>
-      <path class="cable" d="${cable}"/><path class="dots" d="${cable}"/>${plug}
-      <path class="ln" d="M108 108 C100 108 97 104 97 98 L97 88 C97 82 100 79 106 77 L118 74 C130 62 146 52 166 48 C190 43 218 42 236 44 C252 46 266 56 280 64 C300 66 321 69 332 74 C338 77 341 82 341 90 L341 100 C341 105 338 108 333 108 L304 108 A22 22 0 0 0 260 108 L152 108 A22 22 0 0 0 108 108 Z"/>
-      <path class="ln thin" d="M148 64 C158 55.5 177 50.5 200 49.5 L237 50 C249 52 259 57.5 267 64 Z M204 49.8 L202 64"/>
-      <path class="ln thin" d="M201 67 C203 82 203 95 201 107 M150 67 L147 103 M120 76 C170 72 260 70 330 75"/>
-      <path class="ln thin" d="M180 72 h9 M228 72 h9"/>
-      <path class="hl" d="M323 74 C331 74.5 336 77 339 81"/><path class="tl" d="M99 82 L109 80"/>
-      <circle class="ln" cx="130" cy="108" r="18.5"/><circle class="ln thin" cx="130" cy="108" r="8"/><circle class="hub" cx="130" cy="108" r="1.8"/>
-      <circle class="ln" cx="282" cy="108" r="18.5"/><circle class="ln thin" cx="282" cy="108" r="8"/><circle class="hub" cx="282" cy="108" r="1.8"/>
-      <circle class="halo" cx="119" cy="86" r="4"/><circle class="port" cx="119" cy="86" r="3.4"/>
-      <path class="socbg" d="M${x0} 101 H${x0 + w}"/>
-      ${soc != null ? `<path class="socln" d="M${x0} 101 H${(x0 + w * f).toFixed(1)}"/>
-      <path class="mk minm" d="M${mx} 98 V104"/><path class="mk tgt" d="M${tx} 97 V105"/>` : ""}
-    </svg></div>`;
-}
-// Auto zonder app (zoals een Seat Mii): zelf invullen hoe vol hij is; wat er geladen wordt telt Zonnestuur erbij op.
 function socHand(car) {
   if (!car.handmatig && car.soc != null) return "";
-  const oud = car.stale_days != null && car.stale_days >= 1, open = car.soc == null || oud;
+  const oud = car.stale_days != null && car.stale_days >= 1, open = oud;
   const v = Math.round(car.soc ?? 50);
-  const kop = car.soc == null ? `Hoe vol is de ${esc(car.name)} nu?` : `Klopt ${Math.round(car.soc)}% nog?${oud ? ` <span class="muted">(${Math.round(car.stale_days)} ${Math.round(car.stale_days) === 1 ? "dag" : "dagen"} geleden ingevuld)</span>` : ""}`;
-  return `<details class="evc-hand" ${open ? "open" : ""}><summary>${kop}</summary>
-    <div class="hand-in"><input type="range" min="0" max="100" step="1" value="${v}" data-soc-range aria-label="Laadniveau in procent"><b class="num" data-soc-v>${v}%</b>
-      <button class="evc-go" data-soc-ok="${esc(car.id)}">Opslaan</button></div>
-    <p class="small muted" style="margin:6px 0 0">Kijk op het dashboard van de auto. Wat Zonnestuur daarna laadt, telt hij er zelf bij op.</p></details>`;
+  const vul = `<div class="hand-in"><input type="range" min="0" max="100" step="1" value="${v}" data-soc-range aria-label="Laadniveau in procent"><b class="num" data-soc-v>${v}%</b>
+      <button type="button" class="evc-go" data-soc-ok="${esc(car.id)}">Opslaan</button></div>
+    <p class="small muted" style="margin:6px 0 0">Kijk op het dashboard van de auto. Wat Zonnestuur daarna laadt, telt hij er zelf bij op.</p>`;
+  if (car.soc == null) return `<div class="evc-hand">${vul}</div>`;
+  const kop = `Klopt ${Math.round(car.soc)}% nog?${oud ? ` <span class="muted">(${Math.round(car.stale_days)} ${Math.round(car.stale_days) === 1 ? "dag" : "dagen"} geleden ingevuld)</span>` : ""}`;
+  return `<details class="evc-hand" data-d="soc" ${open ? "open" : ""}><summary>${kop}</summary>${vul}</details>`;
 }
 // Gevonden in huis en nog één stap nodig? Eén kaart die naar de pagina Apparaten wijst (elke 10 minuten bijgewerkt).
 let HS_AT = 0;
@@ -3811,64 +3821,13 @@ async function geleerdKaart() {
     + (it.length > eerst ? `<details style="grid-column:1/-1"><summary>Nog ${it.length - eerst} ${it.length - eerst === 1 ? "ding" : "dingen"} die Zonnestuur leerde</summary><div class="gl">${it.slice(eerst).map(blok).join("")}</div></details>` : "");
   $("glNote").innerHTML = `Geleerd uit ${st.dagen} dagen meterdata. Alles blijft in je eigen huis. Hoe langer Zonnestuur meekijkt, hoe beter het klopt. <a href="brein">Alles wat Zonnestuur weet</a>`;
 }
+// Laadpaal zonder auto: één vraag, met de gevonden auto's als knoppen
 function evPanel(d) {
   const E = d.ev;
-  if (!E.cars.length) {
-    const hand = `<details class="ev-hand"><summary>Auto zonder app toevoegen</summary><div class="ev-found">Voeg hem toe en vul zelf in hoe vol hij is.
-      <span class="hand-add"><select data-evhand-model aria-label="Model">${(MODELS.length ? MODELS : [{ key: "other", name: "Ander model" }]).map((m) => `<option value="${m.key}">${esc(m.name)}</option>`).join("")}</select>
-      <button class="btn-line" data-evhand>Auto toevoegen</button></span></div></details>`;
-    return `<div class="evp">${E.found.length ? `<div class="ev-found"><span>Gevonden: <b>${E.found.map((f) => esc(f.name)).join(" en ")}</b>.
-      Koppel ${E.found.length > 1 ? "ze" : "hem"}, dan laadt Zonnestuur precies tot het percentage dat je wilt.
-      <button class="btn-line on-sun" data-evadd="${esc(E.found.map((f) => f.id).join(","))}">Koppelen</button></div>` : ""}${hand}</div>`;
-  }
-  const car = E.cars.find((c) => c.id === E.active) || E.cars[0];
-  const soc = car.soc;
-  const chips = E.cars.length > 1 ? `<div class="ev-cars" role="group" aria-label="Welke auto hangt aan de lader?">${E.cars.map((c) =>
-    `<button class="ev-car ${c.id === car.id ? "on" : ""}" data-evcar="${esc(c.id)}">${esc(c.name)}<small>${c.soc != null ? Math.round(c.soc) + "%" : "?"}</small></button>`).join("")}</div>
-` : "";
-  const bar = soc != null ? `<div class="ev-bar" role="img" aria-label="Accu ${Math.round(soc)}%, doel ${car.target_pct}%"><span class="fill" style="width:${soc}%"></span>
-    <span class="min" style="left:${car.min_pct}%" title="Minimum ${car.min_pct}%"></span><span class="tgt" style="left:${E.target ?? car.target_pct}%" title="Doel"></span></div>` : "";
-  let big = soc != null ? `<b class="num">${Math.round(soc)}%</b><span>${esc(car.name)}${car.range_km != null ? ` · ± ${car.range_km} km` : ""}</span>` : `<span>Accupercentage van ${esc(car.name)} onbekend</span>`;
-  let plan = "";
-  if (soc != null && E.need_min > 0) {
-    plan = `<b>${nl(E.need_kwh, 1)} kWh</b> tot ${Math.round(E.target)}% · ${hm(E.need_min)} op ${nl(E.kw, 1)} kW`;
-    if (E.mode === "vol") plan += `<br><b>Laadt nu meteen vol</b>`;
-    else if (E.short) plan += `<br>Om ${E.short.ready} ± <b>${E.short.pct}%</b>: laadt nu door`;
-    else if (E.plan) plan += `<br>Gepland <b>${E.plan[0]}–${E.done_at}</b> · <b>${eur(E.cost)}</b>${E.cost_direct > E.cost + 0.05 ? ` <span class="save-t">${eur(E.cost_direct - E.cost)} goedkoper dan meteen</span>` : ""}`;
-  } else if (soc != null && E.need_min == null && soc < (E.target ?? car.target_pct) - 0.5) plan = "Hangt hij aan de lader, dan kiest Zonnestuur de beste uren.";
-  else if (soc != null) plan = `Doel van ${Math.round(E.target ?? car.target_pct)}% gehaald. ${car.car_limit && car.car_limit < car.target_pct ? `De auto zelf stopt bij ${car.car_limit}%.` : ""}`;
-  const warn = [];
-  if (!car.handmatig && car.stale_days != null && car.stale_days >= 2) warn.push(`Het percentage van de ${esc(car.name)} is ${Math.round(car.stale_days)} dagen oud.`);
-  if (car.conn === false) warn.push(`Er is nu geen verbinding met de ${esc(car.name)}. Zit de auto in de Tibber- of autofabrikant-app nog gekoppeld? Tot die tijd rekent Zonnestuur met het laatst bekende percentage en wat er sindsdien geladen is.`);
-  const mp = E.max_price;
-  const priceOpts = [0, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40].map((v) => `<option value="${v}" ${Math.abs(v - mp) < 0.001 ? "selected" : ""}>${v ? "max " + eur(v) : "geen max."}</option>`).join("");
-  const ready = eersteKlaar(d) || "geen";
-  const plugged = car.plug === true || (car.plug == null && d.on), charging = d.on && (d.power_w || 0) > 50;
-  const st = charging ? `Laadt · ${nl((d.power_w || 0) / 1000, 1)} kW` : plugged ? "Stekker erin" : car.plug === false ? "Stekker eruit" : "Wacht";
-  return `<div class="evp">
-    ${chips}
-    ${evViz(soc, car, E, plugged, charging)}
-    <div class="evstate"><span class="pct num">${soc != null ? Math.round(soc) + "%" : "–"}<small>${esc(car.name)}${car.range_km != null ? ` · ${car.range_km} km` : ""}</small></span>
-      <span class="st ${plugged ? "plugged" : ""}"><i></i>${st}</span></div>
-    ${socHand(car)}
-    ${plan ? `<div class="ev-plan">${plan}</div>` : ""}
-    ${warn.length ? `<div class="ev-warn">${warn.join(" ")}</div>` : ""}
-    <div class="ev-ctl">
-      <div class="ready-row"><span>Vol om</span><button data-rd="-30" aria-label="Eerder">−</button><b class="num">${esc(ready)}</b><button data-rd="30" aria-label="Later">+</button></div>
-      <div class="ready-row"><span>Laden tot</span><button data-evt="-10" aria-label="Minder">−</button><b class="num">${car.target_pct}%</b><button data-evt="10" aria-label="Meer">+</button></div>
-      <div class="ready-row"><span>Altijd minstens</span><button data-evm="-10" aria-label="Minder">−</button><b class="num">${car.min_pct}%</b><button data-evm="10" aria-label="Meer">+</button></div>
-      <label class="ready-row"><span>Prijs</span><select data-evprice aria-label="Maximumprijs per kWh">${priceOpts}</select></label>
-    </div>
-    <details class="ev-edit"><summary>Gegevens van de ${esc(car.name)}</summary>
-      <div class="grid">
-        <label>Model<select data-evf="model">${(MODELS.length ? MODELS : [{ key: car.model, name: car.model_name }]).map((m) => `<option value="${m.key}" ${m.key === car.model ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select></label>
-        <label>Lader in de auto<select data-evf="ac">${AC_OPTIONS.map(([k, p]) => `<option value="${k}|${p}" ${Math.abs(k - car.ac_kw) < 0.01 && p === car.ac_phases ? "selected" : ""}>${nl(k, 1)} kW (${p} ${p === 1 ? "fase" : "fasen"})</option>`).join("")}</select></label>
-        <label>Bruikbare accu (kWh)<input data-evf="battery_kwh" type="number" min="5" max="200" step="0.1" value="${car.battery_kwh}"></label>
-      </div>
-      <p class="small muted" style="margin:8px 0 0">Laadt aan deze laadpaal met maximaal ${nl(car.kw, 1)} kW. ${E.cars.length > 1 ? `<button class="btn-line" data-evrm="${esc(car.id)}" style="margin-left:6px">${esc(car.name)} ontkoppelen</button>` : ""}</p>
-    </details>
-    ${E.found.length ? `<div class="ev-found">Ook gevonden: <b>${E.found.map((f) => esc(f.name)).join(", ")}</b> <button class="btn-line" data-evadd="${esc(E.found.map((f) => f.id).join(","))}">Toevoegen</button></div>` : ""}
-  </div>`;
+  return `<div class="evp evk-leeg"><b>Welke auto laadt hier?</b><small>Dan weet Zonnestuur hoeveel er in past en wanneer hij vol genoeg is.</small>
+    ${E.found.length ? `<div class="evk-autos">${E.found.map((f) => `<button type="button" data-evadd="${esc(f.id)}"><span>${esc(f.name)}</span><small>${f.soc != null ? Math.round(f.soc) + "%" : "gevonden"}</small></button>`).join("")}</div>
+    ${E.found.length > 1 ? `<button type="button" class="btn-line" data-evadd="${esc(E.found.map((f) => f.id).join(","))}">Allemaal toevoegen</button>` : ""}` : ""}
+    <div class="ev-hand"><small>${E.found.length ? "Staat hij er niet bij?" : "Kies je model. Je vult zelf in hoe vol hij is."}</small>${autoErbij()}</div></div>`;
 }
 
 // De laadkaart: binnen twee seconden zien welke auto, wanneer klaar, wanneer hij laadt, wat het kost, en starten.
@@ -3888,173 +3847,227 @@ function dagTijd(iso, now) {
   if (dd === 1) return "morgen " + hm;
   return t.toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" }) + " " + hm;
 }
+// ---------- 0.137 de laadkaart ----------
+// Volgorde: hoe staat de auto erbij, wat gaat er gebeuren, jouw drie knoppen, en pas daaronder wat je zelden nodig hebt.
+function autoVorm(model, naam) {
+  const m = String(model || "") + " " + String(naam || "").toLowerCase();
+  if (/mii|eup|e-up|citigo|500e|fiat|spring|bmw_i3|mini|renault_5|zoe|leaf|e208|208|corsa|c3/.test(m)) return "klein";
+  if (/id4|elroq|q4|etron|2008|3008|tesla_my|model y|niro|kona|ev3|ev9|ariya|ex30|ex40|xc40|eqa|eqb|ix1|atto|megane|scenic|c4|enyaq|aygo|puma|explorer/.test(m)) return "hoog";
+  return "";
+}
+const AUTO_KLEUREN = ["wit", "blauw", "rood", "antraciet", "groen", "zilver"];
+const autoKleur = (c, n) => c.kleur || AUTO_KLEUREN[n % AUTO_KLEUREN.length];
+const zinKop = (t) => t ? t[0].toUpperCase() + t.slice(1) : t;
+// Welke auto hangt eraan? Eén regel met de reden, of (als het niet zeker is) één vraag.
+function wieBlok(E, car) {
+  const H = E.herkend, meer = E.cars.length > 1;
+  const kies = (kop, uitleg, rij) => `<div class="evk-vraag" role="group" aria-label="${kop}"><b>${kop}</b><small>${uitleg}</small><div class="evk-autos">
+    ${rij.map((c) => `<button type="button" data-evcar="${esc(c.id)}"><span>${esc(c.name)}</span><small>${c.soc != null ? Math.round(c.soc) + "%" : "kies"}</small></button>`).join("")}
+    <button type="button" class="gast" data-gastauto><span>Andere auto</span><small>van bezoek</small></button></div></div>`;
+  if (H && H.vraag) {
+    const rij = (H.volgorde || []).map((id) => E.cars.find((c) => c.id === id)).filter(Boolean);
+    return H.stand === "gast" ? kies("Is dit jouw auto?", `Hij laadt anders dan je gewend bent${H.fasen ? ` (op ${H.fasen} ${H.fasen === 1 ? "fase" : "fasen"})` : ""}. Tik op je auto, of op 'Andere auto'.`, rij)
+      : kies("Welke auto hangt eraan?", "Zonnestuur ziet het nog niet zeker. Tik op de goede auto, dan onthoudt hij hoe die laadt.", rij);
+  }
+  if (!meer) return "";
+  const r = E.chosen_by === "jij" ? "Dat gaf je zelf aan." : H && H.bezig ? "Zonnestuur laadt heel even om te zien welke auto dit is."
+    : H && H.redenen && H.redenen.length && H.wie === car.name ? `Herkend: ${H.redenen.slice(0, 2).join(" en ")}.` : car.plug === false ? "" : E.chosen_by === "stekker" ? "De auto geeft zelf door dat de stekker erin zit." : "Zodra hij laadt, ziet Zonnestuur welke auto het is.";
+  return `<div class="evk-wie"><div class="ev-cars" role="group" aria-label="Welke auto hangt aan de lader?">${E.cars.map((c) =>
+    `<button type="button" class="ev-car ${c.id === car.id ? "on" : ""}" aria-pressed="${c.id === car.id}" data-evcar="${esc(c.id)}">${esc(c.name)}<small>${c.soc != null ? Math.round(c.soc) + "%" : "?"}</small></button>`).join("")}</div>${r ? `<small>${esc(r)}</small>` : ""}</div>`;
+}
+function vertrekVelden(d) {
+  const w = d.ready_week || {}, rt = (d.ready_times || [])[0] || "", leeg = !Object.keys(w).length;
+  return { wd: w["0"] || w["1"] || w["2"] || w["3"] || w["4"] || (leeg ? rt : "") || "", we: w["5"] || w["6"] || (leeg ? rt : "") || "" };
+}
+function vertrekBlok(d) {
+  const { wd, we } = vertrekVelden(d);
+  return `<div class="vt-velden"><label>Ma tot en met vr<input type="time" step="900" data-vt="wd" value="${esc(wd)}"></label>
+    <label>Weekend<input type="time" step="900" data-vt="we" value="${esc(we)}"></label>
+    <button type="button" class="evc-go" data-vt-ok>Opslaan</button></div>`;
+}
+const evkRij = (sleutel, kop, waarde, inhoud, open) => `<details class="evk-rij" data-d="${sleutel}"${open ? " open" : ""}><summary><span>${kop}</span><em>${waarde}</em></summary><div class="in">${inhoud}</div></details>`;
 function evCard(s, d) {
   const E = d.ev, G = E.gast || null, eigen = E.cars.find((c) => c.id === E.active) || E.cars[0];
   // gastauto: die hangt nu aan de lader, dus die staat bovenaan (niet je eigen auto)
-  const car = G ? { id: "gast", name: "Gastauto", soc: null, target_pct: null, range_km: null, plug: eigen.plug, kw: eigen.kw, min_pct: null, handmatig: false, gast: true } : eigen;
+  const car = G ? { id: "gast", name: "Gastauto", soc: null, target_pct: null, range_km: null, plug: eigen.plug, kw: eigen.kw, min_pct: null, handmatig: false, gast: true, kleur: "zilver" } : eigen;
   const gPct = G && G.kwh > 0 ? Math.max(0, Math.min(100, G.geladen / G.kwh * 100)) : null;
-  const vt = E.vertrek || null;
+  const vt = E.vertrek || null, thuis = VIEW === "vandaag";
   const soc = car.soc, tgt = G ? 100 : Math.round(E.target ?? ((vt && vt.pct) || car.target_pct));
-  const plugged = car.plug === true || (car.plug == null && d.on), charging = d.on && (d.power_w || 0) > 50;
+  const charging = d.on && (d.power_w || 0) > 50, plugged = charging || car.plug === true || (car.plug == null && (d.on || !!E.herkend));
   const ready = G && G.klaar ? dagTijd(G.klaar, s.now) : vt ? dagTijd(vt.at, s.now) : eersteKlaar(d, s.now);
   const reached = G ? !(E.need_min > 0) : soc != null && (E.need_min != null ? !(E.need_min > 0) : soc >= tgt - 0.5);
-  const wacht = !G && !reached && E.need_min == null && soc != null;          // nog niet gezien aan de lader: er is nog geen plan
-  const st = charging ? `Laadt nu met ${nl((d.power_w || 0) / 1000, 1)} kW` : plugged ? "Stekker erin" : car.plug === false ? "Stekker eruit" : "Wacht op de auto";
-  const chips = E.cars.length > 1 ? `<div class="ev-cars" role="group" aria-label="Welke auto hangt aan de lader?">${E.cars.map((c) =>
-    `<button class="ev-car ${c.id === car.id ? "on" : ""}" data-evcar="${esc(c.id)}">${esc(c.name)}<small>${c.soc != null ? Math.round(c.soc) + "%" : "?"}</small></button>`).join("")}</div>` : "";
-  // 1. klaar om
-  let q1;
-  if (G) q1 = reached ? ["Klaar", "Al klaar", `${nl(G.kwh, 0)} kWh geladen`] : ["Klaar om", G.klaar ? dagTijd(G.klaar, s.now) : E.done_at || "binnen een dag", `${nl(G.kwh, 0)} kWh voor de gast`];
-  else if (reached) q1 = ["Klaar", "Al klaar", `${Math.round(soc)}%${car.range_km != null ? ` · ± ${car.range_km} km` : ""}`];
-  else if (E.short) q1 = ["Klaar om", E.short.ready, `± ${E.short.pct}%: meer past er niet in`];
-  else if (E.mode === "vol") { const t = new Date(Date.now() + (E.need_min || 0) * 60e3);
-    q1 = ["Vol om", E.need_min ? t.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }) : "zo snel mogelijk", `${tgt}%`]; }
-  else q1 = ["Klaar om", ready || E.done_at || "–", `${tgt}%${car.range_km != null && soc ? ` · ± ${Math.round(car.range_km * tgt / Math.max(1, soc))} km` : ""}`];
-  // 2. wanneer laden
-  let q2;
-  if (reached) q2 = ["Laden", "Niet nodig", G ? "de gastauto heeft zijn kWh" : `doel van ${tgt}% gehaald`];
-  else if (charging) q2 = ["Laden", "Nu", `${nl(E.need_kwh || 0, 1)} kWh te gaan · ${hm(E.need_min || 0)}`];
-  else if (!plugged && car.plug === false) q2 = ["Laden", "Steek de stekker erin", `dan laadt hij ${nl(E.need_kwh || 0, 1)} kWh in de goedkope uren`];
-  else if (E.mode === "vol") q2 = ["Laden", "Nu meteen", `${nl(E.need_kwh || 0, 1)} kWh · ${hm(E.need_min || 0)}`];
-  else if (E.plan) { const rg = hhmmRanges(E.plan);
-    const a = E.plan_iso ? dagTijd(E.plan_iso[0], s.now) : E.plan[0], z = E.done_iso ? dagTijd(E.done_iso, s.now) : E.done_at;
-    const days = new Set((E.plan_iso || []).map((x) => x.slice(0, 10))).size;
-    q2 = ["Laadt", days > 1 ? `vanaf ${a}` : `${a}–${E.done_at}`, `${hm(E.need_min || 0)} laden${days > 1 ? `, verdeeld over ${days} dagen` : rg.length > 1 ? `, in ${rg.length} delen` : ""} · klaar ${z}`]; }
-  else if (wacht) q2 = ["Laden", "Zodra hij aan de lader hangt", "dan kiest Zonnestuur de beste uren"];
-  else if (soc != null && s.has_panels && /overschot|zon/i.test(d.reason || "")) q2 = ["Laden", "Zodra je zon over hebt", "lukt dat niet op tijd, dan in de goedkoopste uren"];
-  else q2 = ["Laden", soc == null && !G ? "Onbekend" : "Wordt gepland", soc == null && !G ? "accupercentage onbekend" : "zodra de prijzen er zijn"];
-  // 3. kosten
-  const saved = E.cost != null && E.cost_direct != null ? E.cost_direct - E.cost : 0;
-  let q3;
-  if (reached) q3 = ["Kost", eur(0), "niets te laden"];
-  else if (E.mode === "vol" && E.cost_direct != null) q3 = ["Kost", `± ${eur(E.cost_direct)}`, "meteen laden"];
-  else if (E.cost != null) q3 = ["Kost", `± ${eur(E.cost)}`, saved > 0.05 ? `${eur(saved)} goedkoper dan meteen` : "goedkoopste uren"];
-  else q3 = ["Kost", "–", "nog niet bekend"];
-  const q = (x, cls) => `<div class="evc-q"><span>${x[0]}</span><b>${esc(x[1])}</b><small class="${cls || ""}">${esc(x[2])}</small></div>`;
-  // tijdlijn: van nu tot klaar, met de laaduren
-  let tl = "";
-  const nowD = new Date(s.now), endT = !reached && (ready || E.done_at);
-  let strook = "";
-  if (endT && E.plan && E.mode !== "vol") {
+  const uit = car.plug === false && !charging, laat = E.laat_sturen || "";
+  const zonM = E.mode === "zon", vol = (E.mode === "vol" && d.mode === "auto") || d.mode === "on", overslaan = d.mode === "off";
+  const st = charging ? `Laadt met ${nl((d.power_w || 0) / 1000, 1)} kW${/zon|overschot/i.test(d.reason || "") ? " op je zon" : ""}` : plugged ? "Aangesloten" : uit ? "Niet aangesloten" : "Wacht op de auto";
+  const uurMin = (m) => hm(m || 0), kosten = vol && E.cost_direct != null ? E.cost_direct : E.cost;
+  const saved = !vol && E.cost != null && E.cost_direct != null ? E.cost_direct - E.cost : 0;
+
+  // 1. één zin: wat gaat er gebeuren
+  let kop, zin = "";
+  const laadt = (() => {
+    if (!E.plan) return "";
+    const rg = hhmmRanges(E.plan), days = new Set((E.plan_iso || []).map((x) => x.slice(0, 10))).size;
+    if (days > 1) return `Laadt ${uurMin(E.need_min)}, verdeeld over ${days} dagen`;
+    return `Laadt ${rg.length <= 2 ? rg.map((x) => x.replace("–", " tot ")).join(" en ") : `${uurMin(E.need_min)}, in ${rg.length} delen vanaf ${E.plan_iso ? dagTijd(E.plan_iso[0], s.now) : E.plan[0]}`}`;
+  })();
+  if (laat) { kop = `${esc(laat)} stuurt het laden`; zin = "Zonnestuur kijkt mee en laat de laadpaal met rust."; }
+  else if (overslaan) { kop = "Vandaag niet laden"; zin = "Zonnestuur slaat vandaag over. Morgen gaat hij weer gewoon verder."; }
+  else if (G) { kop = reached ? "De gastauto is klaar" : `Gastauto: ${nl(G.kwh, 0)} kWh ${G.klaar ? "klaar om " + esc(dagTijd(G.klaar, s.now)) : "erbij"}`; zin = reached ? "" : laadt ? laadt + "." : "In de goedkoopste uren."; }
+  else if (soc == null) { kop = "Hoe vol is je auto?"; zin = "Vul het hieronder in, dan rekent Zonnestuur de rest uit."; }
+  else if (reached) { kop = "Klaar om te rijden"; zin = `Hij is ${Math.round(soc)}% vol${car.range_km != null ? `, goed voor ± ${car.range_km} km` : ""}.`; }
+  else if (vol) { const t = new Date(Date.now() + (E.need_min || 0) * 60e3);
+    kop = E.need_min ? `Om ${t.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })} op ${tgt}%` : `Laadt nu door tot ${tgt}%`; zin = "Hij laadt nu meteen, zo snel als het kan. Daarna gaat Zonnestuur weer slim verder."; }
+  else if (E.short) { kop = `Om ${esc(E.short.ready)} op ${E.short.pct}%`; zin = "Meer lukt niet voor die tijd. Daarom laadt hij nu door."; }
+  else if (zonM) { kop = charging ? "Laadt op je eigen zon" : "Wacht op je eigen zon"; zin = `Laadt alleen als je zonnestroom over hebt.${car.min_pct ? ` Onder ${car.min_pct}% laadt hij altijd bij.` : ""}`; }
+  else { kop = ready ? `${zinKop(esc(ready))} op ${tgt}%` : E.done_iso ? `${zinKop(esc(dagTijd(E.done_iso, s.now)))} op ${tgt}%` : `Laden tot ${tgt}%`;
+    zin = uit ? "Steek de stekker erin. Zonnestuur kiest dan de goedkoopste uren." : charging && !laadt ? "Laadt nu." : laadt ? laadt + (E.done_iso && ready ? "" : ".") : E.need_min == null ? "Zodra hij aan de lader hangt, kiest Zonnestuur de beste uren." : s.has_panels ? "Zodra je zon over hebt, en anders in de goedkoopste uren." : "Wordt gepland zodra de prijzen er zijn.";
+    if (/[^.]$/.test(zin)) zin += "."; }
+
+  // 2. prijzen per uur tot het vertrek
+  const nowD = new Date(s.now), endT = !reached && !laat && !overslaan && !zonM && !vol && (ready || E.done_at);
+  let strook = "", tl = "";
+  if (endT && E.plan) {
+    const starts = (E.plan_iso || []).map((i) => new Date(i)).sort((a, b) => a - b);
     let end;
     if (G && G.klaar) end = new Date(G.klaar);
     else if (vt) end = new Date(vt.at);
-    else { end = new Date(nowD); const r0 = (d.ready_times || [])[0] || E.done_at; end.setHours(Number(r0.slice(0, 2)), Number(r0.slice(3, 5)), 0, 0); if (end <= nowD) end.setDate(end.getDate() + 1); }
-    const span = end - nowD, x = (t) => Math.max(0, Math.min(100, (t - nowD) / span * 100));
-    const starts = (E.plan_iso || []).map((i) => new Date(i)).sort((a, b) => a - b);
-    const blocks = starts.map((a) => [x(a), x(+a + 3600e3)])
-      .map(([a, b]) => `<i class="blk" style="left:${a.toFixed(1)}%;width:${Math.max(1.5, b - a).toFixed(1)}%"></i>`).join("");
-    // middernachten als streepjes, zodat je ziet over hoeveel dagen het gaat
-    let nachten = "";
-    const m = new Date(nowD); m.setHours(24, 0, 0, 0);
-    for (; m < end; m.setDate(m.getDate() + 1)) nachten += `<i class="nacht" style="left:${x(m).toFixed(1)}%" title="${m.toLocaleDateString("nl-NL", { weekday: "long" })}"></i>`;
-    strook = laadStrook(+nowD, +end, starts.map((t) => +t), endT);
-    if (!strook && !charging) tl = `<div class="evc-tl" role="img" aria-label="Laadmomenten tussen nu en ${esc(endT)}"><i class="rail"></i>${nachten}${blocks}<span class="lb l">nu</span><span class="lb r">${esc(endT)}</span></div>`;
+    else if (d.next_ready) end = new Date(d.next_ready);
+    else end = E.done_iso ? new Date(E.done_iso) : new Date(+nowD + 12 * 3600e3);
+    strook = laadStrook(+nowD, +end, starts.map((t) => +t), endT, E.zon_iso);
+    if (!strook && !charging) {
+      const span = Math.max(1, end - nowD), x = (t) => Math.max(0, Math.min(100, (t - nowD) / span * 100));
+      let nachten = ""; const m = new Date(nowD); m.setHours(24, 0, 0, 0);
+      for (; m < end; m.setDate(m.getDate() + 1)) nachten += `<i class="nacht" style="left:${x(m).toFixed(1)}%"></i>`;
+      tl = `<div class="evc-tl" role="img" aria-label="Laadmomenten tussen nu en ${esc(endT)}"><i class="rail"></i>${nachten}${starts.map((a) => `<i class="blk" style="left:${x(a).toFixed(1)}%;width:${Math.max(1.5, x(+a + 3600e3) - x(a)).toFixed(1)}%"></i>`).join("")}<span class="lb l">nu</span><span class="lb r">${esc(endT)}</span></div>`;
+    }
   }
-  // eenmalige vertrektijd: "ik moet pas maandag weg"
+  // 3. drie cijfers
+  const cijfer = (n, w, sub, cls) => `<div class="evc-q"><span>${n}</span><b>${w}</b>${sub ? `<small class="${cls || ""}">${sub}</small>` : ""}</div>`;
+  const story = reached || laat || overslaan || !(E.need_kwh > 0) ? "" : `<div class="evc-story">${cijfer("Er moet bij", `${nl(E.need_kwh, 1)} kWh`)}${cijfer("Laadtijd", uurMin(E.need_min), E.kw_now ? `nu ${nl(E.kw_now, 1)} kW` : `± ${nl(E.kw, 1)} kW`)}${zonM ? cijfer("Kost", "eigen zon")
+    : cijfer("Kost", kosten != null ? `± ${eur(kosten)}` : "–", saved > 0.05 ? `${eur(saved)} minder dan nu` : "", "goed")}</div>`;
+
+  // jouw knoppen
+  const modus = overslaan ? "" : vol ? "vol" : zonM ? "zon" : "slim";
+  const knop = (m, t, ic) => `<button type="button" data-evmode="${m}" aria-pressed="${modus === m}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${t}</button>`;
+  const modi = laat ? `<div class="evk-laat"><button type="button" class="evc-go" data-sturing="zonnestuur">Zonnestuur laten sturen</button><small>Zet slim laden dan eerst uit in de app van ${esc(laat)}.</small></div>`
+    : G ? `<div class="evk-laat"><button type="button" class="evc-go uit" data-gast-uit>Gastauto is weg</button></div>`
+    : `<div class="evk-modi" role="group" aria-label="Hoe wil je laden?">${knop("slim", "Slim", '<path d="M12 3a6 6 0 0 1 3.5 10.9c-.6.5-1 1.2-1 2V17h-5v-1.100c0-.8-.4-1.500-1-2A6 6 0 0 1 12 3ZM10 20.500h4"/>')}${E.kan_zon ? knop("zon", "Alleen zon", '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>') : ""}${knop("vol", "Nu laden", '<path d="M13 3 6 13.500h5L10.500 21 18 10h-5.200z"/>')}</div>
+      <p class="evk-uitleg">${overslaan ? "Kies Slim om vandaag toch te laden." : { slim: E.kan_zon ? "Op je zon en in de goedkoopste uren, op tijd klaar." : "In de goedkoopste uren, en op tijd klaar.", zon: "Zo groen mogelijk. Kan langer duren als het bewolkt is.", vol: "Meteen, zonder op de prijs te letten." }[modus]}${!overslaan && !reached ? ` <button type="button" class="evc-lnk" data-mode="off" data-skip="1">Vandaag niet laden</button>` : ""}</p>`;
+
+  // iets dat aandacht vraagt
+  const let_op = [];
+  if (E.anders) let_op.push(`<div class="evk-op"><b>Er stuurt nog iets anders mee</b><p>${esc(E.anders.tekst)} Wie mag het laden regelen?</p>
+    <div class="evk-keus"><button type="button" class="btn" data-sturing="zonnestuur">Zonnestuur</button><button type="button" class="btn ghost" data-sturing="ander">${esc(E.anders.naam || "De andere app")}</button><button type="button" class="btn ghost" data-sturing="ik">Dat was ik zelf</button></div>
+    <small>Kies je Zonnestuur? ${esc(E.anders.uitzetten)}</small></div>`);
+  if (E.slaapt === "opgegeven") let_op.push(`<div class="evk-op"><b>De auto wil niet laden</b><p>Zonnestuur probeerde het drie keer. Haal de stekker er even uit en weer in. Staat er in de auto zelf een laadplanning aan? Zet die uit.</p></div>`);
+  else if (E.slaapt) let_op.push(`<div class="evk-op zacht"><b>Even wakker maken</b><p>De auto is in slaap gevallen. Zonnestuur maakt hem wakker, dat duurt een paar minuten.</p></div>`);
+  if (!d.online && !/^wacht/.test(d.reason || "")) let_op.push(`<div class="evk-op"><b>Geen verbinding met de laadpaal</b><p>Zonnestuur probeert het steeds opnieuw. De auto laadt zoals de laadpaal het zelf wil.</p></div>`);
+
+  // daaronder: wat je zelden nodig hebt
+  const { wd, we } = vertrekVelden(d), geenTijd = !wd && !we && !perDag(d);
   const DAGEN = [];
   for (let i = 0; i < 8; i++) { const t = new Date(nowD); t.setDate(t.getDate() + i); DAGEN.push([`${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`,
     i === 0 ? "vandaag" : i === 1 ? "morgen" : t.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "short" })]); }
-  const rit = vt ? `<div class="evc-rit on"><div><b>Eenmalig: klaar ${esc(dagTijd(vt.at, s.now))}</b><small>${vt.pct ? `tot ${vt.pct}%` : `tot ${tgt}%`} · laadt in de goedkoopste uren tot dan. Daarna weer je gewone tijden.</small></div><button class="evc-lnk" data-rit-uit>Terug naar normaal</button></div>`
-    : `<details class="evc-rit"><summary>Moet de auto later klaar zijn? <span>Kies een dag</span></summary>
-      <div class="rit-f"><label>Dag<select data-rit-dag>${DAGEN.map(([v, t], i) => `<option value="${v}" ${i === 1 ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
-      <label>Tijd<input type="time" data-rit-tijd value="${esc((d.ready_times || [])[0] || "08:00")}" step="900"></label>
+  const tijdRij = evkRij("vertrek", "Wanneer rijd je weg?", geenTijd ? "Kies een tijd" : wd === we ? `elke dag ${esc(wd)}` : [wd ? `ma tot vr ${esc(wd)}` : "", we ? `weekend ${esc(we)}` : ""].filter(Boolean).join(" · "),
+    `${geenTijd ? `<p>Dit is het enige wat Zonnestuur van je wil weten. De rest rekent hij uit.</p>` : ""}${vertrekBlok(d)}${gewoonteBlok(d.gewoonte, d.ready_week, true)}`, geenTijd && !thuis);
+  const ritRij = vt ? `<div class="evk-rij on"><div><b>Eén keer: ${esc(dagTijd(vt.at, s.now))}</b><small>${vt.pct ? `Tot ${vt.pct}%. ` : ""}Daarna weer je gewone tijden.</small></div><button type="button" class="evc-lnk" data-rit-uit>Toch niet</button></div>`
+    : evkRij("rit", "Eén keer anders", "Kies een dag", `<p>Pas maandag weer weg, of juist vroeg op? Zonnestuur gebruikt dan alle goedkope uren tot dat moment.</p><div class="rit-f"><label>Dag<select data-rit-dag>${DAGEN.map(([v, t], i) => `<option value="${v}" ${i === 1 ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
+      <label>Tijd<input type="time" data-rit-tijd value="${esc(wd || "08:00")}" step="900"></label>
       <label>Hoe vol<select data-rit-pct><option value="">zoals altijd (${car.target_pct}%)</option>${[50, 60, 70, 80, 90, 100].map((v) => `<option value="${v}">${v}%</option>`).join("")}</select></label>
-      <button class="evc-go" data-rit-ok>Opslaan</button></div>
-      <p class="small muted" style="margin:6px 0 0">Zonnestuur laadt dan alleen in de goedkoopste of zonnigste uren tot dat moment, ook over meerdere dagen. Voor de dagen waarvan de prijs nog niet bekend is, gebruikt hij de verwachting uit het weer.</p></details>`;
-  // gastauto (idee: EnergyWizard): een auto die niet van jou is, een vast aantal kWh
-  const gast = G ? `<div class="evc-rit on"><div><b>Gastauto: ${nl(G.geladen, 1)} van ${nl(G.kwh, 0)} kWh geladen</b><small>${G.klaar ? `klaar om ${esc(dagTijd(G.klaar, s.now))}, ` : ""}in de goedkoopste uren.</small></div><button class="evc-lnk" data-gast-uit>Stoppen</button></div>`
-    : `<details class="evc-rit"><summary>Laadt er een gastauto? <span>Kies hoeveel</span></summary>
-      <div class="rit-f"><label>Hoeveel<select data-gast-kwh>${[5, 10, 15, 20, 30, 40].map((v) => `<option value="${v}" ${v === 10 ? "selected" : ""}>${v} kWh (± ${v * 6} km)</option>`).join("")}</select></label>
-      <label>Klaar om<input type="time" data-gast-tijd value="" step="900"></label>
-      <button class="evc-go" data-gast-ok>Laden</button></div>
-      <p class="small muted" style="margin:6px 0 0">Zonnestuur laadt dan zoveel kWh in de goedkoopste uren (vóór de tijd die je kiest, of binnen een dag). Laat de tijd leeg als het niet uitmaakt.</p></details>`;
-  // knop: één duidelijke actie
-  const vol = E.mode === "vol" && d.mode === "auto";
-  const go = reached ? "" : vol ? `<button class="evc-go uit" data-evmode="slim">Terug naar slim laden</button>`
-    : `<button class="evc-go" data-evmode="vol">${charging ? "Direct vol laden" : "Direct laden"}</button>`;
-  const skip = d.mode === "off" ? `<button class="evc-lnk" data-mode="auto">Terug naar slim laden</button>` : `<button class="evc-lnk" data-mode="off" data-skip="1">Vandaag niet laden</button>`;
-  const warn = [];
-  if (!car.handmatig && car.stale_days != null && car.stale_days >= 2) warn.push(`Het percentage van de ${esc(car.name)} is ${Math.round(car.stale_days)} dagen oud.`);
-  if (car.conn === false) warn.push(`Geen verbinding met de ${esc(car.name)}. Zonnestuur rekent met het laatst bekende percentage.`);
-  const mp = E.max_price;
-  const priceOpts = [0, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40].map((v) => `<option value="${v}" ${Math.abs(v - mp) < 0.001 ? "selected" : ""}>${v ? "max " + eur(v) : "geen max."}</option>`).join("");
-  return `
+      <button type="button" class="evc-go" data-rit-ok>Opslaan</button></div>`);
+  const gastRij = evkRij("gast", "Laadt er bezoek?", "Gastauto", `<p>Kies hoeveel erbij mag. Zonnestuur laadt dat in de goedkoopste uren.</p><div class="rit-f"><label>Hoeveel<select data-gast-kwh>${[5, 10, 15, 20, 30, 40].map((v) => `<option value="${v}" ${v === 10 ? "selected" : ""}>${v} kWh (± ${v * 6} km)</option>`).join("")}</select></label>
+      <label>Klaar om (mag leeg)<input type="time" data-gast-tijd value="" step="900"></label>
+      <button type="button" class="evc-go" data-gast-ok>Laden</button></div>`);
+  const mp = E.max_price, priceOpts = [0, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40].map((v) => `<option value="${v}" ${Math.abs(v - mp) < 0.001 ? "selected" : ""}>${v ? "hoogstens " + eur(v) : "maakt niet uit"}</option>`).join("");
+  const n = E.cars.indexOf(eigen), ph = MODELS.length ? MODELS : [{ key: car.model, name: car.model_name }];
+  const geleerd = E.herkend && E.herkend.geleerd && E.herkend.geleerd[car.id];
+  const inst = G ? "" : evkRij("inst", "Instellingen van deze auto", esc((car.model_name || car.name).replace(/\s*\(.*\)$/, "")), `<div class="evk-form">
+      <label>Laden tot<select data-evf="target_pct">${[...new Set([50, 60, 70, 80, 90, 100, car.target_pct])].sort((a, b) => a - b).map((v) => `<option value="${v}" ${v === car.target_pct ? "selected" : ""}>${v}%${v === 80 ? " (beste voor de accu)" : ""}</option>`).join("")}</select></label>
+      <label>Altijd minstens<select data-evf="min_pct">${[...new Set([0, 10, 20, 30, 40, 50, car.min_pct])].sort((a, b) => a - b).map((v) => `<option value="${v}" ${v === car.min_pct ? "selected" : ""}>${v ? v + "%" : "geen"}</option>`).join("")}</select></label>
+      <label>Prijs per kWh<select data-evprice>${priceOpts}</select></label>
+      <label>Laden op<select data-evf="charge_by"><option value="pct" ${car.charge_by !== "km" ? "selected" : ""}>een vast percentage</option><option value="km" ${car.charge_by === "km" ? "selected" : ""}>wat ik per dag rijd</option></select></label>
+      ${car.charge_by === "km" ? `<label>Km op een werkdag<input data-evf="km_weekday" type="number" min="0" max="1000" step="5" value="${car.km_weekday}"></label>
+      <label>Km op een weekenddag<input data-evf="km_weekend" type="number" min="0" max="1000" step="5" value="${car.km_weekend}"></label>
+      <label>Verbruik (kWh per 100 km)<input data-evf="kwh_100km" type="number" min="8" max="40" step="0.5" value="${car.kwh_100km}"></label>` : ""}
+      <label>Model<select data-evf="model">${ph.map((m) => `<option value="${m.key}" ${m.key === car.model ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select></label>
+      <label>Lader in de auto<select data-evf="ac">${AC_OPTIONS.map(([k, p]) => `<option value="${k}|${p}" ${Math.abs(k - car.ac_kw) < 0.01 && p === car.ac_phases ? "selected" : ""}>${nl(k, 1)} kW (${p} ${p === 1 ? "fase" : "fasen"})</option>`).join("")}</select></label>
+      <label>Grootte van de accu (kWh)<input data-evf="battery_kwh" type="number" min="5" max="200" step="0.1" value="${car.battery_kwh}"></label></div>
+      <div class="evk-kleur" role="group" aria-label="Kleur van de auto"><span>Kleur</span>${AUTO_KLEUREN.map((k) => `<button type="button" class="k-${k}" data-evkleur="${k}" aria-label="${k}" aria-pressed="${autoKleur(car, n) === k}"></button>`).join("")}</div>
+      ${car.charge_by === "km" ? `<p class="small muted">Zonnestuur laadt zo dat je thuiskomt met minstens ${car.min_pct}%, plus wat marge. Bij kou rekent hij met meer verbruik.</p>` : ""}
+      <p class="small muted">${geleerd ? `Geleerd van deze auto: ${esc(geleerd)}. ` : ""}Laadt hier met hoogstens ${nl(car.kw, 1)} kW. Deze maand ${nl(d.month.kwh, 1)} kWh geladen.</p>
+      ${E.found.length ? `<div class="ev-found">Ook gevonden: <b>${E.found.map((f) => esc(f.name)).join(", ")}</b> <button type="button" class="btn-line" data-evadd="${esc(E.found.map((f) => f.id).join(","))}">Toevoegen</button></div>` : ""}
+      <div class="evk-voet">${autoErbij()}<button type="button" class="evc-lnk" data-evrm="${esc(car.id)}">${esc(car.name)} verwijderen</button></div>`);
+  const noot = [];
+  if (!G && !car.handmatig && car.stale_days != null && car.stale_days >= 2) noot.push(`Dit percentage is ${Math.round(car.stale_days)} dagen oud. Wat er daarna geladen is, telt Zonnestuur erbij.`);
+  if (!G && car.conn === false) noot.push(`De ${esc(car.name)} geeft nu niets door. Zonnestuur rekent verder met wat hij het laatst wist.`);
+  if (E.trip && !G) noot.push(`${zinKop(esc(E.trip.dag))} rijd je ${E.trip.km} km${E.trip.temp != null ? ` bij ${nl(E.trip.temp, 0)} °C` : ""}, dus tot ${E.trip.pct}%.${E.trip.te_weinig ? " Dat is je maximum; voor deze rit is het krap." : ""}`);
+
+  const info = Object.assign(evBeeldInfo(d, car, G ? gPct : soc, tgt, charging, plugged), { vorm: G ? "" : autoVorm(car.model, car.name), kleur: G ? "zilver" : autoKleur(car, n) });
+  const slot = !G && soc != null && !laat && !(car.charge_by === "km");
+  return `<div class="evk">
     <div class="evc-stage ${charging ? "laadt" : plugged ? "erin" : "los"}">
-    <div class="evc-hero"><div class="evc-name">${esc(car.name)}</div><div class="evc-sub"><i></i>${esc(st)}</div>
-      <div class="evc-soc">${G ? nl(G.geladen, 1) : soc != null ? Math.round(soc) + "%" : "–"}<small>${G ? `van ${nl(G.kwh, 0)} kWh` : soc != null ? "accu" : "onbekend"}</small></div></div>
-    <div class="evc-pic ${charging ? "laadt" : plugged ? "erin" : "los"}" data-info="${esc(JSON.stringify(evBeeldInfo(d, car, G ? gPct : soc, tgt, charging, plugged)))}">${window.zsBeeld ? zsBeeld.autoHtml(evBeeldInfo(d, car, G ? gPct : soc, tgt, charging, plugged), { hint: VIEW !== "vandaag" }) : '<img src="img/auto.webp" alt="" width="1200" height="480" decoding="async">'}</div>
-    ${G ? gastBaan(G, gPct, charging) : accuHtml(soc, tgt, car.min_pct, car.range_km, charging)}
+      <div class="evc-hero"><div class="evc-name">${esc(car.name)}</div><div class="evc-sub"><i></i>${esc(st)}</div>
+        <div class="evc-soc">${G ? nl(G.geladen, 1) : soc != null ? Math.round(soc) + "%" : "–"}<small>${G ? `van ${nl(G.kwh, 0)} kWh` : soc != null ? (car.range_km != null ? `± ${car.range_km} km` : "accu") : "onbekend"}</small></div></div>
+      <div class="evc-pic ${charging ? "laadt" : plugged ? "erin" : "los"}" data-info="${esc(JSON.stringify(info))}">${window.zsBeeld ? zsBeeld.autoHtml(info, { hint: false }) : '<img src="img/auto.webp" alt="" width="1200" height="480" decoding="async">'}</div>
+      ${G ? gastBaan(G, gPct, charging) : accuHtml(soc, tgt, car.min_pct, car.range_km, charging, slot)}
+      ${noot.length ? `<div class="evc-noot">${noot.join(" ")}</div>` : ""}
+      ${G ? "" : wieBlok(E, car)}
     </div>
-    ${G ? "" : chips}
-    ${G ? "" : socHand(car)}
-    ${strook}
-    <div class="evc-story">${q(q1)}${q(q2)}${q(q3, saved > 0.05 && !reached && E.mode !== "vol" ? "goed" : "")}</div>
-    ${E.trip ? `<div class="evc-why"><b>${esc(E.trip.dag[0].toUpperCase() + E.trip.dag.slice(1))}:</b> ${E.trip.km} km${E.trip.temp != null ? ` bij ${nl(E.trip.temp, 0)} °C` : ""}${E.trip.factor > 1.01 ? ` (${Math.round((E.trip.factor - 1) * 100)}% meer verbruik door het weer)` : ""} = ± ${nl(E.trip.kwh, 1)} kWh. Daarom laden tot ${E.trip.pct}%.${E.trip.te_weinig ? " Dat is je maximum; voor deze rit is het krap." : ""}</div>` : ""}
-    ${(() => { if (reached || !(E.need_min > 0) || !E.kw) return "";
-      const sn = E.snelheid || [], geleerd = sn.filter((v) => v != null).length, hoog = [sn[8], sn[9]].find((v) => v != null);
-      const t = E.kw_now ? `laadt nu met ${nl(E.kw_now, 1)} kW (gemeten)` : `gemiddeld ± ${nl(E.kw, 1)} kW${G ? "" : ` tot ${tgt}%`}`;
-      return `<div class="evc-why"><b>Snelheid:</b> ${t}${hoog ? `; boven 80% gaat deze auto naar ± ${nl(hoog, 1)} kW` : ""}. ${geleerd ? "Zonnestuur meet dat bij elke laadbeurt en past de planning steeds aan." : "Zonnestuur leert de echte snelheid van deze auto tijdens het laden."}</div>`; })()}
-    ${tl}
-    ${G ? gast : `${vertrekBlok(d, car, tgt)}
-    ${rit}
-    ${gast}`}
-    ${gewoonteBlok(d.gewoonte, d.ready_week, true)}
-    <div class="evc-act">${go}${skip}</div>
-    <div class="evc-why"><a href="laadtijdlijn?bron=dev:${encodeURIComponent(d.id)}">Laadbeurten: wanneer geladen en wat het kostte</a></div>
-    ${warn.length ? `<div class="evc-warn">${warn.join(" ")}</div>` : ""}
-    ${d.last_event ? `<div class="evc-why"><b>Waarom?</b> ${esc(d.last_event.text)}</div>` : ""}
-    <details class="evc-set ev-edit"><summary>Laadinstellingen</summary><div class="inner">
-      <div class="ev-ctl">
-        <div class="ready-row"><span>Klaar om</span><button data-rd="-30" aria-label="Eerder">−</button><b class="num">${esc(ready || "geen")}</b><button data-rd="30" aria-label="Later">+</button></div>
-        <label class="ready-row"><span>Laden op</span><select data-evf="charge_by" aria-label="Laden op"><option value="pct" ${car.charge_by !== "km" ? "selected" : ""}>vast percentage</option><option value="km" ${car.charge_by === "km" ? "selected" : ""}>wat ik rijd</option></select></label>
-        <div class="ready-row"><span>${car.charge_by === "km" ? "Hoogstens" : "Laden tot"}</span><button data-evt="-10" aria-label="Minder">−</button><b class="num">${car.target_pct}%</b><button data-evt="10" aria-label="Meer">+</button></div>
-        <div class="ready-row"><span>Altijd minstens</span><button data-evm="-10" aria-label="Minder">−</button><b class="num">${car.min_pct}%</b><button data-evm="10" aria-label="Meer">+</button></div>
-        <label class="ready-row"><span>Prijs</span><select data-evprice aria-label="Maximumprijs per kWh">${priceOpts}</select></label>
-      </div>
-      <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
-        <label>Model<select data-evf="model">${(MODELS.length ? MODELS : [{ key: car.model, name: car.model_name }]).map((m) => `<option value="${m.key}" ${m.key === car.model ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select></label>
-        <label>Lader in de auto<select data-evf="ac">${AC_OPTIONS.map(([k, p]) => `<option value="${k}|${p}" ${Math.abs(k - car.ac_kw) < 0.01 && p === car.ac_phases ? "selected" : ""}>${nl(k, 1)} kW (${p} ${p === 1 ? "fase" : "fasen"})</option>`).join("")}</select></label>
-        <label>Bruikbare accu (kWh)<input data-evf="battery_kwh" type="number" min="5" max="200" step="0.1" value="${car.battery_kwh}"></label>
-        ${car.charge_by === "km" ? `<label>Km op een werkdag<input data-evf="km_weekday" type="number" min="0" max="1000" step="5" value="${car.km_weekday}"></label>
-        <label>Km op een weekenddag<input data-evf="km_weekend" type="number" min="0" max="1000" step="5" value="${car.km_weekend}"></label>
-        <label>Verbruik (kWh per 100 km)<input data-evf="kwh_100km" type="number" min="8" max="40" step="0.5" value="${car.kwh_100km}"></label>` : ""}
-      </div>
-      ${car.charge_by === "km" ? `<p class="small muted" style="margin:0">Zonnestuur laadt zo dat je thuiskomt met minstens ${car.min_pct}%, plus 10% marge. Bij kou rekent hij met meer verbruik (bij 0 °C ± 20%), uit de weersverwachting van die dag.</p>` : ""}
-      <p class="small muted" style="margin:0">Laadt hier met maximaal ${nl(car.kw, 1)} kW. Deze maand ${nl(d.month.kwh, 1)} kWh geladen, ${eur(d.month.eur_saved)} bespaard.
-        ${E.cars.length > 1 ? `<button class="btn-line" data-evrm="${esc(car.id)}" style="margin-left:6px">${esc(car.name)} ontkoppelen</button>` : ""}</p>
-      ${E.found.length ? `<div class="ev-found">Ook gevonden: <b>${E.found.map((f) => esc(f.name)).join(", ")}</b> <button class="btn-line" data-evadd="${esc(E.found.map((f) => f.id).join(","))}">Toevoegen</button></div>` : ""}
-    </div></details>`;
+    <div class="evk-plan">
+      ${let_op.join("")}
+      <h3 class="evk-kop">${kop}</h3>${zin ? `<p class="evk-zin">${esc(zin)}</p>` : ""}
+      ${G ? "" : socHand(car)}
+      ${modi}
+      ${strook || tl}
+      ${story}
+    </div>
+    ${thuis ? "" : `<div class="evk-rijen">${G ? "" : tijdRij + ritRij + gastRij}
+      <a class="evk-rij" href="laadtijdlijn?bron=dev:${encodeURIComponent(d.id)}"><span>Laadbeurten en kosten</span><em>${d.month && d.month.kwh ? `deze maand ${nl(d.month.kwh, 0)} kWh` : "bekijken"}</em></a>
+      ${inst}</div>`}
+  </div>`;
 }
+const autoErbij = () => `<span class="hand-add"><select data-evhand-model aria-label="Model van de auto">${(MODELS.length ? MODELS : [{ key: "other", name: "Ander model" }]).map((m) => `<option value="${m.key}">${esc(m.name)}</option>`).join("")}</select><button type="button" class="btn-line" data-evhand>Auto erbij</button></span>`;
 function bindEv(el, d) {
   const pic = el.querySelector(".evc-pic[data-info]");
   if (pic && window.zsBeeld) { try { zsBeeld.bindAuto(pic, JSON.parse(pic.dataset.info)); } catch (e) { /* tekening zonder tikken */ } }
   const E = d.ev, car = E.cars.find((c) => c.id === E.active) || E.cars[0];
-  const go = async (body) => { const r = await evPost(d.id, body); if (r && r.ok === false) alert(r.error); refresh(); };
-  el.querySelectorAll("[data-evadd]").forEach((b) => b.onclick = () => go({ add_cars: b.dataset.evadd.split(",") }));
-  el.querySelectorAll("[data-evhand]").forEach((b) => b.onclick = () => {
-    const m = b.parentElement.querySelector("[data-evhand-model]"), naam = m && m.selectedOptions[0] ? m.selectedOptions[0].textContent : "Mijn auto";
+  const los = () => { const a = document.activeElement; if (a && el.contains(a)) a.blur(); };      // anders wacht het verversen op dit veld
+  const go = async (body) => { los(); const r = await evPost(d.id, body); if (r && r.ok === false) alert(r.error); return refresh(); };
+  const klik = (sel, fn) => el.querySelectorAll(sel).forEach((b) => (b.onclick = () => fn(b)));
+  klik("[data-evadd]", (b) => go({ add_cars: b.dataset.evadd.split(",") }));
+  klik("[data-evhand]", (b) => {
+    const m = b.parentElement.querySelector("[data-evhand-model]"), naam = m && m.selectedOptions[0] ? m.selectedOptions[0].textContent.replace(/\s*[(/].*$/, "") : "Mijn auto";
     go({ add_cars: [{ handmatig: true, model: m ? m.value : "other", name: naam }] });
   });
-  el.querySelectorAll("[data-gast-ok]").forEach((b) => b.onclick = () => {
+  klik("[data-gast-ok]", (b) => {
     const f = b.closest(".rit-f"), tijd = f.querySelector("[data-gast-tijd]").value;
     const nu = new Date(), dag = `${nu.getFullYear()}-${String(nu.getMonth() + 1).padStart(2, "0")}-${String(nu.getDate()).padStart(2, "0")}`;
     go({ gast: { kwh: Number(f.querySelector("[data-gast-kwh]").value), at: tijd ? `${dag}T${tijd}` : null } });
   });
-  el.querySelectorAll("[data-gast-uit]").forEach((b) => b.onclick = () => go({ gast: null }));
+  klik("[data-gast-uit]", () => go({ gast: null }));
   if (!car) return;
   el.querySelectorAll("[data-soc-range]").forEach((rg) => rg.oninput = () => { const v = rg.parentElement.querySelector("[data-soc-v]"); if (v) v.textContent = rg.value + "%"; });
-  el.querySelectorAll("[data-soc-ok]").forEach((b) => b.onclick = () => {
-    const rg = b.parentElement.querySelector("[data-soc-range]");
-    go({ soc: { car: b.dataset.socOk, pct: Number(rg.value) } });
-  });
-  el.querySelectorAll("[data-evcar]").forEach((b) => b.onclick = () => go({ car: b.dataset.evcar }));
-  el.querySelectorAll("[data-rit-ok]").forEach((b) => b.onclick = () => {
+  klik("[data-soc-ok]", (b) => go({ soc: { car: b.dataset.socOk, pct: Number(b.parentElement.querySelector("[data-soc-range]").value) } }));
+  klik("[data-evcar]", (b) => go({ car: b.dataset.evcar }));
+  klik("[data-gastauto]", () => go({ gast: { kwh: 10, at: null } }));
+  klik("[data-sturing]", (b) => go({ sturing: b.dataset.sturing, naam: E.anders ? E.anders.naam : "" }));
+  // het doel: schuif het knopje op de accu
+  const doel = el.querySelector("[data-doel]");
+  if (doel) {
+    const baan = doel.closest(".evc-accu"), v0 = Number(doel.value);
+    doel.oninput = () => { const v = Math.max(30, Number(doel.value)); if (v !== Number(doel.value)) doel.value = v; doelTonen(baan, v); };
+    doel.onchange = () => {
+      const v = Number(doel.value); if (v === v0) return los();
+      if (E.vertrek && E.vertrek.pct) go({ vertrek: { at: E.vertrek.at.slice(0, 16), pct: v } });
+      else go({ car_settings: { id: car.id, target_pct: v } });
+    };
+  }
+  klik("[data-rit-ok]", (b) => {
     const f = b.closest(".rit-f"), dag = f.querySelector("[data-rit-dag]").value, tijd = f.querySelector("[data-rit-tijd]").value || "08:00";
     go({ vertrek: { at: `${dag}T${tijd}`, pct: f.querySelector("[data-rit-pct]").value || null } });
   });
-  el.querySelectorAll("[data-rit-uit]").forEach((b) => b.onclick = () => go({ vertrek: null }));
-  el.querySelectorAll("[data-vt-ok]").forEach((b) => b.onclick = async () => {
+  klik("[data-rit-uit]", () => go({ vertrek: null }));
+  klik("[data-vt-ok]", async (b) => {
     const f = b.closest(".vt-velden"), wd = f.querySelector('[data-vt="wd"]').value, we = f.querySelector('[data-vt="we"]').value;
     const week = {};
     [0, 1, 2, 3, 4].forEach((i) => { if (wd) week[i] = wd; });
@@ -4065,21 +4078,20 @@ function bindEv(el, d) {
     b.textContent = r && r.ok ? "Opgeslagen" : "Lukte niet";
     setTimeout(refresh, 500);
   });
-  el.querySelectorAll("[data-gewoonte]").forEach((b) => b.onclick = async () => {
+  klik("[data-gewoonte]", async (b) => {
     b.disabled = true;
     const r = await api(`api/device/${encodeURIComponent(d.id)}/gewoonte`, { method: "POST", body: "{}" }).catch(() => null);
     b.textContent = r && r.ok ? "Overgenomen" : "Lukte niet";
     setTimeout(refresh, 600);
   });
-  el.querySelectorAll("[data-evmode]").forEach((b) => b.onclick = async () => {
-    if (b.dataset.evmode === "vol" && d.mode !== "auto")              // eerder overgeslagen: eerst weer automatisch
+  klik("[data-evmode]", async (b) => {
+    if (d.mode !== "auto")                                            // eerder overgeslagen: eerst weer automatisch
       await api(`api/device/${encodeURIComponent(d.id)}/mode`, { method: "POST", body: JSON.stringify({ mode: "auto", hours: null }) });
     go({ mode: b.dataset.evmode });
   });
-  el.querySelectorAll("[data-evt]").forEach((b) => b.onclick = () => go({ car_settings: { id: car.id, target_pct: car.target_pct + Number(b.dataset.evt) } }));
-  el.querySelectorAll("[data-evm]").forEach((b) => b.onclick = () => go({ car_settings: { id: car.id, min_pct: Math.max(0, car.min_pct + Number(b.dataset.evm)) } }));
+  klik("[data-evkleur]", (b) => go({ car_settings: { id: car.id, kleur: b.dataset.evkleur } }));
   el.querySelectorAll("[data-evprice]").forEach((x) => x.onchange = () => go({ max_price: Number(x.value) }));
-  el.querySelectorAll("[data-evrm]").forEach((b) => b.onclick = () => confirm(`${car.name} ontkoppelen van de laadpaal?`) && go({ remove_car: b.dataset.evrm }));
+  klik("[data-evrm]", (b) => confirm(`${car.name} verwijderen? Zonnestuur vergeet dan ook wat hij van deze auto leerde.`) && go({ remove_car: b.dataset.evrm }));
   el.querySelectorAll("[data-evf]").forEach((x) => x.onchange = () => {
     const cs = { id: car.id };
     if (x.dataset.evf === "ac") { const [k, p] = x.value.split("|"); cs.ac_kw = Number(k); cs.ac_phases = Number(p); }
@@ -4835,31 +4847,50 @@ document.querySelectorAll("#welOpts button").forEach((b) => b.addEventListener("
   } catch (e) { $("welRes").textContent = e.message; }
 }));
 
-// ---------- auto laden ----------
-(function () {
-  const r = $("evReady"), k = $("evKm");
-  for (let m = 5 * 60; m <= 10 * 60; m += 30) { const t = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; r.insertAdjacentHTML("beforeend", `<option ${t === "07:30" ? "selected" : ""}>${t}</option>`); }
-  for (const km of [10, 20, 40, 60, 80, 120]) k.insertAdjacentHTML("beforeend", `<option value="${km}" ${km === 40 ? "selected" : ""}>${km} km</option>`);
-  $("evAdd").addEventListener("click", async () => {
-    $("evAdd").disabled = true;
-    try {
-      const cars = [...document.querySelectorAll("#evCars input[type=checkbox]:checked")].map((c) => ({ id: c.value, model: c.closest("label").querySelector("select").value }));
-      const res = await api("api/setup/ev", { method: "POST", body: JSON.stringify({ ready: r.value, km_day: Number(k.value), cars }) });
-      if (!res.ok) throw new Error(res.error);
-      $("evRes").textContent = res.cars && res.cars.length ? `Gekoppeld: ${res.cars.join(" en ")}, tot 80% om ${r.value}.` : `Gekoppeld: vol om ${r.value}.`;
-      setTimeout(() => { $("evOffer").hidden = true; refresh(); }, 2500);
-    } catch (e) { $("evRes").textContent = e.message; $("evAdd").disabled = false; }
-  });
-})();
-$("evWatch").addEventListener("click", async () => {
-  $("evWatch").disabled = true;
+// ---------- auto laden: drie vragen ----------
+const EVO = { stap: 1, cars: [], pct: 80 };
+const EVO_KOP = ["Welke auto laadt hier?", "Wanneer rijd je weg?", "Wie regelt het laden?"];
+function evoAutos() {
+  $("evCars").innerHTML = EVO.cars.map((c, n) => `<label class="car"><input type="checkbox" value="${n}" ${c.aan ? "checked" : ""}><span class="nm">${esc(c.name)}</span>${c.soc != null ? `<span class="soc num">${Math.round(c.soc)}%</span>` : "<span></span>"}
+    ${c.handmatig ? "<small></small>" : `<select aria-label="Model van ${esc(c.name)}" data-n="${n}">${MODELS.map((m) => `<option value="${m.key}" ${m.key === c.model ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select>`}</label>`).join("");
+  $("evCars").querySelectorAll("input").forEach((i) => (i.onchange = () => { EVO.cars[Number(i.value)].aan = i.checked; evoPlaat(); }));
+  $("evCars").querySelectorAll("select").forEach((x) => (x.onchange = () => { EVO.cars[Number(x.dataset.n)].model = x.value; evoPlaat(); }));
+  evoPlaat();
+}
+function evoPlaat() {
+  const n = Math.max(0, EVO.cars.findIndex((c) => c.aan)), c = EVO.cars[n];
+  $("evVerder").disabled = !EVO.cars.some((x) => x.aan) && EVO.stap === 1;
+  if (window.zsBeeld) $("evoViz").innerHTML = `<div class="evc-pic erin" style="margin:0">${zsBeeld.autoHtml({ naam: c ? c.name : "Auto", soc: c ? c.soc : null, erin: true, vorm: autoVorm(c && c.model, c && c.name), kleur: autoKleur({}, n) }, { hint: false })}</div>`;
+}
+function evoStap(n) {
+  EVO.stap = n;
+  document.querySelectorAll("#evOffer [data-stap]").forEach((x) => (x.hidden = Number(x.dataset.stap) !== n));
+  $("evStapNr").textContent = `Vraag ${n} van 3`; $("evTitle").textContent = EVO_KOP[n - 1];
+  document.querySelectorAll(".evo-stap i").forEach((x, i) => x.classList.toggle("aan", i < n));
+  $("evFound").textContent = n === 1 ? (EVO.cars.length ? "Tik uit wat hier niet laadt. Zonnestuur ziet straks zelf welke auto eraan hangt." : "Kies je model en tik op 'Auto erbij'.")
+    : n === 2 ? "Zonnestuur zorgt dat hij dan vol genoeg is." : "Er kan er maar één de baas zijn.";
+  $("evTerug").hidden = n === 1; $("evVerder").textContent = n === 3 ? "Klaar" : "Verder"; $("evRes").textContent = "";
+  evoPlaat();
+}
+$("evTerug").onclick = () => evoStap(EVO.stap - 1);
+$("evZelfBij").onclick = () => {
+  const m = $("evZelfModel"), naam = m.selectedOptions[0].textContent.replace(/\s*[(/].*$/, "");
+  EVO.cars.push({ handmatig: true, model: m.value, name: naam, aan: true }); evoAutos(); evoStap(1);
+};
+document.querySelectorAll("#evPct button").forEach((b) => (b.onclick = () => { EVO.pct = Number(b.dataset.p); document.querySelectorAll("#evPct button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }));
+$("evVerder").onclick = async () => {
+  if (EVO.stap < 3) { evoStap(EVO.stap + 1); $("evTitle").focus(); return; }
+  const wd = $("evWd").value || "07:30", we = $("evWe").value || wd, ander = document.querySelector('[name="evSt"]:checked').value === "ander";
+  const cars = EVO.cars.filter((c) => c.aan), week = {}; [0, 1, 2, 3, 4, 5, 6].forEach((i) => { week[i] = i < 5 ? wd : we; });
+  $("evVerder").disabled = true;
   try {
-    const res = await api("api/setup/ev-meekijken", { method: "POST", body: JSON.stringify({ ready: $("evReady").value, leverancier: $("evWie").value }) });
+    const res = ander ? await api("api/setup/ev-meekijken", { method: "POST", body: JSON.stringify({ ready: wd, leverancier: $("evWie").value, cars: cars.filter((c) => c.id).map((c) => c.id) }) })
+      : await api("api/setup/ev", { method: "POST", body: JSON.stringify({ ready: wd, week, cars: cars.map((c) => ({ id: c.id, handmatig: c.handmatig, model: c.model, name: c.name, target_pct: EVO.pct })) }) });
     if (!res.ok) throw new Error(res.error);
-    $("evRes").textContent = `Klaar: ${res.wie} blijft laden, Zonnestuur kijkt mee. Na de eerste nacht staat de vergelijking klaar.`;
-    setTimeout(() => { $("evOffer").hidden = true; refresh(); }, 2500);
-  } catch (e) { $("evRes").textContent = e.message; $("evWatch").disabled = false; }
-});
+    $("evRes").textContent = ander ? `Klaar. ${res.wie} blijft laden en Zonnestuur kijkt mee.` : "Klaar. Steek de stekker erin, Zonnestuur doet de rest.";
+    setTimeout(() => { $("evOffer").hidden = true; refresh(); }, 2200);
+  } catch (e) { $("evRes").textContent = e.message; $("evVerder").disabled = false; }
+};
 let MODELS = [];
 const AC_OPTIONS = [[3.6, 1], [6.6, 1], [7.2, 2], [7.4, 1], [11, 3], [22, 3]];
 async function loadEvOffer() {
@@ -4869,15 +4900,12 @@ async function loadEvOffer() {
     $("evOffer").hidden = !o.offer;
     if (!o.offer) return;
     const cars = o.cars || [];
-    $("evFound").textContent = o.via_car ? `${o.car} · laden via de auto · tot ${nl(o.max_kw, 1)} kW` : `Laadpaal ${o.charger || ""} · tot ${nl(o.max_kw, 1)} kW`;
-    $("evTitle").textContent = STATUS && STATUS.has_panels ? "Auto laden op zon en goedkope uren" : "Auto laden in de goedkoopste uren";
-    $("evKortSub").textContent = (cars[0] ? cars[0].name + " · " : "") + (STATUS && STATUS.has_panels ? "laten laden op zon en goedkope uren" : "laten laden op de goedkoopste uren");
-    const c0 = cars[0];
-    $("evoViz").innerHTML = `<div class="evc-pic erin" style="margin:0">${window.zsBeeld ? zsBeeld.autoHtml({ naam: c0 ? c0.name : "Auto", soc: c0 ? c0.soc : null, erin: true }, { hint: false }) : '<img src="img/auto.webp" alt="" width="1200" height="480" decoding="async">'}</div>`;
-    $("evCars").innerHTML = cars.map((c) => `<label class="car"><input type="checkbox" value="${esc(c.id)}" checked>
-      <span class="nm">${esc(c.name)}</span>${c.soc != null ? `<span class="soc num">${Math.round(c.soc)}%</span>` : "<span></span>"}
-      <select aria-label="Model van ${esc(c.name)}">${MODELS.map((m) => `<option value="${m.key}" ${m.key === c.model ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select></label>`).join("");
-    $("evKmL").hidden = !!cars.length;
+    $("evKortSub").textContent = (cars[0] ? cars.map((c) => c.name).slice(0, 2).join(" en ") + " · " : "") + "slim laden in drie vragen";
+    document.querySelectorAll("#evOffer .metzon").forEach((x) => (x.hidden = !(STATUS && STATUS.has_panels)));
+    $("evZelfModel").innerHTML = MODELS.map((m) => `<option value="${m.key}">${esc(m.name)}</option>`).join("");
+    $("evZelf").hidden = !!o.via_car;
+    EVO.cars = cars.map((c) => ({ id: c.id, name: c.name, model: c.model, soc: c.soc, aan: true }));
+    evoAutos(); evoStap(1);
   } catch (e) {}
 }
 
