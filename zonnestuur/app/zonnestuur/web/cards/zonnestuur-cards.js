@@ -12,7 +12,7 @@
  *
  * Optioneel bij elke kaart: entity: sensor.zonnestuur
  */
-const ZS_VERSION = "1.16.0";
+const ZS_VERSION = "1.17.0";
 // Waar dit bestand vandaan kwam (bij het laden uit de foutmelding-stapel gelezen: werkt ook als script-module)
 const ZS_SRC = (() => { try { throw new Error("zs"); } catch (e) { const m = String(e.stack || "").match(/(https?:\/\/[^\s)"']*?zonnestuur-cards\.js)/); return m ? m[1] : ""; } })();
 
@@ -486,6 +486,18 @@ function zsHuisStatus(a) {
   };
 }
 
+// Het volgende goedkope blok. Alle uren boven het gemiddelde? Dan toch de goedkoopste drie uur die nog komen (zelf: true).
+function zsVolgende(C, H) {
+  if (C.next) return C.next;
+  const kom = H.filter((r) => r[0] + 3600 > Date.now() / 1000), hm = (d) => d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+  let best = null;
+  for (let i = 0; i + 3 <= kom.length; i++) { const g = (kom[i][1] + kom[i + 1][1] + kom[i + 2][1]) / 3; if (!best || g < best.g - 1e-6) best = { g, i }; }
+  if (!best) return undefined;
+  const v = new Date(kom[best.i][0] * 1000), t = new Date((kom[best.i + 2][0] + 3600) * 1000);
+  return { from: hm(v), until: hm(t), from_ts: kom[best.i][0], until_ts: kom[best.i + 2][0] + 3600, min: Math.min(kom[best.i][1], kom[best.i + 1][1], kom[best.i + 2][1]),
+    day: v.toDateString() !== new Date().toDateString(), zelf: true };
+}
+
 class ZonnestuurHubCard extends HTMLElement {
   setConfig(config) { this._config = Object.assign({ entity: "sensor.zonnestuur", tip: "Zet nu de was of vaatwasser aan", radio_cast_only: true }, config || {}); this._key = null; }
   set hass(hass) {
@@ -495,8 +507,9 @@ class ZonnestuurHubCard extends HTMLElement {
     const slot = Math.floor(Date.now() / 15000);
     const dicht = this._dicht && Date.now() < this._dicht;
     if (st && st.attributes.moment) this._momenten(st.attributes);
+    if (window.zsExtra) this._eigen(st && st.attributes.moment ? st.attributes : null);
     const stand = this._standNu();
-    const key = (st ? st.last_updated : "none") + new Date().getMinutes() + this._radioState() + (dicht ? "d" : "") + stand + (this._mom ? this._mom.t : "");
+    const key = (st ? st.last_updated : "none") + new Date().getMinutes() + this._radioState() + (dicht ? "d" : "") + stand + (this._mom ? this._mom.t : "") + this._eigenSleutel(stand);
     if (key === this._key) {
       // Alleen de nieuwskop wisselt: dan alleen die balk vervangen, niet het hele scherm opnieuw opbouwen.
       if (slot !== this._nslot && this._c) {
@@ -516,12 +529,15 @@ class ZonnestuurHubCard extends HTMLElement {
         const dx = e.clientX - this._p0[0], dy = e.clientY - this._p0[1]; this._p0 = null;
         if (Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(dy) || !window.zsStanden) return;
         this._geveegd = Date.now();
-        const v = window.zsStanden.volg, i = v.indexOf(this._standNu());
+        if (this._praat || this._mom) return;
+        const v = this._volg(), i = v.indexOf(this._standNu());
         this._kiesStand(v[(i + (dx < 0 ? 1 : v.length - 1)) % v.length]);
       });
       this.shadowRoot.addEventListener("click", (e) => {
         if (this._geveegd && Date.now() - this._geveegd < 400) return;
-        if (this._mom) { this._mom = null; this._key = null; this._hass && (this.hass = this._hass); return; }
+        if (this._praat) { this._praatStop(); return; }
+        if (this._mom) { this._momWeg(); return; }
+        if (window.zsExtra && this._eigenTik(e)) return;
         const sk = e.target.closest("[data-stand]");
         if (sk) { this._kiesStand(sk.dataset.stand); return; }
         const her = e.target.closest("[data-her]");
@@ -545,6 +561,7 @@ class ZonnestuurHubCard extends HTMLElement {
           return;
         }
         if (e.target.closest(".radio") && this._audio) { this._audio.play().catch(() => {}); return; }
+        if (this._standNu() === "keuken") return;            // naast een knop tikken in de keuken: gewoon blijven staan
         // In de andere standen: een tik = terug naar Vandaag
         if (this._standNu() !== "vandaag") { this._kiesStand("vandaag"); return; }
         // Dichtbij: een tik ergens op het scherm toont 30 seconden meer; nog een tik = weer rustig
@@ -556,12 +573,14 @@ class ZonnestuurHubCard extends HTMLElement {
       this._t = setInterval(() => { this._hass && (this.hass = this._hass); }, 5000);
     }
     if (!this._c) {
-      this.shadowRoot.innerHTML = `<style>${ZS_HUB_CSS}${window.zsStanden ? window.zsStanden.css : ""}</style><div id="c"></div>`;
+      this.shadowRoot.innerHTML = `<style>${ZS_HUB_CSS}${window.zsStanden ? window.zsStanden.css : ""}${window.zsExtra ? window.zsExtra.css : ""}</style><div id="c"></div>`;
       this._c = this.shadowRoot.getElementById("c");
       if (this._audio) this.shadowRoot.appendChild(this._audio);
     }
     const html = st && st.attributes.moment ? this.render(st.attributes) : `<div class="hub"><div></div><div class="empty">Zonnestuur is nog niet bereikbaar.</div><div></div></div>`;
+    this._html = html;
     const teken = () => {
+      if (this._html !== html) return;                      // het overvloeien begint later: intussen kan er al een nieuwer beeld staan
       this._c.innerHTML = html;
       const hz = this._c.querySelector(".hubhuis svg, .dhuis svg");
       if (hz && window.zsHuis) {
@@ -584,14 +603,18 @@ class ZonnestuurHubCard extends HTMLElement {
     if (!S) return "vandaag";
     if (this._stand && Date.now() < this._standTot) return this._stand;
     if (this._dicht && Date.now() < this._dicht) return "vandaag";
-    return S.volg.includes(c.stand) ? c.stand : S.vanzelf(new Date());
+    if (this._volg().includes(c.stand)) return c.stand;
+    return S.vanzelf(new Date(), (this._fotos || []).length > 0);
   }
-  _kiesStand(s) { this._stand = s; this._standTot = Date.now() + 180e3; this._dicht = 0; this._key = null; this._hass && (this.hass = this._hass); }
+  // Welke standen heeft dit scherm? De fotolijst alleen als er foto's op staan.
+  _volg() { const c = this._config; return window.zsStanden.volg.filter((k) => k === "foto" ? c.fotos !== false && (this._fotos || []).length && this._fotoNu : k === "keuken" ? !!window.zsExtra && c.keuken !== false : true); }
+  _kiesStand(s) { this._stand = s; this._standTot = Date.now() + (s === "keuken" ? 600e3 : 180e3); this._dicht = 0; if (s === "keuken" && this._hass) this._lijstLees(); this._key = null; this._hass && (this.hass = this._hass); }
   // Momenten: vergelijk met de vorige keer kijken en laat hoogstens één ding tegelijk 45 seconden groot zien
   _momenten(a) {
     const S = window.zsStanden, c = this._config, t = Date.now() / 1000;
     if (!S || c.momenten === false) return;
     if (this._mom && Date.now() > this._mom.tot) this._mom = null;
+    if (this._mom && this._mom.k === "wekker") return;
     this._her = this._her || {};
     for (const x of a.wanneer || []) { if (x.her) this._her[x.s] = { n: x.n, at: x.her }; else if (this._her[x.s] && this._her[x.s].at > t + 120) delete this._her[x.s]; }
     if (this._herWacht) { const w = this._herWacht, x = (a.wanneer || []).find((y) => y.s === w.s); if (w.at && x) this._her[w.s] = { n: x.n, at: w.at }; else delete this._her[w.s]; if (Date.now() - w.t > 60e3) this._herWacht = null; }
@@ -600,7 +623,168 @@ class ZonnestuurHubCard extends HTMLElement {
       autos: auto.map((d) => d.ev.car), vol: auto.filter((d) => d.ev.plug !== false && d.ev.soc >= d.ev.target).map((d) => d.ev.car) };
     const nieuw = S.nieuw(this._momOud, nu, new Date().getHours());
     this._momOud = nu;
-    if (nieuw.length && !zsNacht(c.nacht_van, c.nacht_tot)) this._mom = Object.assign(nieuw[0], { tot: Date.now() + 45e3 });
+    if (nieuw.length && !zsNacht(c.nacht_van, c.nacht_tot)) {
+      if (this._mom && this._mom.k === "brief") return;                              // een briefje van huisgenoten blijft staan tot het gelezen is
+      this._mom = Object.assign(nieuw[0], { tot: Date.now() + 45e3 });
+      if (c.hardop && window.zsExtra) this._zeg(nieuw[0].t + ". " + nieuw[0].s);
+    }
+  }
+
+  // ---------------------------------------------------------------- wat het scherm zelf kan (hub-extra.js): stem, briefje, keuken, foto's
+  _eigenSleutel(stand) {
+    const h = this._hass, t = (Array.isArray(this._config.tegels) ? this._config.tegels : []).map((x) => (h && h.states[x.entity] || {}).state).join();
+    return "|" + t + "|" + (this._wek || []).map((w) => w.id + w.eind).join() + "|" + (this._praat ? "p" + (this._praat.stem || "") : "") + "|" + (stand === "keuken" ? this._lijstV || 0 : "") + "|" + (stand === "foto" ? (this._fotoNu || {}).url : (this._fotos || []).length ? "f" : "");
+  }
+  _opnieuw() { this._key = null; this._hass && (this.hass = this._hass); }
+  _eigen(a) {
+    const X = window.zsExtra, c = this._config, h = this._hass, nu = Date.now(), d = new Date();
+    if (!this._wek) { try { this._wek = (JSON.parse(localStorage.getItem("zs_wekkers") || "[]") || []).filter((w) => w && w.eind > nu - 120e3); } catch (e) { this._wek = []; } this._wekTik(); }
+    // kookwekker af: groot in beeld en geluid tot je tikt (hoogstens twee minuten)
+    const af = this._wek.find((w) => w.eind <= nu);
+    if (af && !(this._mom && this._mom.k === "wekker")) {
+      this._wek = this._wek.filter((w) => w !== af); this._wekBewaar();
+      if (this._praat) this._praatStop(true);
+      const m = this._mom = { k: "wekker", t: /^\d/.test(af.naam) ? "Tijd is om" : af.naam + " is klaar", s: "De kookwekker is afgelopen.", tot: nu + 120e3 };
+      const lui = () => { if (this._mom !== m || Date.now() > m.tot || !this.isConnected) { this._demp(false); return; } this._demp(true); X.bel("wekker"); setTimeout(lui, 3200); };
+      lui();
+    }
+    // elke dag op een vaste tijd je dag voorlezen
+    const hm = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2), dag = d.toDateString();
+    if (a && c.praat_om === hm && this._praatDag !== dag && (c.praat_weekend || (d.getDay() + 6) % 7 < 5) && !(this._mom && this._mom.k === "wekker")) {
+      let al = ""; try { al = localStorage.getItem("zs_praat_dag") || ""; localStorage.setItem("zs_praat_dag", dag); } catch (e) { /* dan alleen in het geheugen */ }
+      this._praatDag = dag; if (al !== dag) this._praatje();
+    }
+    // een briefje dat iemand met de telefoon stuurde: blijft staan tot er getikt wordt
+    const b = a && a.brief, nacht = zsNacht(c.nacht_van, c.nacht_tot);
+    if (this._briefWeg === undefined) { try { this._briefWeg = localStorage.getItem("zs_brief_weg") || ""; } catch (e) { this._briefWeg = ""; } }
+    if (this._mom && this._mom.k === "brief" && (!b || b.id !== this._mom.id)) this._mom = null;                // in de app weggehaald
+    if (b && b.id !== this._briefWeg && !nacht && !this._mom && !this._praat) {
+      this._mom = { k: "brief", id: b.id, t: b.t, s: b.van ? "Van " + b.van : "Briefje voor thuis", tot: Infinity };
+      if (this._briefGezegd !== b.id) { this._briefGezegd = b.id; if (b.zeg) this._zeg((b.van ? "Een briefje van " + b.van + ". " : "Een briefje. ") + b.t, true); else X.bel("kort"); }
+    }
+    // foto's: de lijst elk kwartier, elke minuut een andere
+    if (h.callWS && c.fotos !== false) {
+      if (!this._fotoT || nu - this._fotoT > 900e3) { this._fotoT = nu; X.fotos(h).then((l) => { this._fotos = l; if (!l.length) this._fotoNu = null; else if (this._hass) this.hass = this._hass; }).catch(() => { this._fotos = this._fotos || []; }); }
+      const l = this._fotos || [], id = l.length ? l[X.beurtFoto(l.length, nu)] : null;
+      if (id && (!this._fotoNu || this._fotoNu.id !== id) && this._fotoBezig !== id) {
+        this._fotoBezig = id;
+        X.fotoUrl(h, id).then((url) => new Promise((ok, fout) => { const i = new Image(); i.onload = () => ok({ id, url, staand: i.naturalHeight > i.naturalWidth }); i.onerror = fout; i.src = url; }))
+          .then((f) => { this._fotoNu = f; this._opnieuw(); }).catch(() => {}).then(() => { setTimeout(() => { if (this._fotoBezig === id) this._fotoBezig = null; }, 20e3); });
+      }
+    }
+    if (this._standNu() === "keuken") this._lijstLees();
+  }
+  // ---- stem
+  _demp(aan) {
+    const v = this._audio, doel = Math.max(0, Math.min(1, +(this._config.radio_volume ?? 1)));
+    if (!!this._zacht === aan) return;
+    this._zacht = aan; if (!v || !v.src || !this._radioUrl()) return;
+    clearInterval(this._fade);
+    const van = v.volume, naar = aan ? doel * 0.15 : doel, t0 = Date.now(), ms = aan ? 350 : 1800;
+    this._fade = setInterval(() => { const f = Math.min(1, (Date.now() - t0) / ms); v.volume = Math.max(0, Math.min(1, van + (naar - van) * f)); if (f >= 1) clearInterval(this._fade); }, 60);
+    if (!aan && v.paused) v.play().catch(() => {});                                  // mocht het scherm de radio toch stilgezet hebben
+  }
+  _zeg(tekst, bel, o) {
+    const X = window.zsExtra, op = o || {}, id = this._zegId = (this._zegId || 0) + 1, klaar = (ok) => { if (this._zegId === id) this._demp(false); if (op.eind) op.eind(ok); };
+    const praat = () => X.spreek(this._hass, tekst, { stem: this._config.stem, start: (s) => { if (this._zegId === id) this._demp(true); if (op.start) op.start(s); }, eind: klaar });
+    return bel ? X.bel("kort").then(() => new Promise((r) => setTimeout(r, 700))).then(() => this._zegId === id ? praat() : false) : praat();
+  }
+  _praatje() {
+    const st = this._hass && this._hass.states[this._config.entity]; if (!st) return;
+    const z = window.zsExtra.praatje(this._praatData(st.attributes)), P = this._praat = { z, nu: -1, stem: "", tot: Date.now() + 90e3 };
+    this._opnieuw();
+    this._zeg(z.map((x) => x.t).join(" "), false, {
+      start: (duur) => {                                                              // de zin die nu gezegd wordt licht op
+        if (this._praat !== P) return;
+        const n = z.reduce((s, x) => s + x.t.length, 0); let t = 0;
+        P.tik = z.map((x, i) => { const w = t; t += x.t.length / n * duur * 1000; return setTimeout(() => { P.nu = i; if (this._praat === P && this._c) this._c.querySelectorAll(".praat p").forEach((p, j) => p.classList.toggle("nu", j === i)); }, w); });
+      },
+      eind: (ok) => {
+        if (this._praat !== P) return;
+        if (ok) { P.klaar = setTimeout(() => { if (this._praat === P) this._praatStop(); }, 2500); return; }
+        P.stem = "uit"; P.klaar = setTimeout(() => { if (this._praat === P) this._praatStop(); }, 30e3); this._opnieuw();
+      },
+    });
+  }
+  _praatStop(stil) { const P = this._praat; this._praat = null; if (P) { (P.tik || []).forEach(clearTimeout); clearTimeout(P.klaar); } window.zsExtra.stil(); this._demp(false); if (!stil) this._opnieuw(); }
+  _praatData(a) {
+    const C = a.cheap || {}, P = a.price || {}, nx = C.on ? null : zsVolgende(C, P.h || []), w = this._weer(), ag = this._agenda();
+    const WO = { sunny: "zonnig", "clear-night": "helder", partlycloudy: "half bewolkt", cloudy: "bewolkt", rainy: "regenachtig", pouring: "erg nat", lightning: "onweersachtig", "lightning-rainy": "onweersachtig", snowy: "winters, met sneeuw", "snowy-rainy": "winters, met natte sneeuw", fog: "mistig", windy: "winderig", "windy-variant": "winderig" };
+    const lijst = this._lijstEnt(), n = lijst ? +this._hass.states[lijst].state : 0, z = ((a.huis || {}).z || {}).weer || {};
+    return { nu: new Date(), wie: this._config.wie || "", weer: w ? { t: w.t, woord: WO[w.s] || "", regen: w.regen ? w.regen.t : "" } : z.t != null ? { t: Math.round(z.t), woord: z.woord === "regen" ? "nat" : z.woord || "" } : null,
+      goedkoop: { aan: !!C.on, tot: C.until, prijs: C.price ?? P.now, van: nx && nx.from, morgen: !!(nx && nx.day), prijs2: nx && nx.min },
+      plan: (a.plan || []).map((x) => ({ n: x.n, w: x.w, s: x.s, morgen: !!x.day, nu: !!x.now })), klaar: this._witgoed().filter((x) => x.nu).map((x) => x.b),
+      afval: this._afval().map((x) => ({ naam: x.naam, dagen: x.days })), agenda: ag, boodschappen: n > 0 ? n : 0 };
+  }
+  _wekPil() { const W = this._wek || []; return !W.length || this._standNu() === "keuken" ? "" : `<button type="button" class="wpil" aria-label="Kookwekker"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.6 1.6"/></svg><b>${window.zsExtra.rest((Math.min(...W.map((w) => w.eind)) - Date.now()) / 1000)}</b></button>`; }
+  _overheen() { return this._praat ? window.zsExtra.praatHtml(this._praat.z, this._praat.nu, this._praat.stem) : this._mom && window.zsStanden ? window.zsStanden.moment(this._mom) : ""; }
+  _momWeg() {
+    const m = this._mom, st = this._hass && this._hass.states[this._config.entity], ent = st && st.attributes.actie;
+    this._mom = null; window.zsExtra && window.zsExtra.stil();
+    if (m && m.k === "brief") {
+      this._briefWeg = m.id; try { localStorage.setItem("zs_brief_weg", m.id); } catch (e) { /* alleen in het geheugen */ }
+      if (ent && this._hass.callService) this._hass.callService("input_text", "set_value", { entity_id: ent, value: `brief:${m.id}|gelezen||${Date.now() % 100000}` });
+    }
+    this._opnieuw();
+  }
+  // ---- kookwekkers en boodschappen
+  _wekBewaar() { try { localStorage.setItem("zs_wekkers", JSON.stringify(this._wek)); } catch (e) { /* alleen in het geheugen */ } this._wekTik(); }
+  _wekTik() {
+    clearInterval(this._wekI); this._wekI = null;
+    if (!(this._wek || []).length) return;
+    // elke seconde alleen de cijfers, niet het hele scherm
+    this._wekI = setInterval(() => {
+      if (!this._c || !this.isConnected) return;
+      for (const w of this._wek) {
+        const s = (w.eind - Date.now()) / 1000, k = this._c.querySelector(`[data-wk="${w.id}"]`);
+        if (s <= 0) { this._opnieuw(); return; }
+        if (k) { k.querySelector("[data-rest]").textContent = window.zsExtra.rest(s); k.querySelector(".b").setAttribute("stroke-dasharray", (Math.max(0, Math.min(1, s / w.duur)) * 100).toFixed(1) + " 100"); }
+      }
+      const p = this._c.querySelector(".wpil b"), e = Math.min(...this._wek.map((w) => w.eind));
+      if (p) p.textContent = window.zsExtra.rest((e - Date.now()) / 1000);
+    }, 1000);
+  }
+  _lijstEnt() {
+    const c = this._config, h = this._hass;
+    if (c.lijst === false || !h) return null;
+    return c.lijst && h.states[c.lijst] ? c.lijst : Object.keys(h.states).filter((e) => /^todo\..*(boodschap|shopping|supermarkt)/.test(e))[0] || null;
+  }
+  _lijstLees(nu) {
+    const e = this._lijstEnt(), h = this._hass; if (!e || !h.callWS) { this._lijst = null; return; }
+    const v = h.states[e].state + (h.states[e].last_updated || "");
+    if (!nu && this._lijstVan === v && Date.now() - this._lijstT < 60e3) return;
+    this._lijstVan = v; this._lijstT = Date.now();
+    h.callWS({ type: "todo/item/list", entity_id: e }).then((r) => {
+      const l = (r && r.items) || [], open = l.filter((x) => x.status !== "completed"), op = new Set(open.map((x) => x.summary.toLowerCase()));
+      const L = { open, vaak: l.filter((x) => x.status === "completed" && !op.has(x.summary.toLowerCase())).reverse() }, k = JSON.stringify(L);
+      if (k !== this._lijstK) { this._lijstK = k; this._lijst = L; this._lijstV = (this._lijstV || 0) + 1; if (this._standNu() === "keuken") this._opnieuw(); }
+    }).catch(() => {});
+  }
+  // een tik op een van deze knoppen; geeft true als hij afgehandeld is
+  _eigenTik(e) {
+    const h = this._hass, X = window.zsExtra;
+    if (e.target.closest("[data-vertel]")) { this._praatje(); return true; }
+    if (e.target.closest(".wpil")) { this._kiesStand("keuken"); return true; }
+    const w = e.target.closest("[data-wekker]");
+    if (w) {
+      const v = w.dataset.wekker, x = this._wek.find((y) => y.id === w.dataset.id);
+      if (v === "weg") this._wek = this._wek.filter((y) => y !== x);
+      else if (v === "+1") { if (x) { x.eind += 60e3; x.duur += 60; } }
+      else if (this._wek.length < 3) { this._wek.push({ id: "w" + Date.now() % 1e8, naam: w.dataset.naam, duur: +v * 60, eind: Date.now() + +v * 60e3 }); X.bel("kort"); }      // de tik maakt meteen het geluid wakker
+      this._wekBewaar(); this._kiesStand("keuken"); return true;
+    }
+    const k = e.target.closest("[data-klaar],[data-weer]"), ent = this._lijstEnt();
+    if (k) {
+      const uid = k.dataset.klaar || k.dataset.weer;
+      if (ent && h.callService && !k.classList.contains("weg")) {
+        k.classList.add("weg");
+        Promise.resolve(h.callService("todo", "update_item", { entity_id: ent, item: uid, status: k.dataset.klaar ? "completed" : "needs_action" })).catch(() => k.classList.remove("weg")).then(() => setTimeout(() => this._lijstLees(true), 900));
+      }
+      this._standTot = Date.now() + 600e3; return true;
+    }
+    const t = e.target.closest("[data-tik]");
+    if (t) { h.callService("homeassistant", "toggle", { entity_id: t.dataset.tik }); return true; }
+    return !!e.target.closest(".klijstje ul");                                       // naast een regel tikken: niets doen
   }
   // Radio in het scherm: zo speelt de muziek door terwijl het scherm in beeld is (een Nest Hub draait maar één cast-app).
   // radio_entity: een input_text met een stream-URL (of een Music Assistant-id "builtin://radio/<url>"); leeg = geen radio.
@@ -629,7 +813,7 @@ class ZonnestuurHubCard extends HTMLElement {
         // Zacht laten opkomen: nooit in één keer hard.
         const doel = Math.max(0, Math.min(1, +(this._config.radio_volume ?? 1))), t0 = Date.now();
         clearInterval(this._fade);
-        this._fade = setInterval(() => { const f = Math.min(1, (Date.now() - t0) / 6000); a.volume = doel * f * f; if (f >= 1) clearInterval(this._fade); }, 100);
+        this._fade = setInterval(() => { const f = Math.min(1, (Date.now() - t0) / 6000); a.volume = doel * f * f * (this._zacht ? 0.15 : 1); if (f >= 1) clearInterval(this._fade); }, 100);
       });
       a.addEventListener("pause", () => upd(this._audio.src ? "pauze" : ""));
       const retry = () => { upd("laden"); clearTimeout(this._rt); this._rt = setTimeout(() => { if (this._audio.src) { this._audio.volume = 0; this._audio.load(); this._audio.play().catch(() => upd("tik")); } }, 5000); };
@@ -688,8 +872,8 @@ class ZonnestuurHubCard extends HTMLElement {
     const txt = this._rs === "tik" ? "Tik voor de radio" : this._rs === "laden" ? `${zsEsc(this._radioName())} · laden` : zsEsc(this._radioName());
     return `<span class="radio ${this._rs}"><span class="eq"><i></i><i></i><i></i></span>${txt}</span>`;
   }
-  disconnectedCallback() { if (this._fcSub) { this._fcSub.then((u) => u && u()).catch(() => {}); this._fcSub = null; } clearInterval(this._t); this._t = null; this._key = null; if (this._audio) { this._audio.pause(); this._audio.removeAttribute("src"); this._audio.dataset.u = ""; this._rs = ""; } }
-  connectedCallback() { if (!this._t && this._hass) { this._t = setInterval(() => { this.hass = this._hass; }, 5000); this._key = null; this.hass = this._hass; } }
+  disconnectedCallback() { if (this._fcSub) { this._fcSub.then((u) => u && u()).catch(() => {}); this._fcSub = null; } clearInterval(this._t); this._t = null; this._key = null; clearInterval(this._wekI); this._wekI = null; if (this._praat) this._praatStop(true); if (this._audio) { this._audio.pause(); this._audio.removeAttribute("src"); this._audio.dataset.u = ""; this._rs = ""; } }
+  connectedCallback() { if (!this._t && this._hass) { this._t = setInterval(() => { this.hass = this._hass; }, 5000); this._key = null; if (window.zsExtra) this._wekTik(); this.hass = this._hass; } }
   // Afval: welke container deze week aan de weg moet. Vindt zelf de sensoren van "Afvalbeheer" (…_gft, …_papier, …_pmd, …_restafval),
   // of geef ze op: afval: [{ entity, naam, kleur }]. afval: false zet het uit.
   _afval() {
@@ -842,7 +1026,8 @@ class ZonnestuurHubCard extends HTMLElement {
       let v = st.state;
       if (v === "on") v = "aan"; else if (v === "off") v = "uit";
       else if (!isNaN(+v) && v !== "") v = (+v).toLocaleString("nl-NL", { maximumFractionDigits: Math.abs(+v) >= 100 ? 0 : 1 });
-      chips.push({ p: 6, h: `<div class="chip" style="--bin:var(--g)">${icon(/°|K$/.test(u) ? '<path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0zM12 9v7"/>' : /^light\./.test(t.entity) ? '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>' : u === "%" ? '<path d="M12 3.5s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11z"/>' : '<path d="M4 16a8 8 0 0 1 16 0M12 16l4-5"/>')}<div><b class="num">${zsEsc(v)}${u ? " " + zsEsc(u) : ""}</b><span>${zsEsc(n)}</span></div></div>` });
+      const kan = /^(light|input_boolean|switch)\./.test(t.entity) && !/was|droog|droger|vaat|dish|wash|dry/i.test(t.entity), el = kan ? "button" : "div";     // een lamp zet je hier zelf aan; witgoed nooit (dat breekt een programma af)
+      chips.push({ p: kan ? 2.8 : 6, h: `<${el} class="chip${kan && st.state === "on" ? " nu" : ""}" style="--bin:var(--g)"${kan ? ` type="button" data-tik="${zsEsc(t.entity)}"` : ""}>${icon(/°|K$/.test(u) ? '<path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0zM12 9v7"/>' : /^light\./.test(t.entity) ? '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>' : u === "%" ? '<path d="M12 3.5s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11z"/>' : '<path d="M4 16a8 8 0 0 1 16 0M12 16l4-5"/>')}<div><b class="num">${kan ? zsEsc(n) : zsEsc(v) + (u ? " " + zsEsc(u) : "")}</b><span>${kan ? zsEsc(v) : zsEsc(n)}</span></div></${el}>` });
     }
     // 's Avonds: wanneer is het morgen het goedkoopst? (handig om de was te plannen)
     const tm = (a.tips || []).find((t) => t.kind === "prijs" && /morgen/i.test(t.t || ""));
@@ -857,17 +1042,7 @@ class ZonnestuurHubCard extends HTMLElement {
     const C = a.cheap || {}, P = a.price || {}, H = P.h || [], now = Date.now() / 1000;
     const on = !!C.on;
     // Geen 'goedkoop' blok (alle uren boven het gemiddelde van vandaag)? Dan toch het goedkoopste blok van 3 uur dat nog komt
-    let nx = C.next;
-    if (!on && !nx) {
-      const kom = H.filter((r) => r[0] + 3600 > now);
-      let best = null;
-      for (let i = 0; i + 3 <= kom.length; i++) { const g = (kom[i][1] + kom[i + 1][1] + kom[i + 2][1]) / 3; if (!best || g < best.g - 1e-6) best = { g, i }; }
-      if (best) {
-        const v = new Date(kom[best.i][0] * 1000), t = new Date((kom[best.i + 2][0] + 3600) * 1000), hm = (d) => d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
-        nx = { from: hm(v), until: hm(t), from_ts: kom[best.i][0], until_ts: kom[best.i + 2][0] + 3600, min: Math.min(kom[best.i][1], kom[best.i + 1][1], kom[best.i + 2][1]),
-               day: v.toDateString() !== new Date().toDateString(), zelf: true };
-      }
-    }
+    const nx = on ? C.next : zsVolgende(C, H);
     const clock = new Date().toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
     const pnow = C.price ?? P.now;
     const under = on && C.avg ? Math.round((1 - pnow / C.avg) * 100) : null;
@@ -921,21 +1096,24 @@ class ZonnestuurHubCard extends HTMLElement {
     const uur = new Date().getHours();
     const groet = cf.begroeting ? `<span class="groet">${uur < 6 ? "Goedenacht" : uur < 12 ? "Goedemorgen" : uur < 18 ? "Goedemiddag" : "Goedenavond"}${cf.wie ? ", " + zsEsc(cf.wie) : ""}</span>` : "";
     const logo = `<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="zslg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf5c"/><stop offset="1" stop-color="#ff8a00"/></linearGradient></defs><circle cx="16" cy="16" r="7" fill="url(#zslg)"/><path d="M16 3v3M16 26v3M3 16h3M26 16h3M6.8 6.8l2.1 2.1M23.1 23.1l2.1 2.1M6.8 25.2l2.1-2.1M23.1 8.9l2.1-2.1" fill="none" stroke="#f79a1c" stroke-width="2.2" stroke-linecap="round"/></svg>`;
-    const top = `<div class="top"><span class="brand">${logo}${groet || "Zonnestuur"}${(a.save || {}).month > 0.5 && cf.besparing !== false ? `<em class="sv">${zsEur(a.save.month)} bespaard deze maand</em>` : ""}</span><span class="tr">${this._radioPill()}${this._radioKnopHtml()}${window.zsStanden ? window.zsStanden.knoppen(this._standNu()) : ""}<span class="clock">${clock}</span></span></div>`;
-    if (zsNacht(cf.nacht_van, cf.nacht_tot)) {
+    const top = `<div class="top"><span class="brand">${logo}${groet || "Zonnestuur"}${(a.save || {}).month > 0.5 && cf.besparing !== false && !this._rs && !(this._wek || []).length ? `<em class="sv">${zsEur(a.save.month)} bespaard deze maand</em>` : ""}</span><span class="tr">${(this._wek || []).length && this._rs !== "tik" ? "" : this._radioPill()}${this._radioKnopHtml()}${this._wekPil()}${window.zsStanden ? window.zsStanden.knoppen(this._standNu(), this._volg(), !!window.zsExtra && cf.voorlezen !== false) : ""}<span class="clock">${clock}</span></span></div>`;
+    const zelf = this._stand && this._stand !== "vandaag" && Date.now() < this._standTot;     // 's nachts toch iets gekozen: dan dat even laten zien
+    if (zsNacht(cf.nacht_van, cf.nacht_tot) && !zelf) {
       // Nachtstand: gedimd en warm, alleen de klok en wanneer het goedkoop is.
       return `<div class="hub donker nacht${lite ? " lite" : ""}" style="${stijl}">${top}
-        <div class="mid nmid"><div class="nklok">${clock}</div><div class="nreg">${on ? `Goedkoop tot ${zsEsc(C.until)} · ${zsEur(pnow)}` : nx ? `Goedkope stroom ${nx.day ? "morgen " : ""}van ${zsEsc(nx.from)} tot ${zsEsc(nx.until)}` : ""}</div></div><div></div></div>`;
+        <div class="mid nmid"><div class="nklok">${clock}</div><div class="nreg">${on ? `Goedkoop tot ${zsEsc(C.until)} · ${zsEur(pnow)}` : nx ? `Goedkope stroom ${nx.day ? "morgen " : ""}van ${zsEsc(nx.from)} tot ${zsEsc(nx.until)}` : ""}</div></div><div></div>${this._overheen()}</div>`;
     }
     const S = window.zsStanden, stand = this._standNu();
-    if (S && (stand !== "vandaag" || this._mom)) {
+    if (S && (stand !== "vandaag" || this._mom || this._praat)) {
       const ctx = { tijd: clock, uur, held, on, piek, tot: C.until, van: nx ? (nx.day ? "morgen " : "") + nx.from : "", kanDoen: !!(a.actie && this._hass && this._hass.states[a.actie]) };
-      const mom = this._mom ? S.moment(this._mom) : "", kl = klas.replace(" sfeer", "").replace(" dicht", "");
+      const mom = this._overheen(), kl = klas.replace(" sfeer", "").replace(" dicht", "");
       if (stand === "klok" || stand === "doek") return `<div class="${kl} vol s-${stand}" style="${stijl}">${S[stand](a, ctx)}${top}${mom}</div>`;
       if (stand === "wanneer") {
         const w = this._herWacht, b = w ? Object.assign({}, a, { wanneer: (a.wanneer || []).map((x) => x.s === w.s ? Object.assign({}, x, { her: w.at }) : x) }) : a;
         return `<div class="${kl} s-wanneer" style="${stijl}">${top}${S.wanneer(b, ctx)}${mom}</div>`;
       }
+      if (stand === "keuken") return `<div class="${kl} s-keuken" style="${stijl}">${top}${window.zsExtra.keuken(this._wek || [], this._lijst || (this._lijstEnt() ? { open: [], laden: true } : null))}${mom}</div>`;
+      if (stand === "foto" && this._fotoNu) return `<div class="${kl.replace(/\blicht\b/, "donker")} vol s-foto" style="${stijl}">${window.zsExtra.foto(this._fotoNu.url, this._fotoNu.staand, S.verhaal(a, ctx), clock)}${top}${mom}</div>`;
       this._momHtml = mom;
     } else this._momHtml = "";
     const duurLab = zsDuurLabel(H, now, blkFrom, blkTo);

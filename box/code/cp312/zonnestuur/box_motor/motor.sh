@@ -17,7 +17,7 @@ if [ -d "$APP/images" ]; then                      # images uit het SD-kaartbeel
   for t in "$APP"/images/*.tar; do [ -e "$t" ] && docker load -q -i "$t" && rm -f "$t"; done
   rmdir "$APP/images" 2>/dev/null || true
 fi
-mkdir -p /var/lib/zonnestuur/{ha,matter,otbr,evcc/data,mosquitto/data}
+mkdir -p /var/lib/zonnestuur/{ha,media,matter,otbr,evcc/data,mosquitto/data}
 [ -f /var/lib/zonnestuur/mosquitto/mosquitto.conf ] || printf 'listener 1883\nallow_anonymous true\npersistence true\npersistence_location /mosquitto/data/\n' > /var/lib/zonnestuur/mosquitto/mosquitto.conf
 chown -R 1883:1883 /var/lib/zonnestuur/mosquitto/data 2>/dev/null || true
 HACONF=/var/lib/zonnestuur/ha/configuration.yaml

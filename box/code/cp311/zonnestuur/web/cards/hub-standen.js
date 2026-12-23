@@ -198,9 +198,9 @@
   }
 
   // ------------------------------------------------------------------------------------------------ een moment
-  var MI = { was: IC.was, goed: '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6l1-8z"/>', auto: '<path d="M5 16V11l2-5h10l2 5v5M3.5 16h17v3h-17zM6 11h12"/>', herinner: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.6 1.6M4.5 5.5l3-2.5M19.5 5.5l-3-2.5"/>' };
+  var MI = { brief: '<path d="M5 4h14v10l-5.5 6H5zM13.5 20v-6H19M8 8.5h8M8 12h4"/>',  was: IC.was, goed: '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6l1-8z"/>', auto: '<path d="M5 16V11l2-5h10l2 5v5M3.5 16h17v3h-17zM6 11h12"/>', herinner: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.6 1.6M4.5 5.5l3-2.5M19.5 5.5l-3-2.5"/>' }; MI.wekker = MI.herinner;
   function moment(m) {
-    return '<div class="moment m-' + m.k + '"><span class="mic"><svg viewBox="0 0 24 24">' + (MI[m.k] || MI.goed) + '</svg></span><h2>' + esc(m.t) + "</h2><p>" + esc(m.s) + "</p><small>Tik om te sluiten</small></div>";
+    return '<div class="moment m-' + m.k + (String(m.t).length > 34 ? " lang" : "") + '"><span class="mic"><svg viewBox="0 0 24 24">' + (MI[m.k] || MI.goed) + '</svg></span><h2>' + esc(m.t) + "</h2><p>" + esc(m.s) + "</p><small>" + (m.k === "brief" ? "Tik als je het gelezen hebt" : m.k === "wekker" ? "Tik om hem stil te zetten" : "Tik om te sluiten") + "</small></div>";
   }
   // Wat is er veranderd sinds de vorige keer dat het scherm keek? (alleen echte veranderingen, nooit bij het openen)
   function nieuweMomenten(oud, nu, uur) {
@@ -269,14 +269,15 @@
   @media (max-aspect-ratio: 1/1) { .klokstand { grid-template-columns: 1fr; align-content: center; } .plaat { width: 92vw; height: auto; } .kzij { padding: 0 4vw; } .wrij { grid-template-columns: 1fr 1fr; } .dhuis { width: 92%; } .dtekst { max-width: 90%; top: 12vh; } .dtijd { font-size: 24vw; } .kzij { padding-top: 0; } }
   `;
   var KNOP = [["vandaag", "Vandaag", '<path d="M4 11.5 12 5l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/>'], ["klok", "Zonneklok", '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/>'],
-    ["doek", "Schilderij", '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M4 16.5l4.5-5 4 4 2.5-2.5 5 4"/><circle cx="15.5" cy="9" r="1.3"/>'], ["wanneer", "Wat kost het nu?", IC.was]];
-  function knoppen(nu) { return '<span class="standen" role="group" aria-label="Scherm kiezen">' + KNOP.map(function (k) { return '<button type="button" data-stand="' + k[0] + '" class="' + (k[0] === nu ? "is" : "") + '" aria-pressed="' + (k[0] === nu) + '" aria-label="' + k[1] + '"><svg viewBox="0 0 24 24">' + k[2] + "</svg></button>"; }).join("") + "</span>"; }
+    ["doek", "Schilderij", '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M4 16.5l4.5-5 4 4 2.5-2.5 5 4"/><circle cx="15.5" cy="9" r="1.3"/>'], ["wanneer", "Wat kost het nu?", IC.was],
+    ["keuken", "Keuken: kookwekker en boodschappen", '<path d="M6 3v7a2.5 2.5 0 0 0 5 0V3M8.5 12.5V21M17 21v-7M17 14c-2 0-2.5-2-2.5-5S15.5 3 17 3z"/>'], ["foto", "Eigen foto's", '<path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/>']];
+  function knoppen(nu, volg, vertel) { return (vertel ? '<span class="standen"><button type="button" class="vertel" data-vertel aria-label="Vertel me mijn dag"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button></span>' : "") + '<span class="standen" role="group" aria-label="Scherm kiezen">' + KNOP.filter(function (k) { return !volg || volg.indexOf(k[0]) >= 0; }).map(function (k) { return '<button type="button" data-stand="' + k[0] + '" class="' + (k[0] === nu ? "is" : "") + '" aria-pressed="' + (k[0] === nu) + '" aria-label="' + k[1] + '"><svg viewBox="0 0 24 24">' + k[2] + "</svg></button>"; }).join("") + "</span>"; }
   // Vanzelf: overdag elke vijf minuten een andere, 's ochtends en rond het eten gewoon Vandaag, 's avonds rustig
-  function vanzelf(d) {
+  function vanzelf(d, foto) {
     var u = d.getHours(), b = Math.floor(d.getMinutes() / 5);
     if ((u >= 6 && u < 9) || (u >= 17 && u < 19)) return b % 4 === 3 ? "klok" : "vandaag";
-    if (u >= 21 || u < 6) return b % 3 === 2 ? "klok" : "doek";
-    return ["vandaag", "klok", "doek"][b % 3];
+    if (u >= 21 || u < 6) return b % 3 === 2 ? "klok" : foto && b % 3 === 1 ? "foto" : "doek";
+    return foto ? ["vandaag", "klok", "foto", "doek"][b % 4] : ["vandaag", "klok", "doek"][b % 3];
   }
-  window.zsStanden = { klok: klok, doek: doek, wanneer: wanneer, moment: moment, nieuw: nieuweMomenten, knoppen: knoppen, vanzelf: vanzelf, css: CSS, volg: KNOP.map(function (k) { return k[0]; }), uren24: uren24 };
+  window.zsStanden = { klok: klok, doek: doek, wanneer: wanneer, moment: moment, nieuw: nieuweMomenten, knoppen: knoppen, vanzelf: vanzelf, css: CSS, verhaal: verhaal, volg: KNOP.map(function (k) { return k[0]; }), uren24: uren24 };
 })();

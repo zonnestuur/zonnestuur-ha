@@ -18,6 +18,7 @@ services:
       TZ: Europe/Amsterdam
     volumes:
       - /var/lib/zonnestuur/ha:/config
+      - /var/lib/zonnestuur/media:/media      # eigen foto's voor het scherm in huis
       - /etc/localtime:/etc/localtime:ro
       - /run/dbus:/run/dbus:ro
       - /dev:/dev                    # dongles die later worden ingeprikt; toegang beperkt door de regels hierboven

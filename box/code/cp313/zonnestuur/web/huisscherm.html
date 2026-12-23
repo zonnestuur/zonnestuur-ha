@@ -131,6 +131,9 @@ html, body { overscroll-behavior-y: none; }
   .sub { font-size: 15px; font-weight: 650; margin: 20px 0 4px; }
   .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; align-items: center; }
   .dev.sel { border-color: var(--sun); }
+.fl { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; } .fl:empty { display: none; }
+.fl div { position: relative; aspect-ratio: 16/10; } .fl img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; display: block; }
+.fl button { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(10,16,28,.72); color: #fff; font: 600 14px/1 inherit; cursor: pointer; }
 </style>
 <link rel="stylesheet" href="stijl.css">
 </head>
@@ -147,6 +150,18 @@ html, body { overscroll-behavior-y: none; }
   <section class="card" id="state"><div class="small muted"><span class="spin"></span>Even kijken welke apparaten er zijn…</div></section>
 
   <section class="card" id="mine" hidden><h2 class="t">Jouw schermen en speakers</h2><div class="list" id="mineList"></div></section>
+
+  <section class="card" id="brief" hidden><h2 class="t">Briefje op het scherm</h2>
+    <p class="small muted" style="margin:0 0 12px">Het komt groot in beeld en blijft staan tot iemand erop tikt. Dan zie je hier dat het gelezen is.</p>
+    <div class="row"><div class="field" style="flex:3 1 260px"><label for="b_t">Bericht</label><input id="b_t" maxlength="160" placeholder="Bijv. Ik ben om zes uur thuis, zet de aardappels vast op"></div>
+      <div class="field" style="flex:1 1 130px"><label for="b_v">Van (mag leeg)</label><input id="b_v" maxlength="24" autocomplete="given-name"></div></div>
+    <label class="small" style="display:flex;gap:10px;align-items:center;font-weight:500;margin-bottom:12px"><input type="checkbox" id="b_z" checked> Ook voorlezen</label>
+    <div class="acts" style="margin-top:0"><button class="btn" id="b_ok" type="button">Op het scherm zetten</button><button class="btn ghost" id="b_weg" type="button" hidden>Weghalen</button><span id="b_m" class="small" role="status"></span></div></section>
+
+  <section class="card" id="fotos" hidden><h2 class="t">Jouw foto's op het scherm</h2>
+    <p class="small muted" style="margin:0 0 12px">Het scherm wordt een fotolijst met de tijd en de stroomprijs erbij. Ze worden alleen bij jou thuis bewaard, niet bij Google en niet bij ons.</p>
+    <div id="f_l" class="fl"></div>
+    <div class="acts"><label class="btn" for="f_in" id="f_lab" tabindex="0" role="button">Foto's kiezen</label><input id="f_in" type="file" accept="image/*" multiple hidden><span id="f_m" class="small" role="status"></span></div></section>
 
   <section class="card" id="devs" hidden><h2 class="t">Apparaat toevoegen</h2>
     <p class="small muted" style="margin:-4px 0 0">Google-apparaten die Zonnestuur in je huis heeft gevonden.</p>
@@ -171,9 +186,15 @@ html, body { overscroll-behavior-y: none; }
         <div class="field"><label for="e_tot">Tot</label><input id="e_tot" type="time" value="23:00"></div>
       </div>
       <div class="sub">Wat zie je?</div>
-      <div class="field"><div class="seg" role="group" aria-label="Stand van het scherm" id="s_stand" style="flex-wrap:wrap;border-radius:22px;width:fit-content;max-width:100%"><button type="button" data-v="vanzelf">Wisselt vanzelf</button><button type="button" data-v="vandaag">Vandaag</button><button type="button" data-v="klok">Zonneklok</button><button type="button" data-v="doek">Schilderij</button><button type="button" data-v="wanneer">Wat kost het nu?</button></div>
+      <div class="field"><div class="seg" role="group" aria-label="Stand van het scherm" id="s_stand" style="flex-wrap:wrap;border-radius:22px;width:fit-content;max-width:100%"><button type="button" data-v="vanzelf">Wisselt vanzelf</button><button type="button" data-v="vandaag">Vandaag</button><button type="button" data-v="klok">Zonneklok</button><button type="button" data-v="doek">Schilderij</button><button type="button" data-v="wanneer">Wat kost het nu?</button><button type="button" data-v="keuken">Keuken</button><button type="button" data-v="foto">Eigen foto's</button></div>
         <span class="hint">Op het scherm zelf veeg je naar links of rechts voor een andere stand. Na drie minuten komt deze keuze terug.</span></div>
       <label class="small" style="display:flex;gap:10px;align-items:center;font-weight:500;margin:10px 0 4px"><input type="checkbox" id="s_mom"> Even groot in beeld als er iets is: de was is klaar, stroom is nu goedkoop, de auto is geladen</label>
+      <div class="sub">De stem van het scherm</div>
+      <p class="hint" style="margin:0 0 8px">Het scherm praat zelf. Het blijft gewoon staan en de radio gaat even zachter. Is er een stem die in huis zelf draait, dan gebruikt hij die; anders een stem via internet.</p>
+      <label class="small" style="display:flex;gap:10px;align-items:center;font-weight:500;margin:4px 0"><input type="checkbox" id="s_voor"> Knop 'Vertel me mijn dag': weer, stroom, container en agenda</label>
+      <label class="small" style="display:flex;gap:10px;align-items:center;font-weight:500;margin:4px 0"><input type="checkbox" id="s_hard"> Hardop zeggen als er iets is, zoals 'De was is klaar' (tussen 7 en 22 uur)</label>
+      <div class="row" style="margin-top:8px;align-items:flex-end"><div class="field" style="flex:0 1 220px"><label for="s_pom">Elke dag vanzelf voorlezen om</label><input id="s_pom" type="time"></div>
+        <label class="small" style="display:flex;gap:10px;align-items:center;font-weight:500;margin-bottom:26px"><input type="checkbox" id="s_pwe"> Ook in het weekend</label></div>
       <div class="sub">Jouw stijl</div>
       <div class="row" style="align-items:flex-end">
         <div class="field" style="flex:0 0 auto"><label>Kleur</label><div class="kleur" id="s_accent" role="group" aria-label="Kleur"></div><span class="hint">Zie je als de stroom goedkoop is</span></div>
@@ -190,7 +211,7 @@ html, body { overscroll-behavior-y: none; }
       <label>Eigen tegels (maximaal 4)</label>
       <div id="s_tegels" class="tl"></div>
       <div class="row" id="s_tegeladd" style="margin-top:6px"><div class="field" style="flex:2 1 260px;margin:0"><select id="s_tegel" aria-label="Tegel toevoegen"></select></div></div>
-      <p class="hint" style="margin:6px 0 10px">Bijvoorbeeld de temperatuur buiten, de luchtvochtigheid of een lamp.</p>
+      <p class="hint" style="margin:6px 0 10px">Bijvoorbeeld de temperatuur buiten of de luchtvochtigheid. Een lamp zet je op het scherm met een tik aan en uit.</p>
       <label>Volgorde onderaan</label>
       <div id="s_volg" class="tl" style="margin-top:6px"></div>
       <div class="prev" id="prevBox" aria-label="Voorbeeld van het scherm"><iframe id="prev" title="Voorbeeld van het scherm" tabindex="-1"></iframe></div>
@@ -320,7 +341,7 @@ function render() {
 }
 
 async function laad() {
-  try { OV = await api("api/huisscherm"); render(); }
+  try { OV = await api("api/huisscherm"); render(); if (OV.cast) { briefLaad(); fotoLaad(); } }
   catch (e) { $("state").innerHTML = `<h2 class="t">Google Nest en Chromecast</h2><p class="err">${esc(e.message)}</p>`; }
 }
 
@@ -346,7 +367,7 @@ function open(s) {
   ED = Object.assign({ scherm: true, van: "", tot: "", blokken: {}, nieuws: [], radio: {} }, s);
   ED.radio = Object.assign({ naam: "", url: "", aan: "", uit: "", dagen: DAGEN.map((d) => d[0]), volume: 20, knop: true }, ED.radio || {});
   BLOKKEN.forEach(([k]) => { if (ED.blokken[k] == null) ED.blokken[k] = true; });
-  ED.stijl = Object.assign({ stand: "vanzelf", momenten: true, accent: "groen", thema: "zon", tekst: "normaal", nacht_van: "", nacht_tot: "", begroeting: false, wie: "", tegels: [], volgorde: ["info", "prijs", "nieuws"] }, ED.stijl || {});
+  ED.stijl = Object.assign({ stand: "vanzelf", momenten: true, voorlezen: true, hardop: false, praat_om: "", praat_weekend: false, accent: "groen", thema: "zon", tekst: "normaal", nacht_van: "", nacht_tot: "", begroeting: false, wie: "", tegels: [], volgorde: ["info", "prijs", "nieuws"] }, ED.stijl || {});
   ED.stijl.tegels = (ED.stijl.tegels || []).slice(); ED.stijl.volgorde = (ED.stijl.volgorde || []).slice();
   for (const k of ["info", "prijs", "nieuws"]) if (!ED.stijl.volgorde.includes(k)) ED.stijl.volgorde.push(k);
   stijl();
@@ -436,6 +457,7 @@ function stijl() {
   $("s_accent").innerHTML = KLEUREN.map(([k, c, n]) => `<button type="button" data-v="${k}" style="--c:${c}" class="${st.accent === k ? "on" : ""}" aria-label="${n}" aria-pressed="${st.accent === k}" title="${n}"></button>`).join("");
   for (const id of ["thema", "tekst", "stand"]) for (const b of $("s_" + id).children) { b.classList.toggle("on", b.dataset.v === st[id]); b.setAttribute("aria-pressed", b.dataset.v === st[id]); }
   $("s_mom").checked = st.momenten !== false;
+  $("s_voor").checked = st.voorlezen !== false; $("s_hard").checked = !!st.hardop; $("s_pom").value = st.praat_om || ""; $("s_pwe").checked = !!st.praat_weekend;
   $("s_groet").checked = st.begroeting; $("s_wiev").hidden = !st.begroeting; $("s_wie").value = st.wie || "";
   $("s_nvan").value = st.nacht_van || ""; $("s_ntot").value = st.nacht_tot || "";
   const kand = OV.tegels || [], naam = (e) => (kand.find((x) => x.entity === e) || {}).naam || e;
@@ -449,6 +471,8 @@ $("s_accent").onclick = (e) => { const b = e.target.closest("button"); if (!b) r
 $("s_thema").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; ED.stijl.thema = b.dataset.v; stijl(); draw(); };
 $("s_stand").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; ED.stijl.stand = b.dataset.v; stijl(); draw(); };
 $("s_mom").onchange = () => { ED.stijl.momenten = $("s_mom").checked; };
+$("s_voor").onchange = () => { ED.stijl.voorlezen = $("s_voor").checked; draw(); }; $("s_hard").onchange = () => { ED.stijl.hardop = $("s_hard").checked; };
+$("s_pom").onchange = () => { ED.stijl.praat_om = $("s_pom").value; }; $("s_pwe").onchange = () => { ED.stijl.praat_weekend = $("s_pwe").checked; };
 $("s_tekst").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; ED.stijl.tekst = b.dataset.v; stijl(); draw(); };
 $("s_groet").onchange = () => { ED.stijl.begroeting = $("s_groet").checked; stijl(); draw(); };
 $("s_wie").oninput = () => { ED.stijl.wie = $("s_wie").value; draw(); };
@@ -485,9 +509,59 @@ function draw() {
   Object.assign(cfg, { accent: st.accent, thema: st.thema, stand: st.stand === "vanzelf" ? "vandaag" : st.stand, tekst: st.tekst, begroeting: st.begroeting, wie: st.wie, volgorde: st.volgorde, tegels: st.tegels });
   // Voorbeeld van eigen tegels: we kennen hier alleen naam en eenheid, dus "…" als waarde
   for (const t of st.tegels || []) { const k = (OV.tegels || []).find((x) => x.entity === t.entity) || {}; tg[t.entity] = { state: k.waarde ?? "…", attributes: { friendly_name: k.naam || t.entity, unit_of_measurement: k.eenheid || "" } }; }
+  if (st.voorlezen === false) cfg.voorlezen = false;
   c.setConfig(cfg);
   c.hass = { states: { ...tg, "sensor.zonnestuur": { state: "x", last_updated: String(Date.now()), attributes: CARDS }, "input_text.voorbeeld": { state: "" } }, callService: () => Promise.resolve() };
 }
+// ---- briefje en foto's
+async function briefLaad() {
+  let r; try { r = await api("api/huisscherm/brief"); } catch (e) { return; }
+  $("brief").hidden = false; briefTekst(r);
+}
+function briefTekst(r) {
+  const b = r.brief, hm = (t) => new Date(t * 1000).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+  $("b_weg").hidden = !r.op_scherm;
+  $("b_m").innerHTML = !b ? "" : r.op_scherm ? `Nu op het scherm: ‘${esc(b.t)}’` : b.gelezen ? `<span class="ok">Gelezen om ${hm(b.gelezen)}:</span> ‘${esc(b.t)}’` : "";
+}
+$("b_ok").onclick = async () => {
+  $("b_ok").disabled = true;
+  try { briefTekst(await post("api/huisscherm/brief", { tekst: $("b_t").value, van: $("b_v").value, zeg: $("b_z").checked })); $("b_t").value = ""; }
+  catch (e) { $("b_m").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  $("b_ok").disabled = false;
+};
+$("b_weg").onclick = async () => { try { briefTekst(await post("api/huisscherm/brief", { weg: true })); } catch (e) { $("b_m").innerHTML = `<span class="err">${esc(e.message)}</span>`; } };
+setInterval(() => { if (!document.hidden && !$("b_weg").hidden) briefLaad(); }, 15000);
+const THUMB = {};
+async function fotoLaad() {
+  let r; try { r = await api("api/huisscherm/fotos"); } catch (e) { return; }
+  $("fotos").hidden = false;
+  $("f_l").innerHTML = r.fotos.map((n) => `<div><img data-f="${esc(n)}" alt="Foto op het scherm"><button type="button" data-n="${esc(n)}" aria-label="Foto weghalen">✕</button></div>`).join("");
+  for (const i of $("f_l").querySelectorAll("img")) {            // met het wachtwoord erbij, dat kan een gewone <img> niet
+    const n = i.dataset.f;
+    if (!THUMB[n]) { try { const x = await fetch("api/huisscherm/foto?n=" + encodeURIComponent(n), { headers: { "X-Token": token } }); if (x.ok) THUMB[n] = URL.createObjectURL(await x.blob()); } catch (e) { /* dan zonder voorbeeld */ } }
+    if (THUMB[n]) i.src = THUMB[n];
+  }
+}
+// Verkleinen in de browser tot schermformaat: sneller, en de plek waar de foto gemaakt is gaat niet mee.
+async function klein(f) {
+  const b = await createImageBitmap(f, { imageOrientation: "from-image" }), s = Math.min(1, 1600 / Math.max(b.width, b.height)), c = document.createElement("canvas");
+  c.width = Math.round(b.width * s); c.height = Math.round(b.height * s); c.getContext("2d").drawImage(b, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.84);
+}
+$("f_lab").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("f_in").click(); } };
+$("f_in").onchange = async () => {
+  const l = [...$("f_in").files]; let ok = 0, fout = "";
+  for (const [i, f] of l.entries()) {
+    $("f_m").innerHTML = `<span class="spin"></span>Foto ${i + 1} van ${l.length}…`;
+    let d; try { d = await klein(f); } catch (e) { fout = `${f.name} is niet te lezen`; continue; }
+    try { await post("api/huisscherm/foto-op", { data: d }); ok++; } catch (e) { fout = e.message; break; }
+  }
+  $("f_in").value = "";
+  $("f_m").innerHTML = (ok ? `<span class="ok">${ok === 1 ? "1 foto staat" : ok + " foto's staan"} klaar. Binnen een kwartier op het scherm.</span> ` : "") + (fout ? `<span class="err">${esc(fout)}</span>` : "");
+  fotoLaad();
+};
+$("f_l").onclick = async (e) => { const b = e.target.closest("[data-n]"); if (!b) return; b.disabled = true; try { await post("api/huisscherm/foto-weg", { n: b.dataset.n }); } catch (x) { $("f_m").innerHTML = `<span class="err">${esc(x.message)}</span>`; } fotoLaad(); };
+
 addEventListener("resize", () => { const box = $("prevBox"); if (box) $("prev").style.transform = `scale(${box.clientWidth / 1024})`; });
 
 $("e_cancel").onclick = () => { $("ed").hidden = true; ED = null; $("luister").pause(); };

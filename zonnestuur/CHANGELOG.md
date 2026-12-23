@@ -1,5 +1,14 @@
 # Wijzigingen
 
+## 0.140.0
+Het scherm in huis (Google Nest Hub) kan veel meer zelf, zonder hulp van Google.
+- **Het scherm praat.** Tik op het luidsprekertje en het vertelt je dag: het weer, wanneer stroom goedkoop is, wat Zonnestuur regelt, welke container weg moet en wat er in je agenda staat. Het scherm blijft staan en de radio gaat even zachter.
+- **Elke ochtend vanzelf voorlezen**, op de tijd die jij kiest. Ook kun je laten zeggen dat de was klaar is of dat stroom goedkoop wordt. Dit staat uit tot je het aanzet bij Huisscherm.
+- **Briefje op het scherm.** Typ op je telefoon een berichtje voor thuis. Het komt groot in beeld en wordt voorgelezen. Je ziet wanneer het gelezen is.
+- **Keuken.** Kookwekkers met één tik (drie tegelijk) en je boodschappenlijst om af te vinken.
+- **Eigen foto's.** Het scherm wordt een fotolijst, met de tijd en de stroomprijs erbij. De foto's worden alleen bij jou thuis bewaard.
+- **Lampen aantikken.** Een lamp die je als tegel koos, zet je op het scherm aan en uit.
+
 ## 0.139.0
 - Het Google-scherm heeft nu vier standen. Veeg naar links of rechts, of tik op een knop bovenin:
   - **Vandaag**: het scherm dat je al kende.
