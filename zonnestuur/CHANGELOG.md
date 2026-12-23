@@ -1,5 +1,8 @@
 # Wijzigingen
 
+## 0.142.1
+- Opgelost: gesproken berichten kwamen niet aan op een Google-scherm, en het scherm bleef het steeds opnieuw proberen. Nu werkt het op elk scherm.
+
 ## 0.142.0
 - Scherm in huis: nieuwe knop **Meer** met grote tegels voor de auto, de warmte, de week, je foto's, de radio en de voordeur.
 - **Hoe laat weg?** Kies op het scherm de dag, de tijd en hoe vol de auto moet zijn. Zonnestuur zoekt daar de goedkoopste uren bij.

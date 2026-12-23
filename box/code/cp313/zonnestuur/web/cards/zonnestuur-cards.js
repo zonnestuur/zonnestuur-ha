@@ -12,7 +12,7 @@
  *
  * Optioneel bij elke kaart: entity: sensor.zonnestuur
  */
-const ZS_VERSION = "1.19.0";
+const ZS_VERSION = "1.19.1";
 // Waar dit bestand vandaan kwam (bij het laden uit de foutmelding-stapel gelezen: werkt ook als script-module)
 const ZS_SRC = (() => { try { throw new Error("zs"); } catch (e) { const m = String(e.stack || "").match(/(https?:\/\/[^\s)"']*?zonnestuur-cards\.js)/); return m ? m[1] : ""; } })();
 
@@ -714,23 +714,33 @@ class ZonnestuurHubCard extends HTMLElement {
     const v = this._volTerug; this._volTerug = 0; try { localStorage.removeItem("zs_vol_terug"); } catch (e) { /* geen opslag */ }
     return v ? this._volZet(v) : Promise.resolve();
   }
-  // Gesproken berichten van de koppelmotor: gebeurtenis zonnestuur_zeg {id, tekst, volume?, speler?}. Het scherm meldt met zonnestuur_gezegd
-  // {id, stand: begint | klaar | mislukt} terug, zodat de afzender het anders op een andere manier kan zeggen.
+  // Gesproken berichten van de koppelmotor: een melding (persistent_notification) met als kenmerk 'zonnestuur_zeg|<id>|<volume>|<speler>' en de
+  // tekst als bericht. Het scherm antwoordt in het actieveld met 'gezegd:<id>|begint|klaar|mislukt'. Geen eigen gebeurtenissen: een
+  // Cast-scherm is in nieuwe koppelmotoren geen beheerder en mag die niet lezen en niet sturen.
   _zegLuister() {
     const h = this._hass, c = this._config, k = h && h.connection;
-    if (this._zegSub || !k || !k.subscribeEvents || !(/CrKey/i.test(navigator.userAgent) || c.spreek)) return;
+    if (this._zegSub || !k || !k.subscribeMessage || !(/CrKey/i.test(navigator.userAgent) || c.spreek)) return;
     this._zegSub = true;
     try {
       const o = JSON.parse(localStorage.getItem("zs_vol_terug") || "null");
       if (o) { localStorage.removeItem("zs_vol_terug"); if (Date.now() - o.t < 600e3 && this._speler()) this._volZet(o.v); }
     } catch (e) { /* geen opslag */ }
-    k.subscribeEvents((e) => this._zegBericht((e && e.data) || {}), "zonnestuur_zeg").then((af) => { this._zegAf = af; }).catch(() => { this._zegSub = null; });
+    // mislukt het, dan niet blijven proberen: dat vult alleen het logboek
+    k.subscribeMessage((m) => {
+      if (!m || (m.type !== "current" && m.type !== "added")) return;
+      Object.values(m.notifications || {}).forEach((n) => {
+        const d = String(n.notification_id || "").split("|");
+        if (d[0] !== "zonnestuur_zeg" || !d[1] || Math.abs(Date.now() - new Date(n.created_at)) > 12e3) return;
+        this._zegBericht({ id: d[1], volume: d[2], speler: d[3], tekst: n.message });
+      });
+    }, { type: "persistent_notification/subscribe" }).then((af) => { this._zegAf = af; }).catch(() => {});
   }
   _zegBericht(d) {
     const X = window.zsExtra, h = this._hass, id = String(d.id || ""), wacht = (ms) => new Promise((r) => setTimeout(r, ms));
-    if (!id || !d.tekst || this._zegLaatst === id || !this.isConnected || (d.speler && this._config.speler && d.speler !== this._config.speler)) return;
+    const veld = ((h.states[this._config.entity] || {}).attributes || {}).actie;
+    if (!veld || !id || !d.tekst || this._zegLaatst === id || !this.isConnected || (d.speler && this._config.speler && d.speler !== this._config.speler)) return;
     this._zegLaatst = id;
-    const meld = (stand) => Promise.resolve(h.callApi("POST", "events/zonnestuur_gezegd", { id, stand })).catch(() => {});
+    const meld = (stand) => Promise.resolve(h.callService("input_text", "set_value", { entity_id: veld, value: `gezegd:${id}|${stand}` })).catch(() => {});
     if (this._praat) this._praatStop(true);
     if (this._mom && this._mom.k === "wekker") this._mom = null;
     let begonnen = false; const z = X.zinnen(d.tekst);
