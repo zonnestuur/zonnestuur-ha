@@ -58,11 +58,12 @@
       if (!c) return eind(false);
       return stemmen(h, o.stem).then(function (l) { return halen(h, tekst, l, 0); }).then(function (buf) {
         if (mijn !== beurt) return eind(false);
-        return new Promise(function (ok) {
+        return Promise.resolve(o.voor ? o.voor(buf.duration) : 0).then(function () { return new Promise(function (ok) {
+          if (mijn !== beurt) { ok(eind(false)); return; }
           var s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); bron = s;
           s.onended = function () { if (bron === s) bron = null; ok(eind(mijn === beurt)); };
           s.start(); if (o.start) o.start(buf.duration);
-        });
+        }); });
       });
     }).catch(function () { return eind(false); });
   }
@@ -90,11 +91,39 @@
     if (d.boodschappen) z.push({ i: "lijst", t: "Er " + (d.boodschappen === 1 ? "staat 1 ding" : "staan " + d.boodschappen + " dingen") + " op de boodschappenlijst." });
     return z;
   }
-  var PI = { dag: '<circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>', weer: '<path d="M7 18.5h10a4 4 0 0 0 0-8 6 6 0 0 0-11.4 1.8A3.1 3.1 0 0 0 7 18.5z"/>', prijs: '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6l1-8z"/>',
+  var PI = { bericht: '<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.5 7.5 0 0 1 0 10.4"/>', dag: '<circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>', weer: '<path d="M7 18.5h10a4 4 0 0 0 0-8 6 6 0 0 0-11.4 1.8A3.1 3.1 0 0 0 7 18.5z"/>', prijs: '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6l1-8z"/>',
     plan: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', was: '<rect x="4.5" y="3" width="15" height="18" rx="2.5"/><circle cx="12" cy="13" r="4.5"/>', afval: '<path d="M6 8h12l-1.2 12.5H7.2zM4.5 8h15M9.5 8V5h5v3"/>', agenda: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', lijst: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>' };
   function praatHtml(z, nu, stem) {
-    return '<div class="praat" role="dialog" aria-label="Je dag"><div class="pz">' + z.map(function (x, i) { return '<p data-z="' + i + '" class="' + (stem === "uit" || i === nu ? "nu" : "") + '"><svg viewBox="0 0 24 24">' + (PI[x.i] || PI.dag) + "</svg><span>" + esc(x.t) + "</span></p>"; }).join("")
+    var ver = z.length > 6 && stem !== "uit";                                          // lang bericht: wat gezegd is schuift weg
+    return '<div class="praat' + (z.length > 6 ? " veel" : "") + '" role="dialog" aria-label="Het scherm vertelt"><div class="pz">' + z.map(function (x, i) { return '<p data-z="' + i + '" class="' + (stem === "uit" || i === nu ? "nu" : "") + (ver && i < Math.min(nu - 1, z.length - 6) ? " oud" : "") + '"><svg viewBox="0 0 24 24">' + (PI[x.i] || PI.dag) + "</svg><span>" + esc(x.t) + "</span></p>"; }).join("")
       + '</div><small>' + (stem === "uit" ? "Voorlezen lukt nu niet, maar je kunt het hier lezen. " : "") + "Tik om te sluiten</small></div>";
+  }
+
+  // Een gesproken bericht in zinnen, zodat het scherm kan meelezen. Een punt in een getal of afkorting is geen einde.
+  function zinnen(t) {
+    var l = String(t || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().match(/.+?(?:[.!?…]+(?=\s+[A-ZÀ-Ý0-9"'‘“])|$)/g) || [], uit = [];
+    l.forEach(function (x) { x = x.trim(); if (!x) return; if (uit.length && uit[uit.length - 1].length < 18) uit[uit.length - 1] += " " + x; else uit.push(x); });
+    return uit.map(function (x) { return { i: "bericht", t: x }; });
+  }
+
+  // ------------------------------------------------------------------------------------------------ radio
+  var SW = "https://playerservices.streamtheworld.com/api/livestream-redirect/";
+  var ZEND = [["Radio 10", SW + "RADIO10.mp3"], ["Qmusic", "https://stream.qmusic.nl/qmusic/mp3"], ["Radio 538", SW + "RADIO538.mp3"], ["Sky Radio", SW + "SKYRADIO.mp3"], ["NPO Radio 2", "https://icecast.omroep.nl/radio2-bb-mp3"],
+    ["Joe", "https://stream.joe.nl/joe/mp3"], ["Radio Veronica", SW + "VERONICA.mp3"], ["NPO Radio 1", "https://icecast.omroep.nl/radio1-bb-mp3"], ["NPO Klassiek", "https://icecast.omroep.nl/radio4-bb-mp3"]].map(function (x) { return { naam: x[0], url: x[1] }; });
+  function kaal(u) { return String(u || "").replace(/^builtin:\/\/radio\//, "").split("?")[0].toLowerCase(); }
+  // De zenders op het scherm: de eigen zender voorop, dan de lijst uit de instellingen of anders de bekende
+  function zenders(c) {
+    var l = (Array.isArray(c.zenders) && c.zenders.length ? c.zenders : ZEND).filter(function (x) { return x && /^https:\/\//.test(x.url || ""); });
+    if (c.radio_stream && !l.some(function (x) { return kaal(x.url) === kaal(c.radio_stream); })) l = [{ naam: c.radio_name || "Jouw zender", url: c.radio_stream }].concat(l);
+    return l.slice(0, 12);
+  }
+  // d = {lijst, url, aan, naam, stand, vol (0-1)}
+  function radio(d) {
+    var pct = Math.round(d.vol * 100), st = !d.aan ? "Kies een zender" : d.stand === "speelt" ? "Speelt nu" : d.stand === "tik" ? "Tik op de zender om te starten" : "Even verbinden…";
+    return '<div class="radiopan"><section class="rnu"><h2>Radio</h2><div class="rwie"><b>' + (d.aan ? esc(d.naam) : "Uit") + "</b><span>" + st + '</span></div>'
+      + '<div class="rvol"><button type="button" data-vol="-1" aria-label="Zachter"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><div role="img" aria-label="Volume ' + pct + ' procent"><i style="width:' + pct + '%"></i></div><button type="button" data-vol="1" aria-label="Harder"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>'
+      + (d.aan ? '<button type="button" class="ruit" data-radio="uit">Radio uit</button>' : "") + '</section><section class="rlijst">'
+      + d.lijst.map(function (x) { var is = d.aan && kaal(x.url) === kaal(d.url); return '<button type="button" data-zender="' + esc(x.url) + '"' + (is ? ' class="is" aria-pressed="true"' : "") + ">" + esc(x.naam) + "</button>"; }).join("") + "</section></div>";
   }
 
   // ------------------------------------------------------------------------------------------------ keuken
@@ -142,6 +171,7 @@
   .pz { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 2.5vh; }
   .praat p { display: grid; grid-template-columns: 1.3em minmax(0, 1fr); gap: .7em; align-items: start; margin: 0; font: 620 4.7vh/1.24 "Inter Tight", Inter, sans-serif; font-size: calc(4.7 * var(--u)); letter-spacing: -.015em; color: #a9bbd3; }
   .praat p.nu { color: #fff; } .praat p svg { width: 1.15em; height: 1.15em; margin-top: .04em; fill: none; stroke: #7e93af; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .praat p.nu svg { stroke: #ffb547; }
+  .praat.veel p { font-size: 4.2vh; font-size: calc(4.2 * var(--u)); } .praat p.oud { display: none; }
   .praat small { font-size: 2.4vh; font-size: calc(2.4 * var(--u)); color: #b9c8db; }
   .moment.lang h2 { font-size: 9vh; font-size: calc(9 * var(--u)); max-width: 15em; letter-spacing: -.035em; line-height: 1.08; } .moment.m-brief { background: #fff3cf; color: #2b2107; } .moment.m-wekker { background: #c8321f; }
 
@@ -160,9 +190,19 @@
   .klijstje li button { display: flex; align-items: center; gap: .7em; width: 100%; text-align: left; background: none; box-shadow: none; border-radius: 0; border-bottom: 1px solid var(--lijn); padding: .3em 0; font-weight: 580; } .klijstje li i { flex: none; width: 1.05em; height: 1.05em; border-radius: 50%; border: 2px solid var(--ink2); } .klijstje li button.weg { color: var(--ink2); text-decoration: line-through; } .klijstje li button.weg i { background: var(--groen); border-color: var(--groen); }
   .kvaak { display: flex; flex-wrap: wrap; gap: .5em; align-items: center; padding-top: 1.8vh; max-height: 17vh; overflow: hidden; } .kvaak span { width: 100%; color: var(--ink2); font-size: 2.3vh; font-size: calc(2.3 * var(--u)); } .kvaak button { border-radius: 99px; padding: 0 .9em; font-size: 2.4vh; font-size: calc(2.4 * var(--u)); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+  .radiopan { grid-row: 2 / 4; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 2vw; min-height: 0; }
+  .radiopan section { background: var(--vlak); border-radius: 28px; padding: 3vh 2.2vw; box-shadow: var(--schaduw), 0 0 0 1px var(--lijn); min-height: 0; min-width: 0; } .rnu { display: flex; flex-direction: column; }
+  .radiopan h2 { font: 720 4.4vh/1 "Inter Tight", Inter, sans-serif; font-size: calc(4.4 * var(--u)); letter-spacing: -.03em; margin: 0; }
+  .rwie { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1.2vh; min-height: 0; } .rwie b { font: 760 8.6vh/1.02 "Inter Tight", Inter, sans-serif; font-size: calc(8.6 * var(--u)); letter-spacing: -.045em; overflow-wrap: anywhere; } .rwie span { color: var(--ink2); font-size: 3vh; font-size: calc(3 * var(--u)); }
+  .radiopan button { font: 650 3.2vh/1.15 Inter, sans-serif; font-size: calc(3.2 * var(--u)); color: var(--ink); background: var(--bg); border: 0; border-radius: 18px; box-shadow: 0 0 0 1px var(--lijn); cursor: pointer; min-height: 56px; padding: 0 .5em; -webkit-tap-highlight-color: transparent; } .radiopan button:active { transform: scale(.97); }
+  .rvol { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.2vw; align-items: center; } .rvol button { width: 64px; height: 64px; border-radius: 50%; padding: 0; } .rvol svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; vertical-align: middle; }
+  .rvol > div { height: 14px; border-radius: 99px; background: var(--lijn); overflow: hidden; } .rvol i { display: block; height: 100%; border-radius: 99px; background: #f08c00; } .radiopan .ruit { margin-top: 2.4vh; }
+  .rlijst { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(56px, 1fr); gap: 1.4vh 1vw; } .radiopan .rlijst .is { background: #ffb547; color: #1f1503; box-shadow: none; }
+  button.radio { border: 0; font-family: inherit; min-height: 44px; cursor: pointer; }
+
   .fotos, .fimg { position: absolute; inset: 0; } .fotos { background: #0c1118; overflow: hidden; } .fimg { background-size: cover; background-position: center 38%; background-repeat: no-repeat; } .fotos.staand .fimg { background-size: contain; background-position: center; }
   .fband { position: absolute; inset: auto 0 0 0; padding: 16vh 4.6vw 4.4vh; display: flex; align-items: flex-end; gap: 2.4vw; color: #fff; background: linear-gradient(transparent, rgba(6,10,18,.82)); } .fband b { font: 640 15vh/.84 "Inter Tight", Inter, sans-serif; font-size: calc(15 * var(--u)); letter-spacing: -.055em; font-variant-numeric: tabular-nums; } .fband p { margin: 0; font: 600 3.5vh/1.3 Inter, sans-serif; font-size: calc(3.5 * var(--u)); max-width: 20em; } .fband p b { font: inherit; font-weight: 750; letter-spacing: 0; } .fband b.g { color: #7ff0b8; } .fband b.r { color: #ffb3a5; }
   button.chip { font-family: inherit; text-align: left; color: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; } button.chip:active { transform: scale(.97); }
   `;
-  window.zsExtra = { spreek: spreek, stil: stil, bel: bel, praatje: praatje, praatHtml: praatHtml, keuken: keuken, rest: rest, fotos: fotos, fotoUrl: fotoUrl, beurtFoto: beurtFoto, foto: foto, stemmen: stemmen, css: CSS };
+  window.zsExtra = { spreek: spreek, stil: stil, bel: bel, praatje: praatje, praatHtml: praatHtml, keuken: keuken, rest: rest, fotos: fotos, fotoUrl: fotoUrl, beurtFoto: beurtFoto, foto: foto, stemmen: stemmen, zinnen: zinnen, zenders: zenders, kaal: kaal, radio: radio, css: CSS };
 })();

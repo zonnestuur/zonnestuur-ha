@@ -134,6 +134,7 @@ html, body { overscroll-behavior-y: none; }
 .fl { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; } .fl:empty { display: none; }
 .fl div { position: relative; aspect-ratio: 16/10; } .fl img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; display: block; }
 .fl button { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(10,16,28,.72); color: #fff; font: 600 14px/1 inherit; cursor: pointer; }
+@media (max-width: 560px) { .z .zb { grid-column: 1 / -1; justify-content: flex-end; } }
 </style>
 <link rel="stylesheet" href="stijl.css">
 </head>
@@ -220,6 +221,7 @@ html, body { overscroll-behavior-y: none; }
 
     <div class="sub">Radio</div>
     <div id="e_gekozen"></div>
+    <div id="e_keuzes" style="margin-top:12px"><b class="small">Zenders op het scherm</b><p class="hint" style="margin:2px 0 6px">Tik op het scherm op de radio: daar kies je de zender en het volume.</p><div id="e_keuzelijst" class="tl"></div></div>
     <div class="field" style="margin-top:10px"><label for="e_zoek">Zender zoeken</label>
       <input id="e_zoek" type="search" placeholder="Bijv. Qmusic, Radio 2, 538, Sky Radio" autocomplete="off"></div>
     <div class="zl" id="e_zenders"></div>
@@ -366,6 +368,7 @@ async function doe(btn, path, body, ok) {
 function open(s) {
   ED = Object.assign({ scherm: true, van: "", tot: "", blokken: {}, nieuws: [], radio: {} }, s);
   ED.radio = Object.assign({ naam: "", url: "", aan: "", uit: "", dagen: DAGEN.map((d) => d[0]), volume: 20, knop: true }, ED.radio || {});
+  ED.radio.zenders = (ED.radio.zenders || []).slice();
   BLOKKEN.forEach(([k]) => { if (ED.blokken[k] == null) ED.blokken[k] = true; });
   ED.stijl = Object.assign({ stand: "vanzelf", momenten: true, voorlezen: true, hardop: false, praat_om: "", praat_weekend: false, accent: "groen", thema: "zon", tekst: "normaal", nacht_van: "", nacht_tot: "", begroeting: false, wie: "", tegels: [], volgorde: ["info", "prijs", "nieuws"] }, ED.stijl || {});
   ED.stijl.tegels = (ED.stijl.tegels || []).slice(); ED.stijl.volgorde = (ED.stijl.volgorde || []).slice();
@@ -414,7 +417,7 @@ function gekozen() {
   $("e_gekozen").innerHTML = r.url ? `<div class="chosen"><div style="flex:1;min-width:0"><b>${esc(r.naam || "Eigen zender")}</b><div class="muted">${esc(r.url)}</div></div>
       <button class="btn small ghost" type="button" id="e_geen">Geen radio</button></div>` : `<p class="small muted" style="margin:0">Nog geen zender gekozen.</p>`;
   const g = $("e_geen"); if (g) g.onclick = () => { ED.radio.url = ""; ED.radio.naam = ""; gekozen(); renderZenders(); };
-  $("e_radiodeel").hidden = !r.url;
+  $("e_radiodeel").hidden = !r.url; keuzes();
   preview();
 }
 let zt;
@@ -430,15 +433,24 @@ function renderZenders(bron) {
     const blok = ED.scherm && !z.https;
     const logo = safeUrl(z.logo) ? `<img src="${esc(z.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">` : '<div class="ph"></div>';
     return `<div class="z ${ED.radio.url === z.url ? "on" : ""} ${blok ? "off" : ""}">${logo}<div><b>${esc(z.naam)}</b><small>${blok ? "speelt niet op een scherm (geen beveiligde stream)" : [z.land, z.kbps ? z.kbps + " kbps" : ""].filter(Boolean).join(" · ")}</small></div>
-      <div class="zb"><button class="btn small ghost" type="button" data-luister="${i}" aria-label="Luister naar ${esc(z.naam)}">▶</button>${blok ? "" : `<button class="btn small" type="button" data-kies="${i}">Kies</button>`}</div></div>`;
+      <div class="zb"><button class="btn small ghost" type="button" data-luister="${i}" aria-label="Luister naar ${esc(z.naam)}">▶</button>${blok ? "" : `<button class="btn small" type="button" data-kies="${i}">Kies</button>${ED.scherm ? `<button class="btn small ghost" type="button" data-erbij="${i}">Op het scherm</button>` : ""}`}</div></div>`;
   }).join("") + (bron === "reserve" ? '<p class="hint">De zenderlijst online is nu niet bereikbaar; dit is een vaste lijst.</p>' : "");
 }
 let SPEELT = null;
+// De zenders waaruit je op het scherm zelf kunt kiezen
+function keuzes() {
+  const l = ED.radio.zenders;
+  $("e_keuzes").hidden = !ED.scherm;
+  $("e_keuzelijst").innerHTML = l.length ? l.map((z, i) => `<div><b>${esc(z.naam)}</b><button type="button" data-zweg="${i}" aria-label="${esc(z.naam)} weghalen">Weg</button></div>`).join("")
+    : '<p class="small muted" style="margin:0">Nu staan de bekende zenders erop. Wil je zelf kiezen? Tik hieronder bij een zender op ‘Op het scherm’.</p>';
+}
+$("e_keuzelijst").onclick = (e) => { const b = e.target.closest("[data-zweg]"); if (b) { ED.radio.zenders.splice(+b.dataset.zweg, 1); keuzes(); preview(); } };
 $("e_zenders").onclick = (e) => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.kies) { const z = ZEND[+b.dataset.kies]; ED.radio.url = z.url; ED.radio.naam = z.naam;
     if (!ED.radio.aan && !ED.radio.uit && ED.scherm) { ED.radio.aan = "07:00"; ED.radio.uit = "17:00"; $("e_aan").value = "07:00"; $("e_uit").value = "17:00"; }
     gekozen(); renderZenders(); }
+  if (b.dataset.erbij) { const z = ZEND[+b.dataset.erbij], l = ED.radio.zenders; if (l.length < 9 && !l.some((x) => x.url === z.url)) l.push({ naam: z.naam.slice(0, 24), url: z.url }); keuzes(); preview(); }
   if (b.dataset.luister) {
     const a = $("luister"), z = ZEND[+b.dataset.luister];
     document.querySelectorAll("[data-luister]").forEach((x) => { x.textContent = "▶"; });
@@ -503,7 +515,7 @@ async function preview() {
 function draw() {
   const d = $("prev").contentDocument, c = d.querySelector("zonnestuur-hub-card");
   if (!c || !c.setConfig) return;
-  const b = ED.blokken, cfg = { licht: true, radio_knop: ED.radio.knop !== false, radio_entity: "input_text.voorbeeld", radio_stream: ED.radio.url || undefined, radio_name: ED.radio.naam || undefined };
+  const b = ED.blokken, cfg = { licht: true, radio_knop: ED.radio.knop !== false, radio_entity: "input_text.voorbeeld", radio_stream: ED.radio.url || undefined, radio_name: ED.radio.naam || undefined, zenders: ED.radio.zenders.length ? ED.radio.zenders : undefined };
   for (const k of ["huis", "afval", "weer", "witgoed", "agenda", "besparing", "prijs", "auto", "plan"]) if (!b[k]) cfg[k] = false;
   const st = ED.stijl || {}, tg = {};
   Object.assign(cfg, { accent: st.accent, thema: st.thema, stand: st.stand === "vanzelf" ? "vandaag" : st.stand, tekst: st.tekst, begroeting: st.begroeting, wie: st.wie, volgorde: st.volgorde, tegels: st.tegels });

@@ -1,5 +1,10 @@
 # Wijzigingen
 
+## 0.141.0
+- **Zender en volume kiezen op het scherm.** Tik op de radio en kies uit negen zenders, met knoppen voor harder en zachter. Welke zenders erop staan, bepaal je zelf bij Huisscherm.
+- **Gesproken berichten blijven op het scherm.** Een bericht van je eigen automatisering kan nu via het Zonnestuur-scherm: het scherm blijft staan, je leest mee en de radio gaat even zachter. Daarna gaat het volume weer terug.
+- Bestaande schermen krijgen dit vanzelf.
+
 ## 0.140.0
 Het scherm in huis (Google Nest Hub) kan veel meer zelf, zonder hulp van Google.
 - **Het scherm praat.** Tik op het luidsprekertje en het vertelt je dag: het weer, wanneer stroom goedkoop is, wat Zonnestuur regelt, welke container weg moet en wat er in je agenda staat. Het scherm blijft staan en de radio gaat even zachter.
