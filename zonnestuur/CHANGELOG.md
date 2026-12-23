@@ -1,5 +1,12 @@
 # Wijzigingen
 
+## 0.142.0
+- Scherm in huis: nieuwe knop **Meer** met grote tegels voor de auto, de warmte, de week, je foto's, de radio en de voordeur.
+- **Hoe laat weg?** Kies op het scherm de dag, de tijd en hoe vol de auto moet zijn. Zonnestuur zoekt daar de goedkoopste uren bij.
+- **Warmer of kouder** met een tik, per kamer. In een kamer die Zonnestuur regelt geldt dat drie uur, daarna gaat hij vanzelf weer slim verder.
+- **De week**: de afspraken van zeven dagen, met het weer, de container en per dag de goedkoopste uren.
+- **Deurbel**: wordt er aangebeld, dan zie je een minuut lang wie er staat. Tussendoor kijken kan ook. Een belletje erbij kun je aanzetten.
+
 ## 0.141.0
 - **Zender en volume kiezen op het scherm.** Tik op de radio en kies uit negen zenders, met knoppen voor harder en zachter. Welke zenders erop staan, bepaal je zelf bij Huisscherm.
 - **Gesproken berichten blijven op het scherm.** Een bericht van je eigen automatisering kan nu via het Zonnestuur-scherm: het scherm blijft staan, je leest mee en de radio gaat even zachter. Daarna gaat het volume weer terug.

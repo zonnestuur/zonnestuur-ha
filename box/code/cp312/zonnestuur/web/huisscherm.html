@@ -187,9 +187,15 @@ html, body { overscroll-behavior-y: none; }
         <div class="field"><label for="e_tot">Tot</label><input id="e_tot" type="time" value="23:00"></div>
       </div>
       <div class="sub">Wat zie je?</div>
-      <div class="field"><div class="seg" role="group" aria-label="Stand van het scherm" id="s_stand" style="flex-wrap:wrap;border-radius:22px;width:fit-content;max-width:100%"><button type="button" data-v="vanzelf">Wisselt vanzelf</button><button type="button" data-v="vandaag">Vandaag</button><button type="button" data-v="klok">Zonneklok</button><button type="button" data-v="doek">Schilderij</button><button type="button" data-v="wanneer">Wat kost het nu?</button><button type="button" data-v="keuken">Keuken</button><button type="button" data-v="foto">Eigen foto's</button></div>
+      <div class="field"><div class="seg" role="group" aria-label="Stand van het scherm" id="s_stand" style="flex-wrap:wrap;border-radius:22px;width:fit-content;max-width:100%"><button type="button" data-v="vanzelf">Wisselt vanzelf</button><button type="button" data-v="vandaag">Vandaag</button><button type="button" data-v="klok">Zonneklok</button><button type="button" data-v="doek">Schilderij</button><button type="button" data-v="wanneer">Wat kost het nu?</button><button type="button" data-v="week">De week</button><button type="button" data-v="keuken">Keuken</button><button type="button" data-v="foto">Eigen foto's</button></div>
         <span class="hint">Op het scherm zelf veeg je naar links of rechts voor een andere stand. Na drie minuten komt deze keuze terug.</span></div>
       <label class="small" style="display:flex;gap:10px;align-items:center;font-weight:500;margin:10px 0 4px"><input type="checkbox" id="s_mom"> Even groot in beeld als er iets is: de was is klaar, stroom is nu goedkoop, de auto is geladen</label>
+      <div id="s_deur">
+      <div class="sub">De deurbel</div>
+      <p class="hint" style="margin:0 0 8px" id="s_deurt"></p>
+      <div class="row" id="s_deurk"><div class="field"><label for="s_bel">Welke deurbel</label><select id="s_bel"></select></div><div class="field"><label for="s_cam">Welke camera</label><select id="s_cam"></select></div></div>
+      <label class="small" style="display:flex;gap:10px;align-items:center;font-weight:500;margin:4px 0"><input type="checkbox" id="s_belg"> Ook een belletje laten horen (niet tijdens de nachtstand)</label>
+      </div>
       <div class="sub">De stem van het scherm</div>
       <p class="hint" style="margin:0 0 8px">Het scherm praat zelf. Het blijft gewoon staan en de radio gaat even zachter. Is er een stem die in huis zelf draait, dan gebruikt hij die; anders een stem via internet.</p>
       <label class="small" style="display:flex;gap:10px;align-items:center;font-weight:500;margin:4px 0"><input type="checkbox" id="s_voor"> Knop 'Vertel me mijn dag': weer, stroom, container en agenda</label>
@@ -282,8 +288,10 @@ const BLOKKEN = [
   ["huis", "Je huis", "de tekening van je huis met het weer van nu en wat er aan staat"],
   ["afval", "Afval", "welke container aan de weg moet"],
   ["witgoed", "Wasmachine en droger", "wanneer de was klaar is"],
-  ["agenda", "Agenda", "de eerstvolgende afspraak van vandaag"],
-  ["auto", "Auto", "laadt hij, en hoe vol is de accu"],
+  ["agenda", "Agenda", "de eerstvolgende afspraak, en de hele week als je tikt"],
+  ["auto", "Auto", "hoe vol is hij, en kies op het scherm hoe laat je weg moet"],
+  ["warmte", "Warmte", "hoe warm het is, en met een tik warmer of kouder"],
+  ["deurbel", "Deurbel", "wordt er aangebeld, dan zie je wie er staat"],
   ["besparing", "Besparing", "wat Zonnestuur deze maand bespaarde"],
   ["plan", "Wat Zonnestuur regelt", "welk apparaat straks aangaat (auto laden, warm water)"],
   ["nieuws", "Nieuws", "koppen uit je nieuwsfeeds"],
@@ -403,7 +411,7 @@ $("e_altijd").onclick = (e) => { const b = e.target.closest("button"); if (!b) r
   if (b.dataset.v === "1") { ED.van = ED.tot = ""; } else { ED.van = $("e_van").value || "06:30"; ED.tot = $("e_tot").value || "23:00"; } segs(); };
 $("e_van").onchange = () => { ED.van = $("e_van").value; }; $("e_tot").onchange = () => { ED.tot = $("e_tot").value; };
 $("e_vol").oninput = () => { ED.radio.volume = +$("e_vol").value; segs(); };
-$("e_blokken").onchange = (e) => { const k = e.target.dataset.blok; if (k) { ED.blokken[k] = e.target.checked; preview(); } };
+$("e_blokken").onchange = (e) => { const k = e.target.dataset.blok; if (k) { ED.blokken[k] = e.target.checked; stijl(); preview(); } };
 $("e_nieuws").onchange = (e) => { const n = e.target.dataset.nws; if (!n) return; ED.nieuws = ED.nieuws.filter((x) => x !== n); if (e.target.checked) ED.nieuws.push(n); };
 function dagen() {
   $("e_dagen").innerHTML = DAGEN.map(([k, l]) => `<button type="button" data-dag="${k}" class="${ED.radio.dagen.includes(k) ? "on" : ""}" aria-pressed="${ED.radio.dagen.includes(k)}">${l}</button>`).join("");
@@ -470,6 +478,10 @@ function stijl() {
   for (const id of ["thema", "tekst", "stand"]) for (const b of $("s_" + id).children) { b.classList.toggle("on", b.dataset.v === st[id]); b.setAttribute("aria-pressed", b.dataset.v === st[id]); }
   $("s_mom").checked = st.momenten !== false;
   $("s_voor").checked = st.voorlezen !== false; $("s_hard").checked = !!st.hardop; $("s_pom").value = st.praat_om || ""; $("s_pwe").checked = !!st.praat_weekend;
+  const cam = OV.cameras || [], bel = OV.bellen || [], kies = (l, v) => `<option value="">Vanzelf zoeken</option>` + l.map((x) => `<option value="${esc(x.entity)}" ${x.entity === v ? "selected" : ""}>${esc(x.naam)}</option>`).join("");
+  $("s_deur").hidden = ED.blokken.deurbel === false; $("s_deurk").hidden = !cam.length && !bel.length; $("s_belg").parentNode.hidden = !bel.length;
+  $("s_deurt").textContent = bel.length ? "Wordt er aangebeld, dan staat het beeld van de camera een minuut groot op het scherm. Tussendoor kijken kan ook: knop Meer, dan Voordeur." : cam.length ? "Er is een camera, maar geen deurbel gevonden. Kijken kan met de knop Meer, dan Voordeur, als je hieronder de camera kiest." : "Er is nog geen deurbel met camera gekoppeld. Zodra die er is, werkt dit vanzelf.";
+  $("s_bel").innerHTML = kies(bel, st.bel); $("s_cam").innerHTML = kies(cam, st.camera); $("s_belg").checked = !!st.bel_geluid;
   $("s_groet").checked = st.begroeting; $("s_wiev").hidden = !st.begroeting; $("s_wie").value = st.wie || "";
   $("s_nvan").value = st.nacht_van || ""; $("s_ntot").value = st.nacht_tot || "";
   const kand = OV.tegels || [], naam = (e) => (kand.find((x) => x.entity === e) || {}).naam || e;
@@ -486,6 +498,7 @@ $("s_mom").onchange = () => { ED.stijl.momenten = $("s_mom").checked; };
 $("s_voor").onchange = () => { ED.stijl.voorlezen = $("s_voor").checked; draw(); }; $("s_hard").onchange = () => { ED.stijl.hardop = $("s_hard").checked; };
 $("s_pom").onchange = () => { ED.stijl.praat_om = $("s_pom").value; }; $("s_pwe").onchange = () => { ED.stijl.praat_weekend = $("s_pwe").checked; };
 $("s_tekst").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; ED.stijl.tekst = b.dataset.v; stijl(); draw(); };
+$("s_bel").onchange = () => { ED.stijl.bel = $("s_bel").value; }; $("s_cam").onchange = () => { ED.stijl.camera = $("s_cam").value; }; $("s_belg").onchange = () => { ED.stijl.bel_geluid = $("s_belg").checked; };
 $("s_groet").onchange = () => { ED.stijl.begroeting = $("s_groet").checked; stijl(); draw(); };
 $("s_wie").oninput = () => { ED.stijl.wie = $("s_wie").value; draw(); };
 $("s_nvan").onchange = () => { ED.stijl.nacht_van = $("s_nvan").value; };
@@ -516,7 +529,7 @@ function draw() {
   const d = $("prev").contentDocument, c = d.querySelector("zonnestuur-hub-card");
   if (!c || !c.setConfig) return;
   const b = ED.blokken, cfg = { licht: true, radio_knop: ED.radio.knop !== false, radio_entity: "input_text.voorbeeld", radio_stream: ED.radio.url || undefined, radio_name: ED.radio.naam || undefined, zenders: ED.radio.zenders.length ? ED.radio.zenders : undefined };
-  for (const k of ["huis", "afval", "weer", "witgoed", "agenda", "besparing", "prijs", "auto", "plan"]) if (!b[k]) cfg[k] = false;
+  for (const k of ["huis", "afval", "weer", "witgoed", "agenda", "besparing", "prijs", "auto", "plan", "warmte", "deurbel"]) if (!b[k]) cfg[k] = false;
   const st = ED.stijl || {}, tg = {};
   Object.assign(cfg, { accent: st.accent, thema: st.thema, stand: st.stand === "vanzelf" ? "vandaag" : st.stand, tekst: st.tekst, begroeting: st.begroeting, wie: st.wie, volgorde: st.volgorde, tegels: st.tegels });
   // Voorbeeld van eigen tegels: we kennen hier alleen naam en eenheid, dus "…" als waarde
