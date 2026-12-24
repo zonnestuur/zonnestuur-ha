@@ -30,20 +30,32 @@
       return true;
     });
   }
-  // Welke stem? Liefst een Nederlandse stem in huis zelf (piper), dan de andere; een stem met een daglimiet als laatste.
-  function rang(e) { var n = (e.engine_id + " " + (e.name || "")).toLowerCase(); return /piper/.test(n) ? 0 : /cloud/.test(n) ? 1 : /translate/.test(n) ? 2 : /google_ai|gemini|openai/.test(n) ? 4 : 3; }
+  // Welke stem? Eerst de natuurlijke stem van de koppelmotor, dan een stem in huis zelf (piper), dan de andere; een stem met een daglimiet als laatste.
+  function rang(e) { var n = (e.engine_id + " " + (e.name || "")).toLowerCase(); return /cloud/.test(n) ? 0 : /piper/.test(n) ? 1 : /translate/.test(n) ? 2 : /google_ai|gemini|openai/.test(n) ? 4 : 3; }
   function stemmen(h, keus) {
     return h.callWS({ type: "tts/engine/list", language: "nl", country: "NL" }).then(function (r) {
       return ((r && r.providers) || []).filter(function (e) { return !e.deprecated && (e.supported_languages || []).length; })
         .map(function (e) { var l = e.supported_languages; return { id: e.engine_id, taal: l.filter(function (x) { return /^nl[-_]NL$/i.test(x); })[0] || l[0], r: e.engine_id === keus ? -1 : rang(e) }; })
         .sort(function (a, b) { return a.r - b.r; });
-    });
+    }).then(function (l) { return Promise.all(l.map(function (x) { return eigenStem(h, x); })); }).then(function (l) { return l.filter(Boolean); });
+  }
+  // Een stem in huis (piper) kijkt niet naar de taal: zonder naam erbij praat hij met zijn eigen standaardstem, en die is vaak Amerikaans. Dan
+  // klinkt Nederlands onverstaanbaar. Daarom altijd een Nederlandse stem bij naam vragen; is die er niet, dan doet hij niet mee.
+  function eigenStem(h, x) {
+    if (!/piper/i.test(x.id) && !/_/.test(x.taal)) return Promise.resolve(x);
+    return h.callWS({ type: "tts/engine/voices", engine_id: x.id, language: x.taal }).then(function (r) {
+      var v = ((r && r.voices) || []).map(function (y) { return y.voice_id; }).filter(function (y) { return /^nl/i.test(y); });
+      function punt(y) { return (/ronnie|pim|alex|nathalie/i.test(y) ? 0 : 2) + (/low/i.test(y) ? 1 : 0) + (/mls/i.test(y) ? 4 : 0); }
+      v.sort(function (a, b) { return punt(a) - punt(b); });
+      if (!v.length) return null;
+      x.stem = v[0]; return x;
+    }).catch(function () { return null; });
   }
   var bron = null, beurt = 0;
   function stil() { beurt++; if (bron) { try { bron.stop(); } catch (e) { /* was al klaar */ } bron = null; } }
   function halen(h, tekst, lijst, i) {
     if (i >= lijst.length || i > (lijst.eerst || 0) + 2) return Promise.reject(new Error("geen stem"));
-    return h.callApi("POST", "tts_get_url", { engine_id: lijst[i].id, message: tekst, language: lijst[i].taal, cache: true })
+    return h.callApi("POST", "tts_get_url", Object.assign({ engine_id: lijst[i].id, message: tekst, language: lijst[i].taal, cache: true }, lijst[i].stem ? { options: { voice: lijst[i].stem } } : {}))
       .then(function (r) { return fetch(h.hassUrl ? h.hassUrl(r.path) : r.url); })
       .then(function (r) { if (!r.ok) throw new Error("" + r.status); return r.arrayBuffer(); })
       .then(function (b) { return ctx().decodeAudioData(b); })

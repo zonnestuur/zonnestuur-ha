@@ -1,5 +1,8 @@
 # Wijzigingen
 
+## 0.143.1
+- **De stem van het scherm klinkt weer gewoon Nederlands.** Het scherm kon een stem kiezen die Nederlandse tekst op zijn Engels uitsprak. Het kiest nu eerst de natuurlijke stem, en een stem in huis zelf alleen als die echt Nederlands spreekt.
+
 ## 0.143.0
 - **Lange gesproken berichten** komen nu ook via het scherm. Het scherm begint na de eerste zin al te praten en haalt de rest intussen op.
 - **Eerlijker geleerd:** een warmtepomp of boiler zonder eigen meter had van oude dagen een veel te lange looptijd geleerd, en stond daardoor in dure uren gepland. Die oude dagen tellen niet meer mee.

@@ -1,5 +1,5 @@
 name: Zonnestuur
-version: "0.143.0"
+version: "0.143.1"
 slug: zonnestuur
 description: Laat boiler, warmtepomp en auto draaien op je eigen zonnestroom
 url: https://github.com/zonnestuur/zonnestuur-ha
