@@ -1,5 +1,14 @@
 # Wijzigingen
 
+## 0.143.0
+- **Lange gesproken berichten** komen nu ook via het scherm. Het scherm begint na de eerste zin al te praten en haalt de rest intussen op.
+- **Eerlijker geleerd:** een warmtepomp of boiler zonder eigen meter had van oude dagen een veel te lange looptijd geleerd, en stond daardoor in dure uren gepland. Die oude dagen tellen niet meer mee.
+- **Planning en Home zeggen hetzelfde:** een wasmachine die klaarstaat krijgt ook op Planning zijn starttijd, en wat vandaag al klaar is wordt niet nog eens gepland.
+- Het gezamenlijke plan is nooit meer duurder dan elk apparaat los plannen.
+- **Eén bedrag voor wat altijd aan staat.** Drie pagina's rekenden dat elk anders uit; nu overal dezelfde som.
+- **Slimme sturing is overzichtelijk:** elk onderwerp is één regel met de stand van nu. Je opent alleen wat je wilt veranderen.
+- Kleine dingen: cijfers bij het laden lopen op een smalle telefoon niet meer tegen elkaar aan, de energieverdeling telt altijd op tot 100%, en paginanamen zijn gelijk aan hun tabblad.
+
 ## 0.142.1
 - Opgelost: gesproken berichten kwamen niet aan op een Google-scherm, en het scherm bleef het steeds opnieuw proberen. Nu werkt het op elk scherm.
 

@@ -696,7 +696,8 @@ html, body { overscroll-behavior-y: none; }
   .hsave .big { font: 650 clamp(40px, 5.4vw, 60px)/.95 "Inter Tight", Inter, sans-serif; letter-spacing: -.045em; color: var(--save); font-variant-numeric: tabular-nums; }
   .hsave .lbl { grid-column: 1; font-size: 14px; color: var(--ink-2); }
   .hsave .lbl { background: none; padding: 0; border-radius: 0; white-space: normal; font-weight: 500; }
-  .hsave .lbl .zeker { white-space: nowrap; }
+  .hsave .lbl { line-height: 1.45; } #deelWeg { min-width: 32px; min-height: 32px; } #wnKwh, #wnUren { min-height: 28px; }
+  .hsave .lbl .zeker { display: block; font-size: 13px; }
   .hsave .lbl .zeker b { color: var(--ink); font-variant-numeric: tabular-nums; }
   .hsave .mini { grid-column: 2; grid-row: 1 / span 2; display: grid; grid-template-columns: repeat(3, auto); gap: 4px 22px; justify-content: end; align-self: center; }
   .hsave .mini span { font-size: 12.5px; color: var(--ink-3); }
@@ -903,6 +904,7 @@ html, body { overscroll-behavior-y: none; }
   .evk .evc-q + .evc-q { border-left: 1px solid var(--line); border-top: 0; }
   .evk .evc-q span { display: block; margin: 0 0 4px; font-size: 12.5px; }
   .evk .evc-q b { font-size: 18px; white-space: nowrap; }
+  @media (max-width: 430px) { .evk .evc-q { padding: 2px 9px; } .evk .evc-q b { font-size: 16px; letter-spacing: -.02em; } }
   .evk .evc-q small { font-size: 12.5px; margin-top: 2px; }
   /* onder de vouw: rustige rijen */
   .evk-rijen { margin: 0 10px; border-top: 1px solid var(--line); min-width: 0; }
@@ -2140,7 +2142,7 @@ function renderSave(s) {
   const zeker = V.year.zeker != null && V.year.marge >= 0.05 && V.year.eur >= 1 ? V.year.zeker : null;
   el.innerHTML = `<div class="big num">${eur(V.year.eur)}</div>
     <div class="mini"><div><span>Vandaag</span><b>${eur(V.today.eur)}</b></div><div><span>Deze maand</span><b>${eur(V.month.eur)}</b></div><div><span>${since ? "Sinds " + since.toLocaleDateString("nl-NL", { day: "numeric", month: "short" }) : "Totaal"}</span><b>${eur(V.total.eur)}</b></div></div>
-    <div class="lbl">bespaard dit jaar${zeker != null ? `, <span class="zeker" title="Zonder Zonnestuur had het apparaat op elk moment van de dag kunnen draaien. Dit is het bedrag als dat steeds een gunstig moment was geweest.">waarvan vrijwel zeker <b>${eur(zeker)}</b></span>` : ""}</div>
+    <div class="lbl">bespaard dit jaar${zeker != null ? ` <span class="zeker" title="Zonder Zonnestuur had het apparaat op elk moment van de dag kunnen draaien. Dit is het bedrag als dat steeds een gunstig moment was geweest.">waarvan vrijwel zeker <b>${eur(zeker)}</b></span>` : ""}</div>
     ${pace != null ? `<div class="pace">In dit tempo ± <b>${eur(pace).replace(/,\d\d$/, "")}</b> per jaar.${(COACH && (COACH.tips || []).some((t) => t.eur_year > 0)) ? ` Met de tips hieronder kan er ± <b>€ ${nl((COACH.tips || []).reduce((a, t) => a + (t.eur_year || 0), 0))}</b> per jaar bij.` : ""}</div>` : ""}
     ${deelTonen(V) ? `<div class="deel"><span>Blij met Zonnestuur? Vertel het door: veel mensen weten niet dat dit kan.</span>
       <span class="deel-k"><button type="button" class="btn ghost sm" id="deelBtn">Delen</button><a class="btn ghost sm" style="display:inline-flex;align-items:center" href="mailto:info@zonnestuur.nl?subject=Mijn%20ervaring%20met%20Zonnestuur">Vertel je ervaring</a><button type="button" class="deel-x" id="deelWeg" aria-label="Niet meer tonen">×</button></span></div>` : ""}`;
@@ -5003,7 +5005,11 @@ document.querySelectorAll("#inzSeg button").forEach((b) => b.setAttribute("aria-
     delen.forEach(([, v, k]) => { const l = v / tot * C; bogen += `<circle r="${R}" cx="70" cy="70" fill="none" stroke="${k}" stroke-width="16" stroke-dasharray="${Math.max(0, l - 3).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(${hoek} 70 70)"/>`; off += l; });
     $("donut").innerHTML = `<svg viewBox="0 0 140 140" role="img" aria-label="Verdeling van ${nl(t.pv_kwh, 1)} kWh zonnestroom">${bogen}
       <text x="70" y="68" text-anchor="middle" class="d-v">${nl(t.pv_kwh, 1)} kWh</text><text x="70" y="86" text-anchor="middle" class="d-l">opbrengst</text></svg>`;
-    $("dLegenda").innerHTML = delen.map(([l, v, k]) => `<li><i style="background:${k}"></i><span>${l}</span><b>${Math.round(v / tot * 100)}%</b></li>`).join("");
+    // samen precies 100%, en teruglevering gelijk aan het cijfer 'zelf gebruikt' verderop
+    const pct = delen.map((x) => Math.round(x[1] / tot * 100)), it = delen.findIndex((x) => x[0] === "Teruglevering");
+    if (it >= 0 && t.self_use_pct != null) pct[it] = 100 - Math.round(t.self_use_pct);
+    if (delen[0][0] !== "Teruglevering") pct[0] += 100 - pct.reduce((a, x) => a + x, 0);
+    $("dLegenda").innerHTML = delen.map(([l, , k], i) => `<li><i style="background:${k}"></i><span>${l}</span><b>${pct[i]}%</b></li>`).join("");
     $("donutNote").textContent = t.measured ? "" : "Geschat: zonder opwek-sensor rekent Zonnestuur met de zonvoorspelling.";
   }
   // besparing en CO2, met de vorige periode erbij

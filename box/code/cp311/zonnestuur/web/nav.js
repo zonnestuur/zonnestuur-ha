@@ -25,7 +25,7 @@
     [["opbrengst", "Dit jaar"], ["rapport", "Deze week"], ["benchmark", "Met en zonder"]],
     [["besluiten", "Keuzes"], ["brein", "Geleerd"]],
     [["vergelijk", "Leverancier"], ["energielab", "Batterij en contract"]],
-    [["planning", "Plan"], ["tarieven", "Stroomprijzen"], ["sturing", "Regels"]],
+    [["planning", "Plan"], ["tarieven", "Stroomprijzen"], ["sturing", "Slimme sturing"]],
     [["schermen", "Tablet en tv"], ["huisscherm", "Google Nest"]],
     [["hulp", "Hulp"], ["help", "Uitleg"]]
   ];

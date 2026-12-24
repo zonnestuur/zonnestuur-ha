@@ -42,29 +42,53 @@
   var bron = null, beurt = 0;
   function stil() { beurt++; if (bron) { try { bron.stop(); } catch (e) { /* was al klaar */ } bron = null; } }
   function halen(h, tekst, lijst, i) {
-    if (i >= lijst.length || i > 2) return Promise.reject(new Error("geen stem"));
+    if (i >= lijst.length || i > (lijst.eerst || 0) + 2) return Promise.reject(new Error("geen stem"));
     return h.callApi("POST", "tts_get_url", { engine_id: lijst[i].id, message: tekst, language: lijst[i].taal, cache: true })
       .then(function (r) { return fetch(h.hassUrl ? h.hassUrl(r.path) : r.url); })
       .then(function (r) { if (!r.ok) throw new Error("" + r.status); return r.arrayBuffer(); })
       .then(function (b) { return ctx().decodeAudioData(b); })
+      .then(function (b) { lijst.eerst = i; return b; })                              // zelfde stem voor de rest van het bericht
       .catch(function () { return halen(h, tekst, lijst, i + 1); });
   }
-  // Spreekt de tekst uit. o.start(seconden) als het begint, o.eind(gelukt) als het klaar is.
+  // Een lang bericht gaat in stukken: een kort begin (dan klinkt hij snel), de rest wordt opgehaald terwijl hij al praat. Eén groot stuk
+  // duurde op een echt scherm langer dan 15 seconden, en dan dacht de afzender dat het scherm niet luisterde.
+  function delen(t) {
+    var uit = [];
+    zinnen(t).forEach(function (z) { var i = uit.length - 1; if (i >= 0 && uit[i].length + z.t.length < (i ? 240 : 100)) uit[i] += " " + z.t; else uit.push(z.t); });
+    return uit;
+  }
+  // Spreekt de tekst uit. o.voor(seconden) vlak voor het begin, o.start(seconden, van, tot) bij elk stuk (van/tot = deel van de tekst, 0-1),
+  // o.eind(gelukt) als alles gezegd is.
   function spreek(h, tekst, o) {
     o = o || {}; stil();
     var mijn = beurt, klaar = false, eind = function (ok) { if (!klaar) { klaar = true; if (o.eind) o.eind(ok); } return ok; };
-    if (!h || !h.callWS || !h.callApi) return Promise.resolve(eind(false));
+    var D = delen(tekst), som = D.reduce(function (s, x) { return s + x.length; }, 0), P = [], L;
+    if (!h || !h.callWS || !h.callApi || !D.length) return Promise.resolve(eind(false));
+    function haal(i) {
+      if (i >= D.length || mijn !== beurt) return Promise.resolve(null);
+      if (!P[i]) {
+        P[i] = halen(h, D[i], L, L.eerst || 0).catch(function (f) { if (!i) throw f; return halen(h, D[i], L, L.eerst || 0).catch(function () { return null; }); });
+        P[i].then(function () { haal(i + 1); }, function () { /* het eerste stuk lukt niet: dan niet beginnen */ });
+      }
+      return P[i];
+    }
+    function speel(c, i, van) {
+      return haal(i).then(function (buf) {
+        if (mijn !== beurt) return false;
+        if (i >= D.length) return true;
+        var tot = van + D[i].length / som;
+        if (!buf) return speel(c, i + 1, tot);
+        return Promise.resolve(!i && o.voor ? o.voor(buf.duration) : 0).then(function () { return new Promise(function (ok) {
+          if (mijn !== beurt) { ok(false); return; }
+          var s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); bron = s;
+          s.onended = function () { if (bron === s) bron = null; ok(mijn === beurt); };
+          s.start(); if (o.start) o.start(buf.duration, van, tot);
+        }); }).then(function (ok) { return ok && speel(c, i + 1, tot); });
+      });
+    }
     return wakker().then(function (c) {
       if (!c) return eind(false);
-      return stemmen(h, o.stem).then(function (l) { return halen(h, tekst, l, 0); }).then(function (buf) {
-        if (mijn !== beurt) return eind(false);
-        return Promise.resolve(o.voor ? o.voor(buf.duration) : 0).then(function () { return new Promise(function (ok) {
-          if (mijn !== beurt) { ok(eind(false)); return; }
-          var s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); bron = s;
-          s.onended = function () { if (bron === s) bron = null; ok(eind(mijn === beurt)); };
-          s.start(); if (o.start) o.start(buf.duration);
-        }); });
-      });
+      return stemmen(h, o.stem).then(function (l) { L = l; return speel(c, 0, 0); }).then(eind);
     }).catch(function () { return eind(false); });
   }
 
@@ -204,5 +228,5 @@
   .fband { position: absolute; inset: auto 0 0 0; padding: 16vh 4.6vw 4.4vh; display: flex; align-items: flex-end; gap: 2.4vw; color: #fff; background: linear-gradient(transparent, rgba(6,10,18,.82)); } .fband b { font: 640 15vh/.84 "Inter Tight", Inter, sans-serif; font-size: calc(15 * var(--u)); letter-spacing: -.055em; font-variant-numeric: tabular-nums; } .fband p { margin: 0; font: 600 3.5vh/1.3 Inter, sans-serif; font-size: calc(3.5 * var(--u)); max-width: 20em; } .fband p b { font: inherit; font-weight: 750; letter-spacing: 0; } .fband b.g { color: #7ff0b8; } .fband b.r { color: #ffb3a5; }
   button.chip { font-family: inherit; text-align: left; color: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; } button.chip:active { transform: scale(.97); }
   `;
-  window.zsExtra = { spreek: spreek, stil: stil, bel: bel, praatje: praatje, praatHtml: praatHtml, keuken: keuken, rest: rest, fotos: fotos, fotoUrl: fotoUrl, beurtFoto: beurtFoto, foto: foto, stemmen: stemmen, zinnen: zinnen, zenders: zenders, kaal: kaal, radio: radio, css: CSS };
+  window.zsExtra = { spreek: spreek, stil: stil, bel: bel, praatje: praatje, praatHtml: praatHtml, keuken: keuken, rest: rest, fotos: fotos, fotoUrl: fotoUrl, beurtFoto: beurtFoto, foto: foto, stemmen: stemmen, zinnen: zinnen, delen: delen, zenders: zenders, kaal: kaal, radio: radio, css: CSS };
 })();

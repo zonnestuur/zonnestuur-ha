@@ -12,7 +12,7 @@
  *
  * Optioneel bij elke kaart: entity: sensor.zonnestuur
  */
-const ZS_VERSION = "1.19.1";
+const ZS_VERSION = "1.20.0";
 // Waar dit bestand vandaan kwam (bij het laden uit de foutmelding-stapel gelezen: werkt ook als script-module)
 const ZS_SRC = (() => { try { throw new Error("zs"); } catch (e) { const m = String(e.stack || "").match(/(https?:\/\/[^\s)"']*?zonnestuur-cards\.js)/); return m ? m[1] : ""; } })();
 
@@ -743,15 +743,15 @@ class ZonnestuurHubCard extends HTMLElement {
     const meld = (stand) => Promise.resolve(h.callService("input_text", "set_value", { entity_id: veld, value: `gezegd:${id}|${stand}` })).catch(() => {});
     if (this._praat) this._praatStop(true);
     if (this._mom && this._mom.k === "wekker") this._mom = null;
-    let begonnen = false; const z = X.zinnen(d.tekst);
+    let begonnen = false; const z = X.zinnen(d.tekst), t0 = Date.now();
     this._vertel(z, String(d.tekst).replace(/<[^>]*>/g, " "), {
-      voor: () => { begonnen = true; this._demp(true); return wacht(400).then(() => { meld("begint"); return this._luid(+d.volume); }).then(() => wacht(this._volTerug ? 900 : 200)); },
+      voor: () => { begonnen = true; this._demp(true); return wacht(400).then(() => { meld(`begint|${Date.now() - t0}`); return this._luid(+d.volume); }).then(() => wacht(this._volTerug ? 900 : 200)); },
       eind: (ok) => { if (!begonnen) { if (this._praat) this._praatStop(); meld("mislukt"); return 0; } return this._luidTerug().then(() => wacht(900)).then(() => { meld("klaar"); }); },
     });
   }
   _zeg(tekst, bel, o) {
     const X = window.zsExtra, op = o || {}, id = this._zegId = (this._zegId || 0) + 1, klaar = (ok) => { Promise.resolve(op.eind ? op.eind(ok) : 0).then(() => { if (this._zegId === id) this._demp(false); }); };
-    const praat = () => X.spreek(this._hass, tekst, { stem: this._config.stem, voor: op.voor, start: (s) => { if (this._zegId === id) this._demp(true); if (op.start) op.start(s); }, eind: klaar });
+    const praat = () => X.spreek(this._hass, tekst, { stem: this._config.stem, voor: op.voor, start: (s, van, tot) => { if (this._zegId === id) this._demp(true); if (op.start) op.start(s, van, tot); }, eind: klaar });
     return bel ? X.bel("kort").then(() => new Promise((r) => setTimeout(r, 700))).then(() => this._zegId === id ? praat() : false) : praat();
   }
   _praatje() {
@@ -765,10 +765,14 @@ class ZonnestuurHubCard extends HTMLElement {
     this._opnieuw();
     this._zeg(tekst, false, {
       voor: op.voor,
-      start: (duur) => {                                                              // de zin die nu gezegd wordt licht op
+      start: (duur, van = 0, tot = 1) => {                                              // de zin die nu gezegd wordt licht op
         if (this._praat !== P) return;
         const n = z.reduce((s, x) => s + x.t.length, 0); let t = 0;
-        P.tik = z.map((x, i) => { const w = t; t += x.t.length / n * duur * 1000; return setTimeout(() => { P.nu = i; if (this._praat === P && this._c) this._c.querySelectorAll(".praat p").forEach((p, j) => { p.classList.toggle("nu", j === i); if (z.length > 6) p.classList.toggle("oud", j < Math.min(i - 1, z.length - 6)); }); }, w); });
+        const licht = (i) => { P.nu = i; if (this._praat === P && this._c) this._c.querySelectorAll(".praat p").forEach((p, j) => { p.classList.toggle("nu", j === i); if (z.length > 6) p.classList.toggle("oud", j < Math.min(i - 1, z.length - 6)); }); };
+        P.tik = (P.tik || []).concat(z.map((x, i) => {                              // alleen de zinnen van dit stuk; de volgende komen met hun eigen tijd
+          const w = t / n; t += x.t.length; if (w < van - 0.01 || w >= tot - 0.01) return 0;
+          return setTimeout(() => licht(i), Math.max(0, (w - van) / (tot - van) * duur * 1000));
+        }));
       },
       eind: (ok) => {
         const na = op.eind ? op.eind(ok) : 0;

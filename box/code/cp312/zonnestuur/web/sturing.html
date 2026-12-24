@@ -22,7 +22,7 @@
   .lijst { background: var(--zs-kaart, var(--zs-vlak)); border-radius: 20px; box-shadow: 0 0 0 1px var(--zs-lijn); overflow: hidden; }
   .rij { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; padding: 13px 16px; border-top: 1px solid var(--zs-lijn); min-height: 62px; cursor: pointer; }
   .rij:first-child { border-top: 0; }
-  .rij .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--zs-zacht); color: var(--k, var(--zs-ink2)); }
+  .rij .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--zs-zacht); color: var(--zs-ink2); }
   .rij .ic svg { width: 22px; height: 22px; }
   .rij b { display: block; font-weight: 650; }
   .rij .s { display: block; font-size: 13.5px; color: var(--zs-ink2); line-height: 1.4; }
@@ -50,7 +50,7 @@
   .keuze label.stop:has(input:checked) { box-shadow: 0 0 0 1.5px #f87171; background: color-mix(in srgb, #f87171 12%, transparent); }
   .uitleg { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; margin: 22px 0 0; padding: 16px; border-radius: 18px;
     background: color-mix(in srgb, var(--zs-knop) 14%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--zs-knop) 30%, transparent); font-size: 14.5px; }
-  .uitleg svg { width: 24px; height: 24px; color: #93c5fd; }
+  .uitleg svg { width: 24px; height: 24px; color: var(--zs-ink2); }
   .melding { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--zs-vlak); color: var(--zs-ink);
     padding: 10px 16px; border-radius: 99px; box-shadow: 0 0 0 1px var(--zs-lijn), 0 12px 30px -12px rgba(0,0,0,.6); font-weight: 600; font-size: 14px; z-index: 60; }
   a.rij { text-decoration: none; color: inherit; }
@@ -61,6 +61,16 @@
 </style>
 <link rel="stylesheet" href="stijl.css">
 <style>
+  .deel { margin: 10px 0 0; }
+  .deel > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) 12px; gap: 0 14px; align-items: center; min-height: 64px; padding: 11px 18px 11px 16px;
+    background: var(--zs-kaart, var(--zs-vlak)); border-radius: 20px; box-shadow: 0 0 0 1px var(--zs-lijn); }
+  .deel > summary::-webkit-details-marker { display: none; }
+  .deel > summary h2 { margin: 0; font-size: 16.5px; }
+  .deel > summary > span { grid-column: 1; font-size: 13.5px; color: var(--zs-ink2); }
+  .deel > summary::after { content: ""; grid-column: 2; grid-row: 1 / span 2; width: 9px; height: 9px; border-right: 2px solid var(--zs-ink3); border-bottom: 2px solid var(--zs-ink3); transform: rotate(45deg); transition: transform .2s; }
+  .deel[open] > summary::after { transform: rotate(-135deg); }
+  .deel[open] > summary { margin-bottom: 10px; }
+  .deel > summary:focus-visible { outline: 2px solid var(--zs-knop); outline-offset: 2px; }
   .grens summary { cursor: pointer; list-style: none; min-height: 28px; display: flex; align-items: center; }
   .grens summary::-webkit-details-marker { display: none; }
   .grens summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--zs-ink3); border-bottom: 2px solid var(--zs-ink3); transform: rotate(45deg); }
@@ -113,6 +123,30 @@ function schakel(id, k, kleur, titel, uitleg, aan) {
 function zbSchakel(k, kleur, titel, uitleg, aan) {
   return `<label class="rij" style="--k:${kleur}"><span class="ic">${svg("zon")}</span><span><b>${esc(titel)}</b><span class="s">${esc(uitleg)}</span></span>
     <span class="sw"><input type="checkbox" role="switch" data-zb="${k}" ${aan ? "checked" : ""} aria-label="${esc(titel)}"><span></span></span></label>`;
+}
+// 0.143: elk onderwerp is één regel met wat er nu staat; je opent alleen wat je wilt veranderen. Het eerste blijft altijd open.
+const OPEN = new Set(location.hash ? [location.hash.slice(1)] : []);
+function kort(titel) {
+  const C = CFG, B = (C.batteries || [])[0], N = C.notify || {};
+  if (/^Eigen zon/.test(titel)) return { aan: "Aan", meekijken: "Alleen meekijken", uit: "Uit" }[ZON && ZON.stand] || "";
+  if (/^Thuisbatterij/.test(titel)) return { zelf: "Maximaal zelfverbruik", slim: "Slim besparen", max: "Zo veel mogelijk verdienen" }[(B && B.goal) || "slim"] || "";
+  if (/dimmen$/.test(titel)) return DIM && DIM.aan ? "Aan" : "Uit";
+  if (/^Je huis/.test(titel)) return C.fuse_a ? `Zekering ${C.fuse_phases === 1 ? 1 : 3} × ${C.fuse_a} A` : "Zoeken, zekering en hulp";
+  if (/^Meldingen/.test(titel)) { const n = ["alerts", "tips", "appliances", "reports"].filter((k) => N[k] !== false).length; return n === 4 ? "Alles aan" : n ? `${n} van de 4 aan` : "Uit"; }
+  return "Wat Zonnestuur nooit doet";
+}
+function standen() { $("inhoud").querySelectorAll(".deel > summary").forEach((x) => { x.lastElementChild.textContent = kort(x.firstElementChild.textContent); }); }
+function vouw() {
+  $("inhoud").querySelectorAll(":scope > h2").forEach((h, i) => {
+    if (!i) return;
+    const id = h.id || h.textContent.toLowerCase().replace(/[^a-z]+/g, "-"), d = document.createElement("details"), s = document.createElement("summary");
+    d.className = "deel"; d.id = id; d.open = OPEN.has(id); h.removeAttribute("id");
+    s.innerHTML = `<h2>${esc(h.textContent)}</h2><span>${esc(kort(h.textContent))}</span>`;
+    h.before(d); d.append(s);
+    while (h.nextElementSibling && !/^(H2|DETAILS)$/.test(h.nextElementSibling.nodeName)) d.append(h.nextElementSibling);
+    h.remove();
+    d.addEventListener("toggle", () => { if (d.open) OPEN.add(id); else OPEN.delete(id); });
+  });
 }
 function teken() {
   const C = CFG, B = (C.batteries || [])[0], N = C.notify || {};
@@ -197,6 +231,7 @@ function teken() {
     </div>`;
   }
   $("inhoud").innerHTML = h;
+  vouw();
   $("inhoud").querySelectorAll("[data-k]").forEach((i) => i.onchange = () => bewaar(i.dataset.k, i.checked, i));
   if ($("dimSkip")) $("dimSkip").onclick = async () => {
     try { DIM = await api("api/dimmen", { method: "POST", body: JSON.stringify({ overslaan: DIM.overslaan_tot ? 0 : 24 }) }); melding(DIM.overslaan_tot ? "Vandaag niet dimmen" : "Dimmen staat weer klaar"); teken(); }
@@ -208,7 +243,7 @@ function teken() {
     catch (e) { melding(e.message); i.checked = !i.checked; }
   });
   $("inhoud").querySelectorAll('input[name="bijmengen"]').forEach((i) => i.onchange = async () => {
-    try { const r = await api("api/zonbrein", { method: "POST", body: JSON.stringify({ stand: i.value }) }); ZON.stand = i.value; melding(r.tekst); }
+    try { const r = await api("api/zonbrein", { method: "POST", body: JSON.stringify({ stand: i.value }) }); ZON.stand = i.value; standen(); melding(r.tekst); }
     catch (e) { melding(e.message); teken(); }
   });
   $("inhoud").querySelectorAll('input[name="autonomie"]').forEach((i) => i.onchange = async () => {
@@ -235,7 +270,7 @@ async function bewaar(k, v, el) {
   if (a === "bat") C.batteries[0][b] = v;
   else if (a === "notify") { C.notify = C.notify || {}; C.notify[b] = v; }
   else C[a] = v;
-  try { await api("api/config", { method: "POST", body: JSON.stringify(C) }); CFG = C; melding("Bewaard"); }
+  try { await api("api/config", { method: "POST", body: JSON.stringify(C) }); CFG = C; standen(); melding("Bewaard"); }
   catch (e) { melding(e.message); if (el.type === "checkbox") el.checked = !v; else teken(); }
 }
 let DIM = null, ZON = null;
