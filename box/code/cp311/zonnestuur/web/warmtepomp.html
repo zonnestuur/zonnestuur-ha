@@ -15,10 +15,10 @@
   body { margin: 0; min-height: 100vh; color: var(--zs-ink); font: 15.5px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
   main { max-width: 820px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 16px 120px; }
   .top { display: flex; align-items: center; gap: 12px; padding: 6px 2px 14px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; text-decoration: none; color: inherit; }
-  .terug { color: var(--zs-ink2); text-decoration: none; font-weight: 600; font-size: 14.5px; display: inline-block; padding: 4px 2px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; text-decoration: none; color: inherit; }
+  .terug { color: var(--zs-ink2); text-decoration: none; font-weight: 600; font-size: 15px; display: inline-block; padding: 4px 2px; }
   h1 { font: 760 clamp(30px, 6vw, 40px)/1.05 "Inter Tight", Inter, sans-serif; letter-spacing: -.03em; margin: 6px 2px 8px; }
-  h2 { font: 680 19px/1.25 "Inter Tight", Inter, sans-serif; margin: 0 0 10px; }
+  h2 { font: 680 18px/1.25 "Inter Tight", Inter, sans-serif; margin: 0 0 10px; }
   .intro { color: var(--zs-ink2); margin: 0 2px 18px; max-width: 62ch; }
   .kaart { background: var(--zs-kaart, var(--zs-vlak)); border-radius: 22px; box-shadow: 0 0 0 1px var(--zs-lijn); padding: 18px; margin-bottom: 14px; }
   .kiezer { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 14px; }
@@ -30,9 +30,9 @@
   .held { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 22px; align-items: center; }
   .groot { font: 760 clamp(64px, 16vw, 104px)/.9 "Inter Tight", Inter, sans-serif; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
   .groot small { font-size: .28em; letter-spacing: 0; font-weight: 650; color: var(--zs-ink2); margin-left: 4px; }
-  .held p { margin: 0; color: var(--zs-ink2); font-size: 14.5px; }
+  .held p { margin: 0; color: var(--zs-ink2); font-size: 15px; }
   .held p b { color: var(--zs-ink); font-weight: 650; }
-  .soort { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 99px; font-size: 12.5px; font-weight: 650; }
+  .soort { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 99px; font-size: 13px; font-weight: 650; }
   .soort.gemeten { background: color-mix(in srgb, #34d399 18%, transparent); color: #6ee7b7; }
   .soort.berekend { background: color-mix(in srgb, #60a5fa 18%, transparent); color: #93c5fd; }
   .soort.geschat { background: color-mix(in srgb, var(--zs-ink2) 18%, transparent); color: var(--zs-ink2); }
@@ -42,7 +42,7 @@
 
   /* methodes naast elkaar */
   .tabel { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  .tabel th { font-size: 12.5px; color: var(--zs-ink2); font-weight: 600; text-align: right; padding: 0 0 8px 8px; white-space: nowrap; }
+  .tabel th { font-size: 13px; color: var(--zs-ink2); font-weight: 600; text-align: right; padding: 0 0 8px 8px; white-space: nowrap; }
   .tabel th:first-child { text-align: left; padding-left: 0; }
   .tabel td { padding: 10px 0 10px 8px; text-align: right; border-top: 1px solid var(--zs-lijn); font-size: 15px; }
   .tabel td:first-child { text-align: left; padding-left: 0; }
@@ -50,7 +50,7 @@
   .tabel td.m > span:first-child { font-weight: 650; }
   .tabel td.m > span:first-child::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; background: var(--c); vertical-align: 0; }
   .tabel small { display: block; font-size: 12px; color: var(--zs-ink2); }
-  .rij-uitleg { font-size: 12.5px; color: var(--zs-ink2); }
+  .rij-uitleg { font-size: 13px; color: var(--zs-ink2); }
   .afw { margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, #fbbf24 14%, transparent); font-size: 14px; }
 
   /* grafieken */
@@ -58,35 +58,35 @@
   .graf text { fill: var(--zs-ink2); font: 11px Inter, sans-serif; }
   .graf .as { stroke: var(--zs-lijn); }
   .graf .bar { fill: color-mix(in srgb, var(--zs-ink2) 22%, transparent); }
-  .legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--zs-ink2); margin-top: 8px; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--zs-ink2); margin-top: 8px; }
   .legenda span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
   .tabs { display: flex; gap: 4px; margin: 0 0 10px; }
-  .tabs button { font: inherit; font-size: 13.5px; font-weight: 650; border: 0; background: transparent; color: var(--zs-ink2); padding: 6px 12px; border-radius: 99px; cursor: pointer; min-height: 34px; }
+  .tabs button { font: inherit; font-size: 14px; font-weight: 650; border: 0; background: transparent; color: var(--zs-ink2); padding: 6px 12px; border-radius: 99px; cursor: pointer; min-height: 34px; }
   .tabs button.on { background: var(--zs-zacht); color: var(--zs-ink); }
 
   /* advies */
   .advies { display: grid; gap: 10px; }
   .advies article { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; padding: 14px; border-radius: 16px; background: var(--zs-zacht); }
   .advies h3 { margin: 0; font-size: 16px; font-weight: 680; }
-  .advies p { margin: 0; font-size: 14.5px; grid-column: 1 / -1; }
+  .advies p { margin: 0; font-size: 15px; grid-column: 1 / -1; }
   .advies .doe { color: var(--zs-ink); }
-  .advies .eff { font: 720 22px/1 "Inter Tight", Inter, sans-serif; text-align: right; }
-  .advies .eff small { display: block; font-size: 11.5px; font-weight: 600; color: var(--zs-ink2); }
+  .advies .eff { font: 720 20px/1 "Inter Tight", Inter, sans-serif; text-align: right; }
+  .advies .eff small { display: block; font-size: 12px; font-weight: 600; color: var(--zs-ink2); }
   .advies a { color: inherit; font-weight: 650; font-size: 14px; }
-  ul.ontbreekt { margin: 0; padding-left: 18px; color: var(--zs-ink2); font-size: 14.5px; }
+  ul.ontbreekt { margin: 0; padding-left: 18px; color: var(--zs-ink2); font-size: 15px; }
   ul.ontbreekt li { margin: 4px 0; }
   .bron { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 4px 12px; font-size: 14px; }
   .bron dt { color: var(--zs-ink2); } .bron dd { margin: 0; overflow-wrap: anywhere; }
   details.inst summary { cursor: pointer; font-weight: 650; padding: 6px 2px; min-height: 32px; }
   .velden { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
   .velden .breed { grid-column: 1 / -1; }
-  label.v { display: grid; gap: 4px; font-size: 13.5px; color: var(--zs-ink2); font-weight: 600; }
+  label.v { display: grid; gap: 4px; font-size: 14px; color: var(--zs-ink2); font-weight: 600; }
   label.v select { font: inherit; color: var(--zs-ink); background: var(--zs-vlak); border: 0; box-shadow: inset 0 0 0 1.5px var(--zs-lijn); border-radius: 12px; padding: 10px 12px; min-height: 44px; width: 100%; }
   .hint { font-size: 13px; color: var(--zs-ink2); margin: 6px 0 0; }
   .knoppen { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
   .twee { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .blok { padding: 12px 14px; border-radius: 16px; background: var(--zs-zacht); }
-  .blok b { display: block; font: 720 26px/1.1 "Inter Tight", Inter, sans-serif; font-variant-numeric: tabular-nums; }
+  .blok b { display: block; font: 720 24px/1.1 "Inter Tight", Inter, sans-serif; font-variant-numeric: tabular-nums; }
   .blok span { font-size: 13px; color: var(--zs-ink2); }
   .leeg { text-align: center; padding: 28px 18px; color: var(--zs-ink2); }
   .melding { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--zs-vlak); color: var(--zs-ink);
@@ -95,7 +95,7 @@
     .held { grid-template-columns: 1fr; }
     .tabel .k30, .tabel .k12 { display: none; }
     .velden { grid-template-columns: 1fr; }
-    .blok b { font-size: 22px; }
+    .blok b { font-size: 20px; }
   }
 </style>
 <link rel="stylesheet" href="stijl.css">
@@ -105,7 +105,7 @@
   <header class="top"><a class="brand" href="./"><img src="zon.svg" alt="" width="28" height="28">Zonnestuur</a></header>
   <a class="terug" href="apparaten">← Apparaten</a>
   <h1>Warmtepomp en COP</h1>
-  <p class="intro">De COP zegt hoeveel warmte je warmtepomp maakt per kWh stroom. Zonnestuur rekent hem op elke manier uit die jouw huis toelaat, en zegt er steeds bij of het getal gemeten, berekend of geschat is.</p>
+  <p class="intro">Hoeveel warmte je warmtepomp maakt per kWh stroom (de COP).</p>
   <div class="kiezer" id="kiezer" hidden></div>
   <div id="inhoud"><p class="leeg">Laden…</p></div>
 </main>

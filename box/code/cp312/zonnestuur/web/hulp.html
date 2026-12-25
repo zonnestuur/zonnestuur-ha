@@ -49,32 +49,32 @@ html, body { overscroll-behavior-y: none; }
   .t { font-family: "Inter Tight", "Inter", system-ui, sans-serif; letter-spacing: -.02em; }
   main { max-width: 760px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 48px; }
   .top { display: flex; align-items: center; gap: 12px; padding: 6px 2px 18px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 17px; text-decoration: none; color: inherit; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 16px; text-decoration: none; color: inherit; }
   .brand img { width: 28px; height: 28px; border-radius: 8px; }
   .spacer { flex: 1; }
   .top a.link { color: var(--ink-2); text-decoration: none; font-size: 14px; font-weight: 600; }
   h1 { font-size: clamp(28px, 5vw, 38px); line-height: 1.1; margin: 0 0 8px; text-wrap: balance; }
   h2 { font-size: 18px; margin: 0 0 8px; }
   .lead { color: var(--ink-2); margin: 0 0 18px; font-size: 16px; max-width: 62ch; }
-  .muted { color: var(--ink-2); } .small { font-size: 13.5px; }
+  .muted { color: var(--ink-2); } .small { font-size: 14px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 20px; box-shadow: var(--shadow); margin-top: 14px; }
   .status { display: flex; gap: 10px; align-items: flex-start; }
   .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; flex: none; background: var(--ink-3); }
-  .dot.ok { background: var(--good); } .dot.wait { background: var(--sun); } .dot.bad { background: var(--warn); }
+  .dot.ok { background: var(--good); } .dot.wait { background: var(--e-zonvlak); } .dot.bad { background: var(--warn); }
   input, select, textarea { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--field); color: var(--ink); }
   input[type="checkbox"] { width: 20px; height: 20px; padding: 0; accent-color: var(--sun); }
   label { font-weight: 600; font-size: 14px; }
   .field { display: grid; gap: 6px; margin-bottom: 14px; }
-  .hint { font-size: 12.5px; color: var(--ink-3); }
+  .hint { font-size: 13px; color: var(--ink-3); }
   .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 4px; }
   #cats { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
   #cats button { flex: none; }
-  .chips button { font: inherit; font-size: 13.5px; font-weight: 550; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--card-solid); color: var(--ink-2); cursor: pointer; }
+  .chips button { font: inherit; font-size: 14px; font-weight: 550; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--card-solid); color: var(--ink-2); cursor: pointer; }
   .chips button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   .btn { font: inherit; font-weight: 600; font-size: 15px; border: 0; cursor: pointer; padding: 11px 20px; border-radius: 999px;
          color: #1a1204; background: linear-gradient(180deg, #ffc44d, #ff9a1a); text-decoration: none; display: inline-flex; gap: 8px; align-items: center; }
   .btn.ghost { background: var(--chip); color: var(--ink); }
-  .btn.small { padding: 7px 13px; font-size: 13.5px; }
+  .btn.small { padding: 7px 13px; font-size: 14px; }
   .btn:disabled { opacity: .45; cursor: not-allowed; }
   button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--net); outline-offset: 2px; }
   .err { color: var(--warn); font-size: 14px; }
@@ -86,7 +86,7 @@ html, body { overscroll-behavior-y: none; }
   .chk { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 2px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
   .chk:last-child { border-bottom: 0; }
   .chk i { width: 12px; height: 12px; border-radius: 50%; margin-top: 6px; background: var(--good); }
-  .chk.warn i { background: var(--sun); } .chk.bad i { background: var(--warn); }
+  .chk.warn i { background: var(--e-zonvlak); } .chk.bad i { background: var(--warn); }
   .chk b { font-weight: 650; }
   .chk span { grid-column: 2; font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
   .chk .doe { color: var(--ink); margin-top: 6px; }
@@ -99,7 +99,7 @@ html, body { overscroll-behavior-y: none; }
   .sw { display: flex; gap: 12px; align-items: flex-start; padding: 6px 0; cursor: pointer; font-weight: 500; }
   .sw input { margin-top: 3px; flex: none; }
   .sw b { display: block; font-weight: 650; }
-  .sw span { font-size: 13.5px; color: var(--ink-2); }
+  .sw span { font-size: 14px; color: var(--ink-2); }
   .btn.rood { background: #b42318 !important; color: #fff !important; }
   .btn.rood:disabled { opacity: .4; }
   .acts { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
@@ -115,7 +115,7 @@ html, body { overscroll-behavior-y: none; }
     <a class="link" href="./">Dashboard</a><a class="link" href="instellingen" style="margin-left:16px">Instellingen</a>
   </header>
   <h1 class="t">Hulp en diagnose</h1>
-  <p class="lead">Hier zie je of alles werkt. Gaat er iets mis, of heb je een idee of vraag? Laat het hieronder weten.</p>
+  <p class="lead">Zonnestuur controleert zichzelf elke ochtend en laat het weten als er iets hapert.</p>
 
   <section class="card" id="stat"><h2 class="t">Hoe gaat het</h2><div class="checks" id="checks"><p class="small muted"><span class="spin"></span>Controleren…</p></div></section>
 
@@ -226,6 +226,9 @@ function checks(d) {
     b.tekst || "Staat de batterij aan en heeft hij netwerk?", "./#battDev", "Naar de batterij");
   for (const p of (d.problemen || []).filter((p) => p.level === "warn" && !/Meter even niet|reageert niet|stroomprijzen|Omvormer niet bereikbaar/.test(p.text)))
     add("warn", "Let op", p.text, "Dit lost zich vaak vanzelf op. Blijft het staan, tik dan op Help mij hieronder.", "#helpmij", "Help mij");
+  // de dagelijkse controle: alleen de punten die hierboven nog niet staan
+  for (const p of ((d.controle || {}).punten || []).filter((p) => /^(scherm|stem|bijwerken)$/.test(p.id) || (!p.goed && !p.al && !/^(prijzen|omvormer|b:)/.test(p.id))))
+    add(p.goed ? true : "warn", p.naam, p.tekst + ".", p.doe, p.link && p.link !== "hulp" ? p.link : "", "Ga erheen");
   const fails = (d.gezondheid || {}).failed_today || 0;
   add(fails ? "warn" : true, "Schakelen vandaag", fails ? `${fails} keer lukte schakelen niet; Zonnestuur probeerde het opnieuw.` : `${(d.gezondheid || {}).switches_today || 0} keer geschakeld, zonder problemen.`,
     "Gebeurt dit vaak bij hetzelfde apparaat? Zet het dichter bij de wifi of laat het ons weten.", "#meld", "Laat het weten");

@@ -1,5 +1,12 @@
 # Wijzigingen
 
+## 0.144.0
+- **Rustiger en frisser ontwerp in de hele app.** Eén reeks lettermaten, frissere kleuren, minder vakken in vakken en op elke pagina dezelfde kop met de weg terug op dezelfde plek. Gebaseerd op onderzoek naar wat mensen mooi en overzichtelijk vinden.
+- **Meldingen** staan in vijf duidelijke groepen, **Planning** zegt eerst in twee regels wat het plan kost, en bij **Batterij of ander contract** zie je eerst de uitkomst en dan pas de aannames.
+- **Zonnestuur controleert zichzelf elke ochtend:** de meter, de prijzen, je apparaten, de batterij, het scherm in huis, het laatste gesproken bericht en het bijwerken. Hapert er iets, dan kijkt hij een half uur later nog eens en pas dan krijg je één melding. Alles staat bij Meer, Werkt alles?
+- Het **Google-scherm** heeft dezelfde frisse kleuren en laat zelf weten dat het nog aanstaat.
+- Op zonnestuur.nl kun je nu rondlopen in een **voorbeeldhuis**: de echte app met een verzonnen huis.
+
 ## 0.143.1
 - **De stem van het scherm klinkt weer gewoon Nederlands.** Het scherm kon een stem kiezen die Nederlandse tekst op zijn Engels uitsprak. Het kiest nu eerst de natuurlijke stem, en een stem in huis zelf alleen als die echt Nederlands spreekt.
 

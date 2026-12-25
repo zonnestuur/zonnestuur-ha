@@ -12,7 +12,7 @@
  *
  * Optioneel bij elke kaart: entity: sensor.zonnestuur
  */
-const ZS_VERSION = "1.20.1";
+const ZS_VERSION = "1.21.0";
 // Waar dit bestand vandaan kwam (bij het laden uit de foutmelding-stapel gelezen: werkt ook als script-module)
 const ZS_SRC = (() => { try { throw new Error("zs"); } catch (e) { const m = String(e.stack || "").match(/(https?:\/\/[^\s)"']*?zonnestuur-cards\.js)/); return m ? m[1] : ""; } })();
 
@@ -244,26 +244,26 @@ const ZS_HUB_CSS = `
      de rest rustig. Basis werkt op de oude Cast-browser (Chrome 90): vaste kleuren en vh. Waar het kan: container queries. */
   :host { display: block; }
   .hub { --u: 1vh; --w: 1vw;
-    --bg: #f3efe7; --vlak: #fffdf9; --vlak2: #f1ebe0; --ink: #17140f; --ink2: #57524a; --ink3: #77716a; --lijn: rgba(40,30,10,.10);
-    --schaduw: 0 1px 2px rgba(40,30,10,.06), 0 14px 30px -22px rgba(40,30,10,.38);
-    --zon: #f2a024; --knop: #f2a024; --knop-ink: #1a1203; --groen: #11774a; --rood: #b4301f; --net: #2e62c9; --bat: #0f7d74; --auto: #6d4bd8;
-    --held: #fffdf9; --held-ink: #17140f; --held-acc: #11774a;
-    --bar: rgba(40,30,10,.13); --bar-ch: #7cc4a0; --bar-blk: #11774a; --bar-dr: #e3998c;
+    --bg: #edf3fa; --vlak: #ffffff; --vlak2: #e3ebf4; --ink: #0f1720; --ink2: #475363; --ink3: #5b6777; --lijn: rgba(15,35,65,.10);
+    --schaduw: 0 1px 2px rgba(15,35,65,.06), 0 14px 30px -22px rgba(15,35,65,.36);
+    --zon: #ffab1f; --knop: #ffb02e; --knop-ink: #1a1203; --groen: #0b7a4b; --rood: #b4301f; --net: #2468d2; --bat: #0b7f86; --auto: #6b4ce0;
+    --held: #ffffff; --held-ink: #0f1720; --held-acc: #0b7a4b;
+    --bar: rgba(15,35,65,.14); --bar-ch: #7cc9a3; --bar-blk: #0b7a4b; --bar-dr: #e3998c;
     --lucht-a: #8ec9f0; --lucht-b: #dcefff;
     position: relative; overflow: hidden; box-sizing: border-box; height: var(--zs-hub-h, 100vh); min-height: 360px;
     background: var(--bg); color: var(--ink); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     padding: 4.4vh 4.6vw 3.8vh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); gap: 2.2vh;
     -webkit-font-smoothing: antialiased; transition: background-color 1.2s ease, color 1.2s ease; }
   @supports (height: 1cqh) { .hub { container-type: size; --u: 1cqh; --w: 1cqw; } }
-  .hub.donker { --bg: #0b0d11; --vlak: #15181e; --vlak2: #1d2129; --ink: #f3efe8; --ink2: #b1b5bb; --ink3: #8f949b; --lijn: rgba(255,255,255,.08);
+  .hub.donker { --bg: #0b0f16; --vlak: #151a23; --vlak2: #1d2430; --ink: #f1f4f8; --ink2: #b1b8c2; --ink3: #8f98a4; --lijn: rgba(255,255,255,.08);
     --schaduw: inset 0 1px 0 rgba(255,255,255,.04), 0 18px 40px -28px rgba(0,0,0,.9);
     --zon: #ffb547; --knop: #ffb547; --groen: #45d69a; --rood: #ff7a66; --net: #8bbcff; --bat: #4fd1c5; --auto: #b9a3ff;
-    --held: #15181e; --held-ink: #f3efe8; --held-acc: #45d69a;
+    --held: #151a23; --held-ink: #f1f4f8; --held-acc: #45d69a;
     --bar: rgba(255,255,255,.12); --bar-ch: #2f8f63; --bar-blk: #45d69a; --bar-dr: #9b4136; --lucht-a: #1d2d57; --lucht-b: #0e1630; }
   .hub.f-schemer { --lucht-a: #3b3f78; --lucht-b: #e39a6b; }
   .hub.f-bewolkt { --lucht-a: #9fb0be; --lucht-b: #dfe6ec; }
   /* de toestand bepaalt het hoofdvlak: goedkoop = groen, duur = rood, wachten = rustig */
-  .hub.goed { --held: #dff1e6; --held-ink: #0d3a25; --held-acc: #11774a; }
+  .hub.goed { --held: #dcf4e7; --held-ink: #0b3a25; --held-acc: #0b7a4b; }
   .hub.piek { --held: #f9e2dc; --held-ink: #4a1209; --held-acc: #b4301f; }
   .hub.donker.goed { --held: #10281d; --held-ink: #e6f7ee; --held-acc: #45d69a; }
   .hub.donker.piek { --held: #2b1612; --held-ink: #fbe9e5; --held-acc: #ff7a66; }
@@ -573,6 +573,7 @@ class ZonnestuurHubCard extends HTMLElement {
       });
       zsLettertypen();
       zsMeldBrowser(hass);
+      setTimeout(() => this._leeft(), 20000); this._tl = setInterval(() => this._leeft(), 1800e3);
       this._t = setInterval(() => { this._hass && (this.hass = this._hass); }, 5000);
     }
     if (!this._c) {
@@ -734,6 +735,18 @@ class ZonnestuurHubCard extends HTMLElement {
         this._zegBericht({ id: d[1], volume: d[2], speler: d[3], tekst: n.message });
       });
     }, { type: "persistent_notification/subscribe" }).then((af) => { this._zegAf = af; }).catch(() => {});
+  }
+  // Elke 6 uur: ik sta aan, met deze versie. Zo merkt de dagelijkse controle dat een scherm is uitgevallen.
+  _leeft() {
+    const h = this._hass; if (!h || !this.isConnected || !(/CrKey/i.test(navigator.userAgent) || this._config.spreek)) return;
+    const veld = ((h.states[this._config.entity] || {}).attributes || {}).actie, nu = Date.now(); let id = "1";
+    if (!veld || !h.states[veld] || (h.states[veld].state || "").trim()) return;           // er staat al een opdracht klaar: straks weer
+    try {
+      if (nu - +(localStorage.getItem("zs_leeft") || 0) < 6 * 3600e3 && localStorage.getItem("zs_leeft_v") === ZS_VERSION) return;
+      id = localStorage.getItem("zs_id") || Math.random().toString(36).slice(2, 8);
+      localStorage.setItem("zs_id", id); localStorage.setItem("zs_leeft", nu); localStorage.setItem("zs_leeft_v", ZS_VERSION);
+    } catch (e) { return; }
+    Promise.resolve(h.callService("input_text", "set_value", { entity_id: veld, value: `leeft:${ZS_VERSION}|${id}` })).catch(() => {});
   }
   _zegBericht(d) {
     const X = window.zsExtra, h = this._hass, id = String(d.id || ""), wacht = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -1080,7 +1093,7 @@ class ZonnestuurHubCard extends HTMLElement {
     const txt = this._rs === "tik" ? "Tik voor de radio" : this._rs === "laden" ? `${zsEsc(this._radioName())} · laden` : zsEsc(this._radioName());
     return `<button type="button" class="radio ${this._rs}" aria-label="Zender en volume kiezen"><span class="eq"><i></i><i></i><i></i></span>${txt}</button>`;
   }
-  disconnectedCallback() { if (this._zegAf) { try { Promise.resolve(this._zegAf()).catch(() => {}); } catch (e) { /* verbinding al weg */ } } this._zegAf = null; this._zegSub = null; if (this._fcSub) { this._fcSub.then((u) => u && u()).catch(() => {}); this._fcSub = null; } if (this._dagSub) { this._dagSub.then((u) => u && u()).catch(() => {}); this._dagSub = null; } clearTimeout(this._deurW); clearInterval(this._t); this._t = null; this._key = null; clearInterval(this._wekI); this._wekI = null; if (this._praat) this._praatStop(true); if (this._audio) { this._audio.pause(); this._audio.removeAttribute("src"); this._audio.dataset.u = ""; this._rs = ""; } }
+  disconnectedCallback() { if (this._zegAf) { try { Promise.resolve(this._zegAf()).catch(() => {}); } catch (e) { /* verbinding al weg */ } } this._zegAf = null; this._zegSub = null; if (this._fcSub) { this._fcSub.then((u) => u && u()).catch(() => {}); this._fcSub = null; } if (this._dagSub) { this._dagSub.then((u) => u && u()).catch(() => {}); this._dagSub = null; } clearTimeout(this._deurW); clearInterval(this._t); clearInterval(this._tl); this._t = null; this._key = null; clearInterval(this._wekI); this._wekI = null; if (this._praat) this._praatStop(true); if (this._audio) { this._audio.pause(); this._audio.removeAttribute("src"); this._audio.dataset.u = ""; this._rs = ""; } }
   connectedCallback() { if (!this._t && this._hass) { this._t = setInterval(() => { this.hass = this._hass; }, 5000); this._key = null; if (window.zsExtra) this._wekTik(); this.hass = this._hass; } }
   // Afval: welke container deze week aan de weg moet. Vindt zelf de sensoren van "Afvalbeheer" (…_gft, …_papier, …_pmd, …_restafval),
   // of geef ze op: afval: [{ entity, naam, kleur }]. afval: false zet het uit.

@@ -15,13 +15,13 @@
   body { margin: 0; min-height: 100vh; color: var(--zs-ink); font: 15.5px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
   main { max-width: 860px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 16px 120px; }
   .top { display: flex; align-items: center; gap: 12px; padding: 6px 2px 14px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; text-decoration: none; color: inherit; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; text-decoration: none; color: inherit; }
   h1 { font: 760 clamp(30px, 6vw, 40px)/1.05 "Inter Tight", Inter, sans-serif; letter-spacing: -.03em; margin: 6px 2px 8px; }
-  h2 { font: 680 19px/1.25 "Inter Tight", Inter, sans-serif; margin: 0 0 10px; }
+  h2 { font: 680 18px/1.25 "Inter Tight", Inter, sans-serif; margin: 0 0 10px; }
   .intro { color: var(--zs-ink2); margin: 0 2px 18px; max-width: 62ch; }
   .kaart { background: var(--zs-kaart, var(--zs-vlak)); border-radius: 22px; box-shadow: 0 0 0 1px var(--zs-lijn); padding: 18px; margin-bottom: 14px; }
   .standen { display: grid; gap: 8px; }
-  .standen label { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; padding: 10px 12px; border-radius: 14px; box-shadow: 0 0 0 1px var(--zs-lijn); cursor: pointer; font-size: 14.5px; }
+  .standen label { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; padding: 10px 12px; border-radius: 14px; box-shadow: 0 0 0 1px var(--zs-lijn); cursor: pointer; font-size: 15px; }
   .standen label:has(input:checked) { box-shadow: 0 0 0 1.5px var(--zs-knop); background: color-mix(in srgb, var(--zs-knop) 8%, transparent); }
   .drie { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .blok { padding: 12px 14px; border-radius: 16px; background: var(--zs-zacht); }
@@ -30,7 +30,7 @@
   .blok span { display: block; font-size: 13px; color: var(--zs-ink2); }
   .graf { width: 100%; height: auto; display: block; }
   .graf text { fill: var(--zs-ink2); font: 11px Inter, sans-serif; }
-  .legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--zs-ink2); margin-top: 8px; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--zs-ink2); margin-top: 8px; }
   .legenda span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
   .rij { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--zs-lijn); }
   .rij:first-of-type { border-top: 0; }
@@ -39,15 +39,19 @@
   .melding { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--zs-vlak); color: var(--zs-ink);
     padding: 10px 16px; border-radius: 99px; box-shadow: 0 0 0 1px var(--zs-lijn), 0 12px 30px -12px rgba(0,0,0,.6); font-weight: 600; font-size: 14px; z-index: 60; }
   .velden { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .velden label { display: grid; gap: 4px; font-size: 13.5px; color: var(--zs-ink2); }
+  .velden label { display: grid; gap: 4px; font-size: 14px; color: var(--zs-ink2); }
   .velden input { font: inherit; color: var(--zs-ink); background: var(--zs-zacht); border: 1.5px solid var(--zs-lijn); border-radius: 12px; padding: 9px 11px; width: 100%; }
   #reken { font: 650 15px/1 Inter, sans-serif; padding: 12px 20px; min-height: 44px; border: 0; border-radius: 99px; background: var(--zs-knop); color: var(--zs-knop-ink, #1b1405); cursor: pointer; }
   .groot { font: 760 clamp(26px, 5vw, 32px)/1.1 "Inter Tight", Inter, sans-serif; font-variant-numeric: tabular-nums; margin: 2px 0 4px; }
-  .band { font-size: 13.5px; color: var(--zs-ink2); }
+  .band { font-size: 14px; color: var(--zs-ink2); }
   .ok { color: var(--zs-groen, #34d399); font-weight: 650; }
   .nee { color: var(--zs-ink2); font-weight: 650; }
-  ul.nadeel { margin: 8px 0 0; padding-left: 18px; color: var(--zs-ink2); font-size: 13.5px; }
+  ul.nadeel { margin: 8px 0 0; padding-left: 18px; color: var(--zs-ink2); font-size: 14px; }
   @media (max-width: 560px) { .drie, .velden { grid-template-columns: 1fr; } }
+  .kr { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--zs-lijn); }
+  .kr:first-child { border-top: 0; } .kr > span { font-weight: 650; } .kr small { display: block; color: var(--zs-ink2); font: 400 13px/1.45 Inter, sans-serif; letter-spacing: 0; }
+  .kr b { font: 700 20px/1.1 "Inter Tight", Inter, sans-serif; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .meerweten { margin-top: 10px; border-top: 1px solid var(--zs-lijn); padding-top: 12px; } .meerweten > summary { cursor: pointer; font-weight: 600; min-height: 28px; }
 </style>
 <link rel="stylesheet" href="stijl.css">
 </head>
@@ -55,8 +59,9 @@
 <main>
   <header class="top"><a class="brand" href="./"><img src="zon.svg" alt="" width="28" height="28">Zonnestuur</a></header>
   <h1>Batterij of ander contract?</h1>
-  <p class="intro">Wat levert een verandering op? Zonnestuur rekent het na met jouw eigen meterstanden en prijzen van het afgelopen jaar. Er wordt niets geschakeld: dit is alleen rekenen.</p>
-  <section class="kaart" aria-labelledby="kAann">
+  <p class="intro">Wat levert een verandering op? Nagerekend met jouw eigen meterstanden en prijzen.</p>
+  <div id="inhoud"><p class="intro">Rekenen…</p></div>
+  <section class="kaart" aria-labelledby="kAann" style="margin-top:18px">
     <h2 id="kAann">Jouw aannames</h2>
     <div class="velden">
       <label>Thuisbatterij, prijs per kWh incl. installatie<input id="bp" type="number" min="100" max="2000" step="10" inputmode="decimal"></label>
@@ -66,7 +71,6 @@
     <p class="hint">Standaard: € 500 per kWh (offertes 2026: € 400 tot € 700), € 0,32 (goedkoopste vaste tarief, 6 november 2026), 10.000 km. Pas ze aan naar jouw situatie.</p>
     <p style="margin:10px 0 0"><button class="btn" id="reken" type="button">Opnieuw rekenen</button></p>
   </section>
-  <div id="inhoud"><p class="intro">Rekenen…</p></div>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -94,17 +98,14 @@ async function laad() {
     return;
   }
   let h = "";
-  if (r.seizoen_mist) h += `<p class="intro">Gerekend met ${r.dagen} dagen met uurprijzen. Een heel jaar is er nog niet: seizoenen die ontbreken tellen niet mee (de winter is duurder dan de zomer), dus lees de bedragen als een eerste indruk.</p>`;
+  if (r.seizoen_mist) h += `<p class="intro">Gerekend met ${r.dagen} dagen met uurprijzen. Nog geen heel jaar, dus een eerste indruk.</p>`;
   if (r.nu) h += `<section class="kaart" aria-labelledby="kNu"><h2 id="kNu">Nu</h2><p class="groot">${eur(r.nu.kosten_jaar)} per jaar</p>
     <p class="band">Wat je stroom nu kost: je gemeten verbruik${r.panelen ? " en zon" : ""} met de echte uurprijzen, omgerekend naar een jaar${r.heeft_batterij ? ", zonder je batterij" : ""}. Hieronder staat wat er verandert.</p></section>`;
   const B = r.batterij || [];
   h += `<section class="kaart" aria-labelledby="kBat"><h2 id="kBat">${r.heeft_batterij ? "Een (extra) thuisbatterij" : "Een thuisbatterij"}</h2>
-    <div class="drie">${B.map((b) => `<div class="blok"><span>${nl(b.kwh)} kWh · ${nl(b.kw, 1)} kW</span><b>${eur(b.per_jaar)}</b><span>per jaar (tussen ${eur(b.laag)} en ${eur(b.hoog)})</span>
-      <span style="margin-top:8px">Kost ± ${eur(b.invest)}</span>
-      <span class="${b.terugverdiend ? "ok" : "nee"}">${b.terug_jaar == null ? "Verdient zich niet terug" : b.terugverdiend ? "Terug in ± " + nl(b.terug_jaar, 1) + " jaar" : "Pas na ± " + nl(b.terug_jaar) + " jaar terug"}</span>
-      <span>± ${nl(b.cycli_jaar)} keer per jaar leeg, slijtage ± ${eur(b.slijtage_jaar)} per jaar (al afgetrokken)</span>
-      <span>Kleinere prijsverschillen: ${eur(b.kleiner)}, grotere: ${eur(b.groter)}</span></div>`).join("")}</div>
-    <ul class="nadeel"><li>Gerekend met 88% rendement heen en terug en € 0,03 slijtage per kWh.</li><li>Een thuisbatterij gaat 10 tot 15 jaar mee; verdient hij zich later terug, dan is het een gok.</li><li>Prijzen van volgend jaar zijn onbekend. De bandbreedte komt uit de verschillen tussen jouw dagen.</li>${r.panelen ? "" : "<li>Zonder zonnepanelen verdient een batterij alleen aan prijsverschillen tussen nacht en avond.</li>"}</ul></section>`;
+    <div>${B.map((b) => `<div class="kr"><span>${nl(b.kwh)} kWh<small>Kost ± ${eur(b.invest)} · ${b.terug_jaar == null ? "verdient zich niet terug" : b.terugverdiend ? "terug in ± " + nl(b.terug_jaar, 1) + " jaar" : "pas na ± " + nl(b.terug_jaar) + " jaar terug"}</small></span><b>${eur(b.per_jaar)}<small>per jaar</small></b></div>`).join("")}</div>
+    <details class="meerweten"><summary>Zo is het gerekend</summary>${B.map((b) => `<p class="band"><b>${nl(b.kwh)} kWh:</b> tussen ${eur(b.laag)} en ${eur(b.hoog)} per jaar. ± ${nl(b.cycli_jaar)} keer per jaar leeg, slijtage ± ${eur(b.slijtage_jaar)} (al afgetrokken). Bij kleinere prijsverschillen ${eur(b.kleiner)}, bij grotere ${eur(b.groter)}.</p>`).join("")}
+    <ul class="nadeel"><li>Gerekend met 88% rendement heen en terug en € 0,03 slijtage per kWh.</li><li>Een thuisbatterij gaat 10 tot 15 jaar mee; verdient hij zich later terug, dan is het een gok.</li><li>Prijzen van volgend jaar zijn onbekend. De bandbreedte komt uit de verschillen tussen jouw dagen.</li>${r.panelen ? "" : "<li>Zonder zonnepanelen verdient een batterij alleen aan prijsverschillen tussen nacht en avond.</li>"}</ul></details></section>`;
   const C = r.contract;
   if (C) {
     const goedkoper = C.verschil > 0;

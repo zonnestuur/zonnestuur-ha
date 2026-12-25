@@ -54,7 +54,7 @@ html, body { overscroll-behavior-y: none; }
   .t { font-family: "Inter Tight", "Inter", system-ui, sans-serif; letter-spacing: -.02em; }
   main { max-width: 720px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 40px; }
   .top { display: flex; align-items: center; gap: 12px; padding: 6px 2px 18px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 17px; text-decoration: none; color: inherit; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 16px; text-decoration: none; color: inherit; }
   .brand img { width: 28px; height: 28px; border-radius: 8px; }
   .spacer { flex: 1; }
   .steps { display: flex; gap: 6px; }
@@ -66,9 +66,9 @@ html, body { overscroll-behavior-y: none; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 26px; box-shadow: var(--shadow);
           backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); }
   h1 { font-size: clamp(28px, 5vw, 38px); line-height: 1.1; margin: 0 0 10px; text-wrap: balance; }
-  h2 { font-size: 19px; margin: 26px 0 10px; }
-  p.lead { color: var(--ink-2); margin: 0 0 18px; font-size: 16.5px; }
-  .muted { color: var(--ink-2); } .small { font-size: 13.5px; }
+  h2 { font-size: 18px; margin: 26px 0 10px; }
+  p.lead { color: var(--ink-2); margin: 0 0 18px; font-size: 16px; }
+  .muted { color: var(--ink-2); } .small { font-size: 14px; }
   .eyebrow { font-size: 12px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--sun-ink); margin-bottom: 8px; }
   .list { display: grid; gap: 10px; }
   .check { display: flex; gap: 12px; align-items: flex-start; }
@@ -78,7 +78,7 @@ html, body { overscroll-behavior-y: none; }
          color: #1a1204; background: linear-gradient(180deg, #ffc44d, #ff9a1a); box-shadow: 0 8px 26px -10px rgba(255,154,26,.6); text-decoration: none; display: inline-flex; gap: 8px; align-items: center; }
   .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
   .btn.ghost { background: var(--chip); color: var(--ink); box-shadow: none; }
-  .btn.small { padding: 8px 14px; font-size: 13.5px; }
+  .btn.small { padding: 8px 14px; font-size: 14px; }
   .btn.danger { background: var(--warn-soft); color: var(--warn); box-shadow: none; }
   button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--net); outline-offset: 2px; }
   .bar { height: 6px; border-radius: 3px; background: var(--chip); overflow: hidden; margin: 14px 0 6px; }
@@ -94,7 +94,7 @@ html, body { overscroll-behavior-y: none; }
   .dev .mark { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); flex: none; display: grid; place-items: center; }
   .dev.sel .mark { background: var(--sun); border-color: var(--sun); }
   .dev.sel .mark::after { content: ""; width: 8px; height: 5px; border: 2px solid #1a1204; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px,-1px); }
-  .problem { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--warn-soft); color: var(--ink); font-size: 13.5px; }
+  .problem { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--warn-soft); color: var(--ink); font-size: 14px; }
   .problem b { color: var(--warn); }
   .ok-note { margin-top: 8px; font-size: 13px; color: var(--good); font-weight: 600; }
   .group-title { font-size: 13px; font-weight: 650; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; margin: 18px 0 8px; }
@@ -102,17 +102,17 @@ html, body { overscroll-behavior-y: none; }
   .row > .field { flex: 1 1 180px; }
   .field { display: grid; gap: 6px; margin-bottom: 14px; }
   label { font-weight: 600; font-size: 14px; }
-  .hint { font-size: 12.5px; color: var(--ink-3); }
+  .hint { font-size: 13px; color: var(--ink-3); }
   input, select { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--field); color: var(--ink); }
   input[type="time"], input[type="number"] { font-variant-numeric: tabular-nums; }
   input[type="checkbox"] { width: 20px; height: 20px; padding: 0; flex: none; accent-color: var(--sun); margin: 0; }
   h3.sub-t { font-size: 14px; font-weight: 650; margin: 20px 0 8px; letter-spacing: -.005em; }
   .days { display: flex; gap: 6px; flex-wrap: wrap; }
-  .days button { min-width: 42px; height: 38px; border-radius: 12px; border: 1.5px solid var(--line, rgba(127,127,127,.3)); background: transparent; color: var(--ink-2); font: 600 13.5px Inter, sans-serif; cursor: pointer; }
+  .days button { min-width: 42px; height: 38px; border-radius: 12px; border: 1.5px solid var(--line, rgba(127,127,127,.3)); background: transparent; color: var(--ink-2); font: 600 14px Inter, sans-serif; cursor: pointer; }
   .days button.on { border-color: var(--ink); color: var(--ink); background: var(--chip); }
   .time-row { align-items: center; margin-bottom: 6px; }
   .pro-blok { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
-  .pro-kop { font-size: 17px; margin: 0; letter-spacing: -.01em; }
+  .pro-kop { font-size: 16px; margin: 0; letter-spacing: -.01em; }
   .pro-blok summary { cursor: pointer; }
   label.check-row { display: flex; gap: 10px; align-items: center; margin-top: 10px; font-size: 14px; color: var(--ink-2); }
   label.check-row.big { font-size: 16px; font-weight: 650; color: var(--ink); }
@@ -124,7 +124,7 @@ html, body { overscroll-behavior-y: none; }
   .merken { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .merk, .keuze { font: inherit; text-align: left; display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card-solid); color: var(--ink); cursor: pointer; }
   .merk b, .keuze b { font-size: 15px; font-weight: 650; }
-  .merk span, .keuze span { font-size: 12.5px; color: var(--ink-3); line-height: 1.35; }
+  .merk span, .keuze span { font-size: 13px; color: var(--ink-3); line-height: 1.35; }
   .merk.on, .keuze.on { border-color: var(--sun); box-shadow: 0 0 0 3px var(--sun-soft); }
   .merk.on b, .keuze.on b { color: var(--sun-ink); }
   .keuzes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
@@ -136,7 +136,7 @@ html, body { overscroll-behavior-y: none; }
   details.meer > summary { font-size: 15px; color: var(--ink); }
   .meer-sam { display: block; font-weight: 500; font-size: 13px; color: var(--ink-3); margin: 2px 0 0 16px; }
   .blok { border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-top: 12px; background: var(--card-solid); }
-  .blok h4 { margin: 0; font: 650 15.5px/1.3 "Inter Tight", Inter, sans-serif; letter-spacing: -.01em; }
+  .blok h4 { margin: 0; font: 650 16px/1.3 "Inter Tight", Inter, sans-serif; letter-spacing: -.01em; }
   .blok-uitleg { margin: 4px 0 0; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
   .blok-ctl { display: grid; gap: 10px; margin-top: 12px; }
   .blok-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(140px, 200px); gap: 10px; align-items: center; }
@@ -156,11 +156,11 @@ html, body { overscroll-behavior-y: none; }
   label.schakel input:focus-visible + span { outline: 3px solid var(--sun); outline-offset: 2px; }
   details.installateur { margin-top: 16px; }
   details#b_adv.blok > summary { list-style: none; } details#b_adv.blok > summary::-webkit-details-marker { display: none; }
-  details#b_adv.blok > summary b { color: var(--ink); font-size: 15.5px; } details#b_adv.blok > summary b::after { content: " ›"; color: var(--ink-3); }
+  details#b_adv.blok > summary b { color: var(--ink); font-size: 16px; } details#b_adv.blok > summary b::after { content: " ›"; color: var(--ink-3); }
   details#b_adv.blok > summary .blok-uitleg { font-weight: 400; margin-top: 4px; }
   @media (max-width: 520px) { .blok-in { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
   .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .tile { font: inherit; display: grid; justify-items: center; gap: 6px; padding: 14px 8px; border-radius: 16px; border: 1px solid var(--line); background: var(--card-solid); color: var(--ink); cursor: pointer; font-size: 13.5px; font-weight: 600; }
+  .tile { font: inherit; display: grid; justify-items: center; gap: 6px; padding: 14px 8px; border-radius: 16px; border: 1px solid var(--line); background: var(--card-solid); color: var(--ink); cursor: pointer; font-size: 14px; font-weight: 600; }
   .tile svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .tile.on { border-color: var(--sun); box-shadow: 0 0 0 3px var(--sun-soft); color: var(--sun-ink); }
   .chips { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -192,12 +192,12 @@ html, body { overscroll-behavior-y: none; }
   .inblad .testfase, .inblad header.top, .inblad .inst-kop .terug, .inblad .inst-kop h1 { display: none !important; }
   .inblad body, .inblad main { padding-top: 0 !important; }
   body.toevoegmodus #addCard > p.small.muted:first-of-type, body.toevoegmodus #addCard .field:has(#x_type) { display: none; }
-  .ocpp-hulp { padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--zs-knop, #2f7cf6) 12%, transparent); margin: 4px 0 14px; font-size: 14.5px; line-height: 1.5; }
+  .ocpp-hulp { padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--zs-knop, #2f7cf6) 12%, transparent); margin: 4px 0 14px; font-size: 15px; line-height: 1.5; }
   .ocpp-hulp ol { margin: 8px 0; padding-left: 20px; display: grid; gap: 6px; }
   .ocpp-adres { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
   .ocpp-adres code { font-size: 15px; padding: 8px 10px; border-radius: 10px; background: var(--card-solid); user-select: all; overflow-wrap: anywhere; }
   body.toevoegmodus #x_add { min-height: 48px; padding: 12px 26px; font-size: 16px; }
-  .terug { display: inline-block; color: var(--ink-2); text-decoration: none; font-weight: 600; font-size: 14.5px; padding: 4px 2px; margin-bottom: 2px; }
+  .terug { display: inline-block; color: var(--ink-2); text-decoration: none; font-weight: 600; font-size: 15px; padding: 4px 2px; margin-bottom: 2px; }
   .inst-nav { position: sticky; top: 16px; display: grid; gap: 4px; margin-top: 14px; }
   .inst-nav button { font: inherit; font-size: 15px; font-weight: 600; text-align: left; padding: 11px 14px; border-radius: 12px; border: 0; background: none; color: var(--ink-2); cursor: pointer; }
   .inst-nav button:hover { background: var(--chip); color: var(--ink); }
@@ -226,7 +226,7 @@ html, body { overscroll-behavior-y: none; }
     .inst-nav button { flex: none; padding: 9px 14px; border-radius: 999px; font-size: 14px; border: 1px solid var(--line); background: var(--card-solid); }
     .inst-nav button.on { border-color: var(--ink); }
     .savebar { border-radius: 20px; flex-wrap: nowrap; padding: 8px 8px 8px 16px; }
-    .savebar .small { font-size: 12.5px; }
+    .savebar .small { font-size: 13px; }
   }
   .settings h2 { margin-top: 0; }
   .dev-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -270,14 +270,14 @@ html, body { overscroll-behavior-y: none; }
   #e_meerrij > .field { min-width: 0; }
   .inst-menu { display: grid; gap: 0; }
   .settings.met-nav > .inst-menu { grid-column: 1 / -1; max-width: 760px; width: 100%; }   /* 0.99: niet in de smalle kolom van 230 px */
-  .inst-g { font: 650 17px/1.3 "Inter Tight", Inter, sans-serif !important; margin: 20px 4px 8px !important; }
+  .inst-g { font: 650 16px/1.3 "Inter Tight", Inter, sans-serif !important; margin: 20px 4px 8px !important; }
   .inst-lijst { background: var(--zs-kaart, var(--card)); border-radius: 20px; box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
   .inst-rij { display: grid; grid-template-columns: 44px minmax(0, 1fr) 12px; gap: 2px 14px; align-items: center; padding: 13px 16px; border-top: 1px solid var(--line); min-height: 66px; text-decoration: none; color: inherit; }
   .inst-rij:first-child { border-top: 0; }
   .inst-rij .ic { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; color: #fff; }
   .inst-rij .ic svg { width: 23px; height: 23px; }
   .inst-rij b { display: block; font-weight: 650; }
-  .inst-rij .sub { display: block; font-size: 13.5px; color: var(--ink-2); line-height: 1.4; }
+  .inst-rij .sub { display: block; font-size: 14px; color: var(--ink-2); line-height: 1.4; }
   .inst-rij:hover b { text-decoration: underline; text-underline-offset: 3px; }
   .inst-rij .pijl { width: 8px; height: 8px; border-right: 2px solid var(--ink-3); border-top: 2px solid var(--ink-3); transform: rotate(45deg); }
   .ic.paars { background: linear-gradient(145deg, #6d28d9, #a78bfa); } .ic.blauw { background: linear-gradient(145deg, #1d4ed8, #60a5fa); }
@@ -1917,8 +1917,10 @@ function groepeer() {
   // Het menu: per groep een rij per onderdeel (zoals de rest van de app); tik = alleen dat onderdeel
   const ICO = [[/^Energiecontract/, "€", "groen"], [/^Jouw doel/, "◎", "paars"], [/^Meten/, "▥", "blauw"], [/^Meldingen/, "bel", "rood"], [/^Huisscherm/, "scherm", "blauw"],
     [/^Wandscherm/, "scherm", "indigo"], [/^Sensoren/, "raster", "grijs"], [/^Zonnestuur Pro/, "ster", "amber"], [/^Hulp/, "?", "paars"], [/^Installateur/, "sleutel", "grijs"],
-    [/^Beveiliging/, "slot", "grijs"], [/^Thuisbatterij/, "bat", "groen"], [/^Zonnepanelen/, "zon", "amber"], [/^Meter/, "meter", "blauw"], [/^Omvormer/, "zon", "amber"], [/^Apparaten/, "raster", "blauw"]];
-  const PAD = { "€": '<circle cx="12" cy="12" r="8.5"/><path d="M15 8.5a3.5 3.5 0 1 0 0 7M8 11h5M8 13.5h5"/>', "◎": '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+    [/^Beveiliging/, "slot", "grijs"], [/^Thuisbatterij/, "bat", "groen"], [/^Zonnepanelen/, "zon", "amber"], [/^Meter/, "meter", "blauw"], [/^Omvormer/, "omv", "amber"], [/^Meekijken/, "oog", "paars"], [/^Andere systemen/, "schakel", "grijs"], [/^Auto's via/, "auto", "grijs"], [/^Apparaat via/, "stekker", "grijs"], [/^Eigen domotica/, "server", "grijs"], [/^Koppelmotor/, "server", "grijs"], [/^Apparaten/, "raster", "blauw"]];
+  const PAD = { omv: '<rect x="4.5" y="4" width="15" height="16" rx="2.5"/><path d="M8 12c1.3-3 2.7-3 4 0s2.7 3 4 0"/>', oog: '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/>',
+    schakel: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.700l1-1"/>', auto: '<path d="M4 16v-3.500l1.800-4.700A2 2 0 0 1 7.700 6.500h8.600a2 2 0 0 1 1.900 1.300L20 12.500V16z"/><path d="M4.500 12.500h15M6.500 16v2M17.500 16v2"/>',
+    stekker: '<path d="M9 3v5M15 3v5M6.500 8h11v3a5.500 5.500 0 0 1-11 0zM12 16.500V21"/>', server: '<rect x="4" y="4.500" width="16" height="6" rx="2"/><rect x="4" y="13.500" width="16" height="6" rx="2"/><path d="M7.500 7.500h.01M7.500 16.500h.01"/>', "€": '<circle cx="12" cy="12" r="8.5"/><path d="M15 8.5a3.5 3.5 0 1 0 0 7M8 11h5M8 13.5h5"/>', "◎": '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
     "▥": '<path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/>', bel: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
     scherm: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/>', raster: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
     ster: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>', "?": '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8M12 17h.01"/>',

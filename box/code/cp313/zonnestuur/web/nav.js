@@ -6,7 +6,7 @@
   try { if (window.top !== window.self && window.parent.document.querySelector(".zs-tabs")) return; } catch (e) {}
   if (/[?&](kaal|voorbeeld)=1/.test(location.search)) return;
   // in de app van de koppelmotor staat er '/api/hassio_ingress/<sleutel>' voor: dat is Home, niet de paginanaam
-  var pad = location.pathname.replace(/^.*\/hassio_ingress\/[^/]+/, "").replace(/\/+$/, "").split("/").pop() || "";
+  var pad = location.pathname.replace(/^.*\/hassio_ingress\/[^/]+/, "").replace(/^\/voorbeeld(?=\/|$)/, "").replace(/\/+$/, "").split("/").pop() || "";
   var zoek = location.search;
   var tab = (pad === "" || pad === "index.html") ? "home"
     : (pad === "apparaten" || pad === "koppelen" || pad === "apparaat" || pad === "verwarming" || pad === "warmtepomp" || (pad === "instellingen" && /[?&](apparaat|onderdeel)=/.test(zoek) && !/[?&]van=inst/.test(zoek))) ? "apparaten"
@@ -36,8 +36,31 @@
     var n = document.createElement("nav"); n.className = "zs-groep"; n.setAttribute("aria-label", "Hoort bij elkaar");
     n.innerHTML = g.map(function (x) { return '<a href="' + x[0] + '"' + (x[0] === pad ? ' aria-current="page"' : "") + ">" + x[1] + "</a>"; }).join("");
     var blok = h; while (blok.parentNode && blok.parentNode.nodeName !== "MAIN" && blok.parentNode !== document.body) blok = blok.parentNode;
-    var terug = document.querySelector("main > .terug"); if (terug) terug.remove();
     blok.parentNode.insertBefore(n, blok);
+  }
+  // 0.144: elke pagina dezelfde kopregel. Een hoofdonderdeel toont het merk, een pagina eronder toont op die plek de weg terug.
+  var HOOFD = /^(|index\.html|apparaten|koppelen|planning|tarieven|sturing|inzicht|meer|kennismaking)$/;
+  function kopregel() {
+    var main = document.querySelector("main"); if (!main || HOOFD.test(pad)) return;
+    var top = main.querySelector(":scope > header, :scope > .top"), los = document.querySelector("main .terug[href]");
+    if (pad === "instellingen" || pad === "setup") {
+      if (!los && !/[?&]onderdeel|[?&]apparaat/.test(zoek) && pad === "setup") return;
+      if (!los && /[?&](onderdeel|apparaat|toevoegen)=/.test(zoek)) return;          // komt zo: de pagina tekent hem zelf
+    }
+    if (!top) { top = document.createElement("header"); main.insertBefore(top, main.firstChild); }
+    if (top.querySelector(".zs-terug")) return;
+    var naar = tab === "inzicht" ? ["inzicht", "Inzichten"] : tab === "apparaten" ? ["apparaten", "Apparaten"] : ["meer", "Meer"], a = document.createElement("a");
+    if (los) naar = [los.getAttribute("href"), los.textContent.replace(/^\s*←\s*/, "")];
+    else Array.prototype.forEach.call(top.querySelectorAll("a[href]"), function (x) {
+      if (!/^\s*←/.test(x.textContent)) return;
+      if (x.getAttribute("href") !== "./") naar = [x.getAttribute("href"), x.textContent.replace(/^\s*←\s*/, "")];
+      x.remove();
+    });
+    a.className = "zs-terug"; a.href = naar[0];
+    a.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+    a.appendChild(document.createTextNode(naar[1]));
+    top.classList.add("top", "met-terug"); top.insertBefore(a, top.firstChild);
+    document.body.classList.add("zs-heeft-terug");
   }
   var css = document.createElement("style");
   css.textContent = [
@@ -60,7 +83,7 @@
     ".zs-tabs:not(.in-kop)::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;",
     "background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 38%,rgba(0,0,0,0) 70%,rgba(0,0,0,.10));mix-blend-mode:soft-light}",
     "@media (prefers-reduced-transparency:reduce){.zs-tabs::before{display:none}}",
-    ".zs-tabs a[aria-current=page] svg{color:var(--zs-accent,#ffb547)}",
+    ".zs-tabs a[aria-current=page] svg{color:var(--zs-zonink,#ffb547)}",
     ".zs-tabs a:focus-visible{outline:2px solid var(--zs-knop,#2f7cf6);outline-offset:-2px}",
     "body.zs-met-tabs{padding-bottom:calc(96px + env(safe-area-inset-bottom))}",
     /* oude losse navigatie weg: alles loopt nu via de tabbladen */
@@ -81,7 +104,7 @@
     "@media (min-width:1000px){body.zs-met-tabs{padding-bottom:0!important;padding-left:248px!important}",
     "body.zs-met-tabs header.top .brand,body.zs-met-tabs .top>.brand,body.zs-met-tabs .kop .brand{display:none!important}",
     ".testfase{margin-left:-248px;padding-left:calc(248px + 16px)!important}}",
-    ".zs-groep{display:flex;gap:4px;width:fit-content;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:4px;border-radius:999px;background:var(--zs-vlak2,rgba(127,140,160,.14));margin:6px 0 18px}",
+    ".zs-groep{display:flex;gap:4px;width:fit-content;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:4px;border-radius:999px;background:var(--zs-vlak2,rgba(127,140,160,.14));margin:0 0 18px}",
     ".zs-groep::-webkit-scrollbar{display:none}",
     ".zs-groep a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;text-decoration:none;white-space:nowrap;font:600 14.5px/1 Inter,system-ui,sans-serif;color:var(--zs-ink2,#5c6470)}",
     ".zs-groep a[aria-current=page]{background:var(--zs-vlak,#fff);color:var(--zs-ink,#0e1116);box-shadow:0 1px 2px rgba(0,0,0,.12)}",
@@ -108,13 +131,12 @@
     if (mq) { if (mq.addEventListener) mq.addEventListener("change", plaats); else if (mq.addListener) mq.addListener(plaats); }
     document.body.classList.add("zs-met-tabs");
     groep();
-    // '← Dashboard' op onderliggende pagina's: terug naar het tabblad waar ze bij horen
-    var terug = document.querySelectorAll(".top > a[href='./'], header > a[href='./']");
-    for (var i = 0; i < terug.length; i++) {
-      if (/^\s*←/.test(terug[i].textContent)) {
-        var naar = tab === "inzicht" ? ["inzicht", "Inzichten"] : tab === "apparaten" ? ["apparaten", "Apparaten"] : tab === "tarieven" ? ["planning", "Planning"] : ["meer", "Meer"];
-        terug[i].href = naar[0]; terug[i].textContent = "← " + naar[1];
-      }
+    kopregel();
+    // Instellingen en de apparaatpagina tekenen hun kop pas later: dan nog één keer
+    if (!document.querySelector(".zs-terug") && /^(instellingen|setup)$/.test(pad) && window.MutationObserver) {
+      var kijk = new MutationObserver(function () { if (document.querySelector("main .terug[href]")) { kopregel(); kijk.disconnect(); } });
+      kijk.observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
+      setTimeout(function () { kijk.disconnect(); }, 15000);
     }
   }
   if (document.body) zet(); else document.addEventListener("DOMContentLoaded", zet);

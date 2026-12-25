@@ -89,6 +89,11 @@
         k.type = "button"; k.className = "wb"; k.dataset.w = String(i); k.textContent = m[2];
         k.setAttribute("aria-expanded", "false"); k.title = "Wat is dit?";
         t.parentNode.insertBefore(k, rest);
+        var leesteken = /^[.,;:!?)]+/.exec(rest.nodeValue);          // een komma of punt nooit alleen op de volgende regel
+        if (leesteken) {
+          var bij = document.createElement("span"); bij.style.whiteSpace = "nowrap"; k.parentNode.insertBefore(bij, k);
+          rest.nodeValue = rest.nodeValue.slice(leesteken[0].length); bij.appendChild(k); bij.appendChild(document.createTextNode(leesteken[0]));
+        }
         lijst.splice(j + 1, 0, rest);
         break;
       }

@@ -15,13 +15,13 @@
   body { margin: 0; min-height: 100vh; color: var(--zs-ink); font: 15.5px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
   main { max-width: 860px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 16px 120px; }
   .top { display: flex; align-items: center; gap: 12px; padding: 6px 2px 14px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; text-decoration: none; color: inherit; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; text-decoration: none; color: inherit; }
   h1 { font: 760 clamp(30px, 6vw, 40px)/1.05 "Inter Tight", Inter, sans-serif; letter-spacing: -.03em; margin: 6px 2px 8px; }
-  h2 { font: 680 19px/1.25 "Inter Tight", Inter, sans-serif; margin: 0 0 10px; }
+  h2 { font: 680 18px/1.25 "Inter Tight", Inter, sans-serif; margin: 0 0 10px; }
   .intro { color: var(--zs-ink2); margin: 0 2px 18px; max-width: 62ch; }
   .kaart { background: var(--zs-kaart, var(--zs-vlak)); border-radius: 22px; box-shadow: 0 0 0 1px var(--zs-lijn); padding: 18px; margin-bottom: 14px; }
   .standen { display: grid; gap: 8px; }
-  .standen label { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; padding: 10px 12px; border-radius: 14px; box-shadow: 0 0 0 1px var(--zs-lijn); cursor: pointer; font-size: 14.5px; }
+  .standen label { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; padding: 10px 12px; border-radius: 14px; box-shadow: 0 0 0 1px var(--zs-lijn); cursor: pointer; font-size: 15px; }
   .standen label:has(input:checked) { box-shadow: 0 0 0 1.5px var(--zs-knop); background: color-mix(in srgb, var(--zs-knop) 8%, transparent); }
   .drie { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .blok { padding: 12px 14px; border-radius: 16px; background: var(--zs-zacht); }
@@ -30,12 +30,12 @@
   .blok span { display: block; font-size: 13px; color: var(--zs-ink2); }
   .graf { width: 100%; height: auto; display: block; }
   .graf text { fill: var(--zs-ink2); font: 11px Inter, sans-serif; }
-  .legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--zs-ink2); margin-top: 8px; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--zs-ink2); margin-top: 8px; }
   .legenda span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
   .rij { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--zs-lijn); }
   .rij:first-of-type { border-top: 0; }
   .rij small { color: var(--zs-ink2); grid-column: 1 / -1; }
-  .veld { display: grid; gap: 5px; font-size: 13.5px; font-weight: 600; color: var(--zs-ink2); min-width: 0; }
+  .veld { display: grid; gap: 5px; font-size: 14px; font-weight: 600; color: var(--zs-ink2); min-width: 0; }
   .veld :is(input, select) { font: inherit; font-size: 15px; font-weight: 500; width: 100%; min-width: 0; min-height: 46px; padding: 8px 12px; border: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--zs-lijn); background: var(--zs-vlak2, var(--zs-vlak)); color: var(--zs-ink); }
   .velden { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 44%), 1fr)); gap: 12px; margin-top: 12px; }
   .hint { font-size: 13px; color: var(--zs-ink2); margin: 8px 0 0; }
@@ -50,11 +50,11 @@
   <header class="top"><a class="brand" href="./"><img src="zon.svg" alt="" width="28" height="28">Zonnestuur</a></header>
   <a class="terug" href="meer">← Meer</a>
   <h1>Schermen</h1>
-  <p class="intro">Zet Zonnestuur op een tablet aan de muur, een oude telefoon, een iPad, een smart-tv met browser of een Raspberry Pi-touchscreen. Elk scherm krijgt een eigen link en een eigen indeling.</p>
+  <p class="intro">Zonnestuur op een tablet, oude telefoon of tv. Elk scherm krijgt een eigen link.</p>
   <div id="lijst"><p class="intro">Laden…</p></div>
   <section class="kaart" id="form"></section>
   <section class="kaart"><h2>Google Nest Hub en Chromecast</h2>
-    <p class="hint" style="font-size:14.5px;color:var(--zs-ink)">Een Nest Hub kan geen gewone webpagina openen. Zonnestuur zet daar het <a href="huisscherm">Huisscherm</a> op via de koppelmotor (Cast). Valt hij na ± 10 minuten terug naar de fotolijst, dan zet Zonnestuur hem vanzelf weer terug. Bedienen met aanraken werkt daar beperkt; wil je kunnen bedienen, gebruik dan een tablet met een link hieronder.</p></section>
+    <p class="hint" style="font-size:15px;color:var(--zs-ink)">Een Nest Hub kan geen gewone webpagina openen. Zonnestuur zet daar het <a href="huisscherm">Huisscherm</a> op via de koppelmotor (Cast). Valt hij na ± 10 minuten terug naar de fotolijst, dan zet Zonnestuur hem vanzelf weer terug. Bedienen met aanraken werkt daar beperkt; wil je kunnen bedienen, gebruik dan een tablet met een link hieronder.</p></section>
 </main>
 <p class="melding" id="melding" role="status" hidden></p>
 <script>
