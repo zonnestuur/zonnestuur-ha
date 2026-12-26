@@ -1242,7 +1242,7 @@ html, body { overscroll-behavior-y: none; }
   .tarkaart .tt b { display: block; font-size: 16px; font-weight: 650; }
   .tarkaart .tt span { display: block; font-size: 14px; color: var(--zs-ink2); line-height: 1.35; }
   .prijspil { font: 700 15px/1 "Inter Tight", Inter, sans-serif; padding: 9px 12px; border-radius: 99px; white-space: nowrap; font-variant-numeric: tabular-nums;
-    background: color-mix(in srgb, var(--zs-groen) 16%, transparent); color: var(--zs-groen); }
+    background: color-mix(in srgb, var(--zs-groen) 16%, transparent); color: color-mix(in srgb, var(--zs-groen) 78%, var(--zs-ink)); }
   .prijspil.mid { background: color-mix(in srgb, var(--zs-amber) 16%, transparent); color: var(--zs-amber); }
   .prijspil.dear { background: color-mix(in srgb, #f87171 18%, transparent); color: var(--t-rood, #f87171); }
   .prijspil small { font-size: 12px; font-weight: 600; }
@@ -1391,7 +1391,7 @@ html, body { overscroll-behavior-y: none; }
   .tk-nu { position: absolute; top: -9px; width: 0; height: 0; transform: translateX(-50%); border: 6px solid transparent; border-top: 7px solid var(--zs-ink2); }
   .tk-pil { position: absolute; transform: translate(-50%, calc(-100% - 8px)); white-space: nowrap; font: 700 13px/1 Inter, sans-serif; font-variant-numeric: tabular-nums;
     padding: 7px 9px; border-radius: 99px; background: var(--zs-kaart, var(--zs-vlak)); color: var(--zs-ink); box-shadow: 0 0 0 1px var(--zs-lijn), 0 6px 16px -8px rgba(0,0,0,.5); pointer-events: none; }
-  .tk-pil.laag, .tk-pil.reeks { background: color-mix(in srgb, var(--zs-groen) 22%, var(--zs-kaart, var(--zs-vlak))); color: var(--zs-groen); }
+  .tk-pil.laag, .tk-pil.reeks { background: color-mix(in srgb, var(--zs-groen) 22%, var(--zs-kaart, var(--zs-vlak))); color: color-mix(in srgb, var(--zs-groen) 72%, var(--zs-ink)); }
   .tk-pil.hoog { background: color-mix(in srgb, #f87171 20%, var(--zs-kaart, var(--zs-vlak))); color: var(--t-rood, #f87171); }
   .tk-pil.links { transform: translate(-18%, calc(-100% - 8px)); } .tk-pil.rechts { transform: translate(-82%, calc(-100% - 8px)); }
   .tk-pil.bijnu { margin-top: -14px; }
@@ -1529,10 +1529,16 @@ html, body { overscroll-behavior-y: none; }
   .hchip .hi { background: color-mix(in srgb, var(--k) 16%, transparent); }
   /* de lucht begint en eindigt in de kleur van de pagina */
   @media (max-width: 899px) {
-    body.v-vandaag .flow { background: linear-gradient(180deg, var(--zs-dag) 0%, var(--lucht-a) 20%, var(--lucht-b) 76%, var(--zs-dag) 100%) !important; }
-    #hero[data-fase="nacht"] .flow, #hero[data-fase="schemer"] .flow { background: linear-gradient(180deg, var(--zs-dag) 0%, var(--lucht-a) 16%, var(--lucht-b) 80%, var(--zs-dag) 100%) !important; }
+    body.v-vandaag .flow { background: linear-gradient(180deg, var(--zs-dag) 0%, var(--lucht-a) 20%, var(--lucht-b) 72%, var(--zs-dag) 86%) !important; }
+    #hero[data-fase="nacht"] .flow, #hero[data-fase="schemer"] .flow { background: linear-gradient(180deg, var(--zs-dag) 0%, var(--lucht-a) 16%, var(--lucht-b) 72%, var(--zs-dag) 86%) !important; }
   }
   body.v-vandaag .flow .hz { margin-bottom: 0; }
+  /* het landschap loopt op de telefoon van rand tot rand en onderaan zacht over in de pagina; op een groot scherm is het een afgeronde plaat */
+  @media (max-width: 899px) {
+    body.v-vandaag .flow { margin-inline: calc(50% - 50vw) !important; width: 100vw !important; max-width: none !important; }
+    body.v-vandaag .flow .hz { -webkit-mask-image: linear-gradient(180deg, #000 86%, transparent); mask-image: linear-gradient(180deg, #000 86%, transparent); }
+  }
+  @media (min-width: 900px) { body.v-vandaag .flow { border-radius: 30px !important; } }
   @media (min-width: 1000px) { .vd { grid-template-rows: auto 1fr; } }
   .gister { color: var(--zs-ink2); font-size: 12px; font-weight: 500; white-space: nowrap; }
   .tegel .vt { flex-direction: column; align-items: stretch; gap: 6px; } .tegel .vt .lijntje { max-width: none; flex: none; width: 100%; }
@@ -1643,7 +1649,7 @@ html, body { overscroll-behavior-y: none; }
           <div class="verdict" id="verdict" hidden role="status"></div>
           <p class="nextwin" id="nextWin" hidden></p>
         </div>
-        <div class="flow huis-aan"><svg id="huisSvg" class="hz" viewBox="0 0 440 300" data-los="1" role="img" aria-label="Je huis van nu"></svg><div class="hchips" id="huisChips" aria-hidden="true"></div><svg id="flowSvg" viewBox="0 0 440 300" role="img" aria-label="Energiestroom tussen zon, net, huis, batterij en apparaten"></svg>
+        <div class="flow huis-aan"><svg id="huisSvg" class="hz" viewBox="0 0 440 300" data-los="1" data-land="-36,.5" role="img" aria-label="Je huis van nu"></svg><div class="hchips" id="huisChips" aria-hidden="true"></div><svg id="flowSvg" viewBox="0 0 440 300" role="img" aria-label="Energiestroom tussen zon, net, huis, batterij en apparaten"></svg>
           <p class="hz-zin" id="huisZin" aria-hidden="true"></p>
           <form class="hz-naamform" id="huisNaamForm" hidden><label for="huisNaam">Naam van je huis</label><input id="huisNaam" maxlength="28" placeholder="Bijvoorbeeld: Huize Zonnig" autocomplete="off"><button type="submit" class="btn">Bewaar</button></form>
           <div class="flowbar"><div class="seg two" role="group" aria-label="Weergave"><button type="button" data-hv="huis" class="active" aria-pressed="true">Huis</button><button type="button" data-hv="schema" aria-pressed="false">Schema</button></div><button type="button" class="flowpause" id="huisNaamKnop" aria-label="Geef je huis een naam" title="Geef je huis een naam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg></button><button type="button" class="flowpause" id="flowPause" aria-pressed="false" aria-label="Animatie pauzeren" title="Animatie pauzeren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div></div>
@@ -2335,7 +2341,7 @@ function renderStatus(s) {
   { const f = ((s.huis || {}).zon || {}).fase || "dag", w = ((s.huis || {}).weer || {}).wolken;
     $("hero").style.setProperty("--lucht", f === "nacht" ? "#0b1630" : f === "schemer" ? "#3a4a7a" : w != null && w >= 75 ? "#b8c4ce" : "#9fd0f0");
     // Daglicht: de lucht achter het huis (boven → onder), in de kleur van het moment
-    const L = f === "nacht" ? ["#1d2d57", "#0e1630"] : f === "schemer" ? ["#3b3f78", "#e39a6b"] : w != null && w >= 75 ? ["#9fb0be", "#dfe6ec"] : ["#7dbfee", "#d6ecfb"];
+    const Z = ($("huisSvg") || {})._lucht, L = Z ? [Z[0], Z[2]] : f === "nacht" ? ["#1d2d57", "#0e1630"] : f === "schemer" ? ["#3b3f78", "#e39a6b"] : w != null && w >= 75 ? ["#9fb0be", "#dfe6ec"] : ["#7dbfee", "#d6ecfb"];
     $("hero").style.setProperty("--lucht-a", L[0]); $("hero").style.setProperty("--lucht-b", L[1]);
     $("hero").dataset.fase = f; }
   renderDevices(s);

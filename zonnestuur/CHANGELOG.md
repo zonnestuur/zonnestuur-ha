@@ -1,5 +1,11 @@
 # Wijzigingen
 
+## 0.145.0
+- Overal hetzelfde huis: van rode baksteen, met een pannendak en warm licht in de kamers. Je ziet het op Home, op het Google-scherm, bij het welkom en op de website.
+- Eén landschap eromheen: de lucht, de heuvels, de bomen en de windmolens gaan mee met de zon, het weer en het seizoen.
+- Google-scherm: het huis staat meteen op de eerste stand, in dezelfde lucht als het schilderij. De labels staan naast het huis en niet meer over het dak. Ook achter de andere standen zie je dezelfde lucht.
+- De plaatjes op lege schermen laten hetzelfde huis en dezelfde klusjesman zien.
+
 ## 0.144.0
 - **Rustiger en frisser ontwerp in de hele app.** Eén reeks lettermaten, frissere kleuren, minder vakken in vakken en op elke pagina dezelfde kop met de weg terug op dezelfde plek. Gebaseerd op onderzoek naar wat mensen mooi en overzichtelijk vinden.
 - **Meldingen** staan in vijf duidelijke groepen, **Planning** zegt eerst in twee regels wat het plan kost, en bij **Batterij of ander contract** zie je eerst de uitkomst en dan pas de aannames.

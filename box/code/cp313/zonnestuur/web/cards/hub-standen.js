@@ -99,71 +99,13 @@
   }
 
   // ------------------------------------------------------------------------------------------------ het levende schilderij
-  var LUCHT = [[-12, "#070d22", "#121c40", "#22305c"], [-5, "#1c2352", "#5b4a7d", "#d9805f"], [1, "#2f4a86", "#a98aa6", "#ffb46b"], [8, "#3f7fc4", "#a5cdea", "#ffe3b8"], [18, "#4b9be2", "#93caf2", "#dff1fc"]];
-  function lucht(h) {
-    if (h <= LUCHT[0][0]) return LUCHT[0].slice(1);
-    for (var i = 1; i < LUCHT.length; i++) if (h <= LUCHT[i][0]) {
-      var a = LUCHT[i - 1], b = LUCHT[i], f = (h - a[0]) / (b[0] - a[0]); return [1, 2, 3].map(function (k) { return mix(a[k], b[k], f); });
-    }
-    return LUCHT[LUCHT.length - 1].slice(1);
-  }
-  function wolk(x, y, s, kleur, o) {
-    return '<g transform="translate(' + x + "," + y + ") scale(" + s + ')" fill="' + kleur + '" opacity="' + o + '"><ellipse cx="0" cy="0" rx="86" ry="20"/><circle cx="-34" cy="-12" r="26"/><circle cx="6" cy="-26" r="36"/><circle cx="44" cy="-10" r="24"/></g>';
-  }
-  function boom(x, y, s, m, dn, sneeuw) {
-    var kaal = m >= 11 || m <= 3, kleur = sneeuw ? "#e8eef4" : m === 10 ? "#c97b35" : m <= 5 ? "#8fc06a" : "#4f8f4c", stam = mix("#6b4a34", "#0c1330", dn);
-    var t = '<g transform="translate(' + x + "," + y + ") scale(" + s + ')"><path d="M0,0V-46M0,-22L-15,-44M0,-28L14,-50M0,-40L-8,-62M0,-44L9,-66" stroke="' + stam + '" stroke-width="5" stroke-linecap="round" fill="none"/>';
-    if (kaal && !sneeuw) t += '<path d="M-15,-44L-22,-58M-15,-44L-12,-60M14,-50L22,-62M14,-50L12,-66M-8,-62L-12,-74M9,-66L10,-78" stroke="' + stam + '" stroke-width="2.6" stroke-linecap="round" fill="none"/>';
-    else { var k = mix(kleur, "#0c1330", dn), k2 = mix(k, "#ffffff", 0.14); t += '<circle cx="0" cy="-66" r="32" fill="' + k + '"/><circle cx="-20" cy="-50" r="22" fill="' + k + '"/><circle cx="21" cy="-52" r="21" fill="' + k + '"/><circle cx="-8" cy="-76" r="17" fill="' + k2 + '"/>'; }
-    return t + "</g>";
-  }
+  // Het landschap en het huis komen uit huis.js (window.zsHuis): er is maar één huis en één landschap in heel Zonnestuur
   function doek(a, c) {
-    var d = new Date(), z = (a.huis || {}).z || {}, zon = z.zon || {}, w = z.weer || {}, h = zon.hoogte == null ? (c.uur > 8 && c.uur < 18 ? 25 : -20) : zon.hoogte, az = zon.azimut == null ? 180 : zon.azimut;
-    var L = lucht(h), wolken = w.wolken == null ? 20 : w.wolken, dn = Math.max(0, Math.min(0.78, (8 - h) / 18)), dicht = Math.max(0, (wolken - 55) / 45), m = d.getMonth() + 1;
-    var nat = (w.regen || 0) >= 0.2, sneeuw = nat && w.t != null && w.t <= 1;
-    if (dicht > 0) { var g = h > 0 ? ["#7f93a6", "#a9b8c4", "#d5dde3"] : ["#0d1326", "#1b2338", "#2c3550"]; L = L.map(function (x, i) { return mix(x, g[i], dicht * 0.85); }); }
-    var s = '<defs><linearGradient id="dkl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + L[0] + '"/><stop offset=".45" stop-color="' + L[1] + '"/><stop offset=".78" stop-color="' + L[2] + '"/></linearGradient>'
-      + '<radialGradient id="dkz"><stop offset="0" stop-color="#fff1c9"/><stop offset=".2" stop-color="#ffd98a" stop-opacity=".75"/><stop offset="1" stop-color="#ffc766" stop-opacity="0"/></radialGradient>';
-    var lamp = c.on ? "#4ade9b" : c.piek ? "#ff6b55" : "#ffd27a";
-    s += '<radialGradient id="dkp"><stop offset="0" stop-color="' + lamp + '" stop-opacity=".85"/><stop offset=".3" stop-color="' + lamp + '" stop-opacity=".32"/><stop offset="1" stop-color="' + lamp + '" stop-opacity="0"/></radialGradient></defs>';
-    s += '<rect width="1024" height="600" fill="url(#dkl)"/>';
-    // sterren
-    if (h < -4 && wolken < 75) for (var i = 0; i < 46; i++) { var sx = (i * 197.3) % 1024, sy = (i * 83.7) % 300; s += '<circle cx="' + f1(sx) + '" cy="' + f1(sy) + '" r="' + (i % 7 ? 1.1 : 2) + '" fill="#fff" opacity="' + ((0.35 + (i % 5) * 0.13) * (1 - dicht)).toFixed(2) + '"/>'; }
-    // zon (op zijn echte plek: oost links, west rechts) of maan
-    if (h > -3) { var x = 60 + (az - 60) / 240 * 904, y = 400 - Math.max(-3, h) * 5.1; x = Math.max(40, Math.min(984, x)); if (x < 580) y = Math.max(y, 285); s += '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="150" fill="url(#dkz)" opacity="' + (1 - dicht * 0.8).toFixed(2) + '"/>' + (dicht < 0.7 ? '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="30" fill="#fff6df"/>' : ""); }
-    else if (wolken < 90) {
-      var f = a.huis && z.maan != null ? z.maan : 0.5, mx = 850, my = 120, R = 32, k = Math.cos(2 * Math.PI * f), wax = f < 0.5;      // verlicht deel als sikkel
-      s += '<circle cx="' + mx + '" cy="' + my + '" r="' + R + '" fill="#fff" opacity=".09"/><path d="M' + mx + "," + (my - R) + "A" + R + "," + R + " 0 0 " + (wax ? 1 : 0) + " " + mx + "," + (my + R)
-        + "A" + f1(Math.abs(k) * R + 0.01) + "," + R + " 0 0 " + ((k > 0) === wax ? 0 : 1) + " " + mx + "," + (my - R) + 'Z" fill="#f3efdc"/>';
-    }
-    // wolken: meer en donkerder naarmate het bewolkter is
-    var wk = mix(h > 0 ? "#ffffff" : "#33406b", "#8a97a5", h > 0 ? dicht * 0.55 : 0), n = Math.round(wolken / 16), WP = [[30, 118, 1.1], [270, 168, .85], [150, 232, .7], [390, 250, .8], [90, 300, .6], [230, 100, .75]];
-    for (i = 0; i < Math.min(6, n); i++) s += wolk(570 + (WP[i][0] + d.getMinutes() * 1.6 + d.getHours() * 9) % 440, WP[i][1], WP[i][2], wk, (0.62 + dicht * 0.3).toFixed(2));
-    // land
-    var gr = sneeuw ? ["#dfe8f0", "#eef3f7", "#f8fafc", "#e4ebf1"] : m >= 12 || m <= 2 ? ["#8ea58d", "#7f9e6d", "#6f9159", "#5b7d4b"] : m >= 10 ? ["#9aa583", "#94a062", "#7f9450", "#667f43"] : ["#93b69a", "#86b46a", "#6ea556", "#558f49"];
-    gr = gr.map(function (v) { return mix(v, "#0b1230", dn); });
-    s += '<path d="M0,392C150,352 300,372 460,384S780,346 1024,378V600H0Z" fill="' + mix(gr[0], L[2], 0.45) + '"/>';
-    // windmolens aan de horizon; ze staan zo gedraaid als het nu waait
-    [[150, 384, .8], [214, 380, .62], [956, 372, .7]].forEach(function (t, j) {
-      var wit = mix("#ffffff", "#2a3560", dn * 0.9), hk = (d.getMinutes() * 37 + j * 40 + (w.wind || 0) * 3) % 120;
-      s += '<g transform="translate(' + t[0] + "," + t[1] + ") scale(" + t[2] + ')" stroke="' + wit + '" stroke-linecap="round"><path d="M0,0V-96" stroke-width="4"/><g transform="translate(0,-96) rotate(' + hk + ')" stroke-width="5"><path d="M0,0V-46M0,0L40,23M0,0L-40,23"/></g></g>';
-    });
-    s += '<path d="M0,428C180,392 330,424 520,414S860,396 1024,424V600H0Z" fill="' + gr[1] + '"/>';
-    s += boom(96, 436, .9, m, dn, sneeuw) + boom(300, 424, .62, m, dn, sneeuw) + boom(988, 440, 1.05, m, dn, sneeuw);
-    s += '<path d="M0,474C220,436 420,470 640,462S900,452 1024,470V600H0Z" fill="' + gr[2] + '"/>';
-    s += '<path d="M0,548C140,520 300,515 470,516H1024V600H0Z" fill="' + gr[3] + '"/>';
-    // de lantaarn: groen = goedkope stroom, rood = duur
-    var paal = mix("#2b2f38", "#0a0e1c", dn * 0.6);
-    var L2 = '<circle cx="392" cy="360" r="' + (h < 4 ? 120 : 70) + '" fill="url(#dkp)"/><path d="M392,520V376" stroke="' + paal + '" stroke-width="7" stroke-linecap="round"/><path d="M376,520h32" stroke="' + paal + '" stroke-width="9" stroke-linecap="round"/>'
-      + '<path d="M378,376h28l-5,-32h-18z" fill="' + lamp + '" stroke="' + paal + '" stroke-width="4" stroke-linejoin="round"/><path d="M376,344h32l-16,-13z" fill="' + paal + '" stroke="' + paal + '" stroke-width="4" stroke-linejoin="round"/>';
-    // regen of sneeuw
-    var N = "";
-    if (nat) for (i = 0; i < (sneeuw ? 70 : 60 + Math.min(50, w.regen * 20)); i++) { var rx = (i * 151.7 + d.getMinutes() * 31) % 1060 - 10, ry = (i * 97.3) % 600; N += sneeuw ? '<circle cx="' + f1(rx) + '" cy="' + f1(ry) + '" r="' + (2 + i % 3) + '"/>' : "M" + f1(rx) + "," + f1(ry) + "l-7,24"; }
-    if (nat) N = sneeuw ? '<g fill="#fff" opacity=".9">' + N + "</g>" : '<path d="' + N + '" stroke="#dcebf8" stroke-width="2" stroke-linecap="round" opacity=".5"/>';
-    var donkerTekst = h > 6 && !(dicht > 0.6 && h < 12);
-    return '<div class="doek ' + (donkerTekst ? "tdonker" : "tlicht") + '"><svg class="dlucht" viewBox="0 0 1024 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + s + L2 + "</svg>"
+    var L = window.zsHuis.land((a.huis || {}).z, { uur: c.uur, lucht: true, tekstLinks: true, lamp: c.on ? "#4ade9b" : c.piek ? "#ff6b55" : "#ffd27a" });
+    var plat = function (k, x) { return '<svg class="dlucht' + k + '" viewBox="0 0 1024 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + x + "</svg>"; };
+    return '<div class="doek ' + (L.licht ? "tdonker" : "tlicht") + '">' + plat("", L.achter)
       + '<div class="dhuis"><svg class="hz" data-los="1" data-lucht="0" data-pop="1.5" viewBox="4 66 436 204" role="img" aria-label="Je huis"></svg></div>'
-      + (N ? '<svg class="dlucht dvoor" viewBox="0 0 1024 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + N + "</svg>" : "")
+      + (L.voor ? plat(" dvoor", L.voor) : "")
       + '<div class="dtekst"><div class="dtijd">' + c.tijd + '</div><p class="dzin">' + verhaal(a, c) + "</p></div></div>";
   }
   // één zin over nu, in gewone woorden

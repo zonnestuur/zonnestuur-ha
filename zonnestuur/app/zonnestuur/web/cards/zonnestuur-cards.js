@@ -12,7 +12,7 @@
  *
  * Optioneel bij elke kaart: entity: sensor.zonnestuur
  */
-const ZS_VERSION = "1.21.0";
+const ZS_VERSION = "1.22.0";
 // Waar dit bestand vandaan kwam (bij het laden uit de foutmelding-stapel gelezen: werkt ook als script-module)
 const ZS_SRC = (() => { try { throw new Error("zs"); } catch (e) { const m = String(e.stack || "").match(/(https?:\/\/[^\s)"']*?zonnestuur-cards\.js)/); return m ? m[1] : ""; } })();
 
@@ -339,8 +339,8 @@ const ZS_HUB_CSS = `
   .hch .i svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .hch small { display: block; font-size: .78em; color: var(--ink2); font-weight: 550; }
   .hch b { display: block; font: 700 1em/1.1 "Inter Tight", Inter, sans-serif; white-space: nowrap; }
-  .hch.zon { --k: var(--zon); left: 2%; top: 4%; } .hch.bat { --k: var(--bat); left: 2%; top: 30%; }
-  .hch.net { --k: var(--net); left: 2%; bottom: 6%; } .hch.net.terug { --k: var(--groen); } .hch.auto { --k: var(--auto); right: 2%; bottom: 6%; }
+  .hch.zon { --k: var(--zon); left: -3%; top: 4%; } .hch.bat { --k: var(--bat); left: -3%; top: 30%; }
+  .hch.net { --k: var(--net); left: -3%; bottom: 6%; } .hch.net.terug { --k: var(--groen); } .hch.auto { --k: var(--auto); right: 2%; bottom: 6%; }
 
   /* onder: tegels, prijs per uur, nieuws */
   .onder { display: flex; flex-direction: column; gap: 1.6vh; gap: calc(1.6 * var(--u)); min-width: 0; }
@@ -436,19 +436,21 @@ const ZS_HUB_CSS = `
 
   /* Sfeerbeeld (1.12): een getekend landschap met het huis bovenin, dat met de zon meegaat (dag, zonsondergang, nacht).
      Het loopt naar links en naar onderen weg in de achtergrond; de tegels, prijzen en het nieuws staan op een rustige band. */
-  .sfeerbeeld { position: absolute; z-index: 0; top: 0; right: 0; width: 82%; height: 72%; background-size: cover; background-position: right center;
+  .sfeerbeeld { position: absolute; z-index: 0; top: 0; right: 0; width: 82%; height: 72%; overflow: hidden;
     -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 38%), linear-gradient(0deg, transparent 0, #000 22%);
     -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0, #000 38%), linear-gradient(0deg, transparent 0, #000 22%);
     mask-composite: intersect; pointer-events: none; }
   .hub.sfeer > *:not(.sfeerbeeld) { z-index: 1; }
   .hub.sfeer .hubhuis::before { display: none; }
-  .hub.sfeer .hubhuis .hz { visibility: hidden; }
+  .sfeerbeeld .hz { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; } .sfeerbeeld .hz .hz-labels { display: none; }
   .hub.sfeer .onder { background: var(--bg); margin: 0 -4.6vw -3.8vh; padding: 2vh 4.6vw 3.8vh; border-radius: 28px 28px 0 0;
     box-shadow: 0 -18px 40px -26px rgba(40,30,10,.45); }
   .hub.sfeer.donker .onder { box-shadow: 0 -18px 40px -22px rgba(0,0,0,.9); }
   .hub.sfeer .regelt { text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
   .hub.sfeer .clock { background: var(--vlak); padding: .38em .7em; border-radius: 99px; text-shadow: none; }
   .hub.sfeer .brand { text-shadow: 0 0 14px var(--bg), 0 0 4px var(--bg); }
+  .sfeerbeeld.strook { width: 74%; height: 44%; } .sfeerbeeld.strook svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hub.metlucht:not(.vol) > *:not(.sfeerbeeld):not(.moment) { position: relative; z-index: 1; } .hub.metlucht:not(.vol) .clock { background: var(--vlak); padding: .38em .7em; border-radius: 99px; }
   .hub.sfeer.dicht .sfeerbeeld { height: 62%; }
 `;
 const ZS_HUB_ICON = {
@@ -588,7 +590,7 @@ class ZonnestuurHubCard extends HTMLElement {
       this._c.innerHTML = html;
       const db = this._deurBeeld && this._c.querySelector("[data-deurbeeld]");
       if (db) db.replaceChildren(this._deurBeeld);
-      const hz = this._c.querySelector(".hubhuis svg, .dhuis svg");
+      const hz = this._c.querySelector(".sfeerbeeld svg.hz, .hubhuis svg.hz, .dhuis svg");
       if (hz && window.zsHuis) {
         if (!this.shadowRoot.getElementById("hzcss")) {
           const c = document.createElement("style"); c.id = "hzcss"; c.textContent = window.zsHuis.css; this.shadowRoot.appendChild(c);
@@ -1311,10 +1313,10 @@ class ZonnestuurHubCard extends HTMLElement {
     const donker = cf.thema === "donker" || (cf.thema !== "licht" && fase !== "dag");
     const acc = ZS_ACCENT[cf.accent] && on ? ZS_ACCENT[cf.accent] : null;
     const stijl = [acc ? `--held-acc:${acc[0]}` : "", `--zs-zoom:${({ groot: 1.15, extra: 1.3 })[cf.tekst] || 1}`].filter(Boolean).join(";");
-    const sfeerLaag = (k) => k ? `<div class="sfeerbeeld" style="background-image:url('${zsBase()}img/hub/${beeld}.webp?v=${ZS_VERSION}')" aria-hidden="true"></div>` : "";
-    // Sfeerbeeld bovenin (dag, zonsondergang, nacht), met de prijzen op een rustige band eronder; uit met sfeer: false
-    const sfeer = cf.sfeer !== false && cf.huis !== false && (cf.thema !== "licht" || fase === "dag") && (cf.thema !== "donker" || fase !== "dag");
-    const beeld = fase === "dag" ? "dag" : fase === "schemer" ? "schemer" : "nacht";
+    // Het huis in zijn landschap, bovenin over de volle breedte; het loopt naar links en onderen weg in de achtergrond. Eén tekening voor heel
+    // Zonnestuur (huis.js), stilstaand. Met sfeer: false staat het huis er zonder landschap.
+    const sfeer = cf.sfeer !== false && cf.huis !== false;
+    const sfeerLaag = (k) => k ? `<div class="sfeerbeeld"><svg class="hz" data-los="1" data-land="-300,.74" data-hemel="1" data-stil="1" data-breed="1" data-molens="rechts" data-zon="338,78" data-maan="338,58" data-pop="2.1" viewBox="-274 -46 718 370" preserveAspectRatio="xMaxYMax slice" role="img" aria-label="Je huis"></svg></div>` : "";
     const klas = ["hub", donker ? "donker" : "licht", on ? "goed" : piek ? "piek" : "wacht", "f-" + (fase === "dag" && wolken >= 75 ? "bewolkt" : fase),
       sfeer ? "sfeer" : "", lite ? "lite" : "", dicht ? "dicht" : ""].filter(Boolean).join(" ");
     const uur = new Date().getHours();
@@ -1330,20 +1332,22 @@ class ZonnestuurHubCard extends HTMLElement {
     const S = window.zsStanden, stand = this._standNu();
     if (S && (stand !== "vandaag" || this._mom || this._praat)) {
       const ctx = { tijd: clock, uur, held, on, piek, tot: C.until, van: nx ? (nx.day ? "morgen " : "") + nx.from : "", kanDoen: !!(a.actie && this._hass && this._hass.states[a.actie]) };
-      const mom = this._overheen(), kl = klas.replace(" sfeer", "").replace(" dicht", "");
+      const mom = this._overheen(), kl = klas.replace(" sfeer", "").replace(" dicht", "") + (sfeer ? " metlucht" : "");
+      // ook achter de andere standen: hetzelfde landschap, rustig bovenin
+      const lu = sfeer && window.zsHuis && window.zsHuis.land ? `<div class="sfeerbeeld strook"><svg viewBox="330 96 694 330" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${window.zsHuis.land((a.huis || {}).z, { id: "st", uur, lucht: true, breedLucht: true, molens: "geen", zon: [820, 62], maan: [820, 40] }).achter}</svg></div>` : "";
       if (stand === "klok" || stand === "doek") return `<div class="${kl} vol s-${stand}" style="${stijl}">${S[stand](a, ctx)}${top}${mom}</div>`;
       if (stand === "wanneer") {
         const w = this._herWacht, b = w ? Object.assign({}, a, { wanneer: (a.wanneer || []).map((x) => x.s === w.s ? Object.assign({}, x, { her: w.at }) : x) }) : a;
-        return `<div class="${kl} s-wanneer" style="${stijl}">${top}${S.wanneer(b, ctx)}${mom}</div>`;
+        return `<div class="${kl} s-wanneer" style="${stijl}">${lu}${top}${S.wanneer(b, ctx)}${mom}</div>`;
       }
       if (window.zsThuis && ["menu", "auto", "warm", "week"].includes(stand)) {
         const T = window.zsThuis, au = stand === "auto" ? this._autos() : [];
         const in_ = stand === "week" ? this._weekHtml(a) : stand === "warm" ? T.warmte(this._kamers(), this._wv || {}, !!this._kanDoen())
           : au.length ? T.auto({ autos: au, nr: this._autoKeus().nr, keus: this._ak, kan: !!this._kanDoen(), bezig: this._aBezig && Date.now() - this._aBezig.t < 9000 ? this._aBezig.z : "" }) : T.menu(this._menuLijst());
-        return `<div class="${kl} s-${stand}" style="${stijl}">${top}${in_}${mom}</div>`;
+        return `<div class="${kl} s-${stand}" style="${stijl}">${lu}${top}${in_}${mom}</div>`;
       }
-      if (stand === "radio") return `<div class="${kl} s-radio" style="${stijl}">${top}${window.zsExtra.radio({ lijst: window.zsExtra.zenders(cf), url: this._radioUrl(), aan: this._radioAan(), naam: this._radioName(), stand: this._rs, vol: this._vol() })}${mom}</div>`;
-      if (stand === "keuken") return `<div class="${kl} s-keuken" style="${stijl}">${top}${window.zsExtra.keuken(this._wek || [], this._lijst || (this._lijstEnt() ? { open: [], laden: true } : null))}${mom}</div>`;
+      if (stand === "radio") return `<div class="${kl} s-radio" style="${stijl}">${lu}${top}${window.zsExtra.radio({ lijst: window.zsExtra.zenders(cf), url: this._radioUrl(), aan: this._radioAan(), naam: this._radioName(), stand: this._rs, vol: this._vol() })}${mom}</div>`;
+      if (stand === "keuken") return `<div class="${kl} s-keuken" style="${stijl}">${lu}${top}${window.zsExtra.keuken(this._wek || [], this._lijst || (this._lijstEnt() ? { open: [], laden: true } : null))}${mom}</div>`;
       if (stand === "foto" && this._fotoNu) return `<div class="${kl.replace(/\blicht\b/, "donker")} vol s-foto" style="${stijl}">${window.zsExtra.foto(this._fotoNu.url, this._fotoNu.staand, S.verhaal(a, ctx), clock)}${top}${mom}</div>`;
       this._momHtml = mom;
     } else this._momHtml = "";
@@ -1375,7 +1379,7 @@ class ZonnestuurHubCard extends HTMLElement {
     const huis = cf.huis !== false && a.huis && a.huis.z && window.zsHuis;
     return `<div class="${klas}" style="${stijl}">${sfeerLaag(sfeer && huis)}${top}
       <div class="mid${huis ? "" : " zonder-huis"}"><div class="links">${held}${doTip}${regelt}</div>
-        ${huis ? `<div class="hubhuis"><div class="hstage"><svg class="hz" data-los="1" data-pop="2.3" viewBox="4 66 436 204" role="img" aria-label="Je huis"></svg>${zsHubChips(a)}</div></div>` : ""}</div>
+        ${huis ? `<div class="hubhuis"><div class="hstage">${sfeer ? "" : `<svg class="hz" data-los="1" data-pop="2.3" viewBox="4 66 436 204" role="img" aria-label="Je huis"></svg>`}${zsHubChips(a)}</div></div>` : ""}</div>
       <div class="onder">${onder}</div>${this._momHtml}
     </div>`;
   }
@@ -1454,7 +1458,7 @@ function zsNacht(van, tot) {
   return a <= b ? m >= a && m < b : m >= a || m < b;
 }
 // Inter en Inter Tight (zoals de app) vanaf dezelfde plek als dit bestand: /local/zonnestuur/fonts of de Box /cards/fonts
-// De map waar dit bestand vandaan kwam (/local/zonnestuur/ of de Box /cards/): lettertypen en sfeerbeelden staan ernaast
+// De map waar dit bestand vandaan kwam (/local/zonnestuur/ of de Box /cards/): de lettertypen staan ernaast
 function zsBase() {
   if (window.__zsBase) return window.__zsBase;
   let src = ZS_SRC;

@@ -74,7 +74,7 @@ let D = null, laatst = 0, fouten = 0, timer = null, wake = null;
 
 function tegel(cls, kleur, titel, inhoud) { return `<section class="t ${cls}" style="--c:${kleur}"><h2><i></i>${esc(titel)}</h2>${inhoud}</section>`; }
 const W = {
-  huis: (d) => d.status_huis ? `<section class="t huis"><svg id="huisSvg" class="hz" viewBox="0 0 440 300" data-los="1" role="img" aria-label="Je huis"></svg></section>` : "",
+  huis: (d) => d.status_huis ? `<section class="t huis"><svg id="huisSvg" class="hz" viewBox="0 0 440 300" data-los="1" data-land="-36,.5" data-hemel="1" role="img" aria-label="Je huis"></svg></section>` : "",
   zon: (d) => tegel("zon", "var(--zon)", "Zon", `<div class="w">${kw(d.zon_w)}<small>kW</small></div><div class="sub">${d.zon_gemeten ? "gemeten" : "verwacht (geen meting)"}</div>`),
   verbruik: (d) => tegel("verbruik", "var(--ink2)", "Verbruik", `<div class="w">${kw(d.verbruik_w)}<small>kW</small></div><div class="sub">heel het huis</div>`),
   net: (d) => tegel("net", d.net_w < 0 ? "var(--terug)" : "var(--net)", d.net_w < 0 ? "Teruglevering" : "Van het net",

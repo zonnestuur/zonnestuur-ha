@@ -12,11 +12,13 @@
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
   // ---------- kleuren per moment van de dag ----------
+  function f1(v) { return Math.round(v * 10) / 10; }
+  function mix(a, b, f) { var p = function (h, i) { return parseInt(h.substr(1 + i * 2, 2), 16); }; return "#" + [0, 1, 2].map(function (i) { return ("0" + Math.round(p(a, i) + (p(b, i) - p(a, i)) * f).toString(16)).slice(-2); }).join(""); }
   var KLEUR = {
-    dag:     { lucht: ["#9fd0f0", "#e4f2fb"], grond: "#a9cc88", grond2: "#93ba72", inkt: "#13202b", muur: "#fbf7ef", kamer: "#f3ede2", licht: "#f3ede2", wolk: "#ffffff", ster: 0 },
-    grijs:   { lucht: ["#b8c4ce", "#e2e8ec"], grond: "#b4c2a3", grond2: "#9fb08c", inkt: "#13202b", muur: "#f6f3ec", kamer: "#ece7dd", licht: "#f3e6c8", wolk: "#f1f4f6", ster: 0 },
-    schemer: { lucht: ["#3a4a7a", "#f2a66e"], grond: "#7f8f6c", grond2: "#6d7c5c", inkt: "#13202b", muur: "#efe6d8", kamer: "#e5d9c4", licht: "#ffd58a", wolk: "#d9c3c6", ster: 0.4 },
-    nacht:   { lucht: ["#0b1630", "#26375f"], grond: "#2b3b33", grond2: "#24322b", inkt: "#0a111c", muur: "#c9cdd6", kamer: "#3a4458", licht: "#ffcf6e", wolk: "#55627a", ster: 1 }
+    dag:     { lucht: ["#9fd0f0", "#e4f2fb"], grond: "#a9cc88", grond2: "#93ba72", inkt: "#13202b", steen: "#bd5f45", voeg: "#dcae97", muur: "#fbf7ef", kamer: "#f3ede2", licht: "#f3ede2", wolk: "#ffffff", ster: 0 },
+    grijs:   { lucht: ["#b8c4ce", "#e2e8ec"], grond: "#b4c2a3", grond2: "#9fb08c", inkt: "#13202b", steen: "#ab5b46", voeg: "#cba594", muur: "#f6f3ec", kamer: "#ece7dd", licht: "#f3e6c8", wolk: "#f1f4f6", ster: 0 },
+    schemer: { lucht: ["#3a4a7a", "#f2a66e"], grond: "#7f8f6c", grond2: "#6d7c5c", inkt: "#13202b", steen: "#a8513c", voeg: "#cf9a80", muur: "#efe6d8", kamer: "#e5d9c4", licht: "#ffd58a", wolk: "#d9c3c6", ster: 0.4 },
+    nacht:   { lucht: ["#0b1630", "#26375f"], grond: "#2b3b33", grond2: "#24322b", inkt: "#0a111c", steen: "#6a3834", voeg: "#8a5a52", muur: "#b9a894", kamer: "#3a4458", licht: "#ffcf6e", wolk: "#55627a", ster: 1 }
   };
 
   function soortVan(d) {
@@ -37,15 +39,6 @@
       "a" + 19 * s + " " + 19 * s + " 0 0 1 " + 34 * s + " -" + 4 * s + "a" + 13 * s + " " + 13 * s + " 0 0 1 " + 18 * s + " " + 17 * s + "z";
     return '<g class="hz-wolk" style="animation-duration:' + (46 + i * 13) + 's;animation-delay:-' + (i * 9) + 's"><path d="' + d +
       '" fill="' + kleur + '" opacity=".94"/></g>';
-  }
-  function boom(x, s, inkt, kleur, wind, i) {
-    var a = clamp((wind || 0) / 9, 0.6, 5);
-    return '<g class="hz-boom" style="transform-origin:' + x + 'px ' + GR + 'px;--a:' + a.toFixed(1) + 'deg;animation-duration:' + (2.6 + i * .7) + 's">' +
-      '<ellipse cx="' + x + '" cy="' + GR + '" rx="' + 14 * s + '" ry="' + 2.4 * s + '" fill="#0b1016" opacity=".16"/>' +
-      '<path d="M' + (x - 2 * s) + ' ' + GR + 'L' + (x - 1.1 * s) + ' ' + (GR - 34 * s) + 'h' + 2.2 * s + 'L' + (x + 2 * s) + ' ' + GR + 'z" fill="#7a5a44"/>' +
-      '<circle cx="' + x + '" cy="' + (GR - 40 * s) + '" r="' + 17 * s + '" fill="' + kleur + '"/>' +
-      '<circle cx="' + (x - 9 * s) + '" cy="' + (GR - 31 * s) + '" r="' + 11 * s + '" fill="' + kleur + '"/><circle cx="' + (x + 9 * s) + '" cy="' + (GR - 32 * s) + '" r="' + 10 * s + '" fill="' + kleur + '"/>' +
-      '<circle cx="' + (x - 5 * s) + '" cy="' + (GR - 46 * s) + '" r="' + 9 * s + '" fill="#fff" opacity=".13"/></g>';
   }
   function maan(x, y, fase, inkt) {
     // verlicht deel: 0 nieuw, 0,5 vol
@@ -468,6 +461,85 @@
     return h ? '<style>' + POP_CSS + '</style><g class="hz-pop" aria-hidden="true">' + h + "</g>" : "";
   }
 
+
+  // ---------------------------------------------------------------------------------------------- het landschap
+  // Eén landschap voor alles: het schilderij en de eerste stand op het Google-scherm, Home, de website en het welkom.
+  // Tekenvlak 1024 x 600; het gras vooraan begint op y = 516. Zon, maan, wolken, seizoen en weer zijn echt.
+  var LUCHT = [[-12, "#070d22", "#121c40", "#22305c"], [-5, "#1c2352", "#5b4a7d", "#d9805f"], [1, "#2f4a86", "#a98aa6", "#ffb46b"], [8, "#3f7fc4", "#a5cdea", "#ffe3b8"], [18, "#4b9be2", "#93caf2", "#dff1fc"]];
+  function lucht(h) {
+    if (h <= LUCHT[0][0]) return LUCHT[0].slice(1);
+    for (var i = 1; i < LUCHT.length; i++) if (h <= LUCHT[i][0]) {
+      var a = LUCHT[i - 1], b = LUCHT[i], f = (h - a[0]) / (b[0] - a[0]); return [1, 2, 3].map(function (k) { return mix(a[k], b[k], f); });
+    }
+    return LUCHT[LUCHT.length - 1].slice(1);
+  }
+  function lwolk(x, y, s, kleur, o) {
+    return '<g transform="translate(' + x + "," + y + ") scale(" + s + ')" fill="' + kleur + '" opacity="' + o + '"><ellipse cx="0" cy="0" rx="86" ry="20"/><circle cx="-34" cy="-12" r="26"/><circle cx="6" cy="-26" r="36"/><circle cx="44" cy="-10" r="24"/></g>';
+  }
+  function lboom(x, y, s, m, dn, sneeuw) {
+    var kaal = m >= 11 || m <= 3, kleur = sneeuw ? "#e8eef4" : m === 10 ? "#c97b35" : m <= 5 ? "#8fc06a" : "#4f8f4c", stam = mix("#6b4a34", "#0c1330", dn);
+    var t = '<g transform="translate(' + x + "," + y + ") scale(" + s + ')"><path d="M0,0V-46M0,-22L-15,-44M0,-28L14,-50M0,-40L-8,-62M0,-44L9,-66" stroke="' + stam + '" stroke-width="5" stroke-linecap="round" fill="none"/>';
+    if (kaal && !sneeuw) t += '<path d="M-15,-44L-22,-58M-15,-44L-12,-60M14,-50L22,-62M14,-50L12,-66M-8,-62L-12,-74M9,-66L10,-78" stroke="' + stam + '" stroke-width="2.6" stroke-linecap="round" fill="none"/>';
+    else { var k = mix(kleur, "#0c1330", dn), k2 = mix(k, "#ffffff", 0.14); t += '<circle cx="0" cy="-66" r="32" fill="' + k + '"/><circle cx="-20" cy="-50" r="22" fill="' + k + '"/><circle cx="21" cy="-52" r="21" fill="' + k + '"/><circle cx="-8" cy="-76" r="17" fill="' + k2 + '"/>'; }
+    return t + "</g>";
+  }
+  function land(z, o) {
+    z = z || {}; o = o || {};
+    var d = o.datum || new Date(), u = o.id || "dk", zon = z.zon || {}, w = z.weer || {}, uur = o.uur == null ? d.getHours() : o.uur;
+    var h = zon.hoogte == null ? (zon.fase ? (zon.fase === "dag" ? 25 : zon.fase === "schemer" ? 1 : -20) : uur > 8 && uur < 18 ? 25 : -20) : zon.hoogte, az = zon.azimut == null ? 180 : zon.azimut;
+    var L = lucht(h), wolken = w.wolken == null ? 20 : w.wolken, dn = Math.max(0, Math.min(0.78, (6 - h) / 18)), dicht = Math.max(0, (wolken - 55) / 45), m = d.getMonth() + 1, min = Math.floor(d.getMinutes() / 10) * 10;
+    var nat = (w.regen || 0) >= 0.2, sneeuw = nat && w.t != null && w.t <= 1;
+    if (dicht > 0) { var g = h > 0 ? ["#7f93a6", "#a9b8c4", "#d5dde3"] : ["#0d1326", "#1b2338", "#2c3550"]; L = L.map(function (x, i) { return mix(x, g[i], dicht * 0.85); }); }
+    var s = '<defs><linearGradient id="' + u + 'l" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="600"><stop offset="0" stop-color="' + L[0] + '"/><stop offset=".45" stop-color="' + L[1] + '"/><stop offset=".78" stop-color="' + L[2] + '"/></linearGradient>'
+      + '<radialGradient id="' + u + 'z"><stop offset="0" stop-color="#fff1c9"/><stop offset=".2" stop-color="#ffd98a" stop-opacity=".75"/><stop offset="1" stop-color="#ffc766" stop-opacity="0"/></radialGradient>';
+    if (o.lamp) s += '<radialGradient id="' + u + 'p"><stop offset="0" stop-color="' + o.lamp + '" stop-opacity=".85"/><stop offset=".3" stop-color="' + o.lamp + '" stop-opacity=".32"/><stop offset="1" stop-color="' + o.lamp + '" stop-opacity="0"/></radialGradient>';
+    s += "</defs>";
+    if (o.lucht) s += '<rect x="-600" y="-400" width="2224" height="1000" fill="url(#' + u + 'l)"/>';
+    var i, tw = o.beweeg ? ' class="hz-ster"' : "";
+    if (h < -4 && wolken < 75) for (i = 0; i < 46; i++) { var sx = (i * 197.3) % 1024, sy = (i * 83.7) % 300; s += "<circle" + tw + ' cx="' + f1(sx) + '" cy="' + f1(sy) + '" r="' + (i % 7 ? 1.1 : 2) + '" fill="#fff" opacity="' + ((0.35 + (i % 5) * 0.13) * (1 - dicht)).toFixed(2) + '"/>'; }
+    // zon (op zijn echte plek: oost links, west rechts) of maan; met tekst linksboven blijft de zon daar weg
+    if (h > -3) {
+      var x = Math.max(40, Math.min(984, 60 + (az - 60) / 240 * 904)), y = 400 - Math.max(-3, h) * 5.1; if (o.tekstLinks && x < 580) y = Math.max(y, 285);
+      if (o.zon) { x = o.zon[0]; y = o.zon[1]; }
+      s += '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="150" fill="url(#' + u + 'z)" opacity="' + (1 - dicht * 0.8).toFixed(2) + '"/>' + (dicht < 0.7 ? '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="30" fill="' + (h < 6 ? "#ffd08a" : "#fff4d2") + '"/>' : "");
+    } else if (wolken < 90) {
+      var f = z.maan != null ? z.maan : 0.5, mx = o.maan ? o.maan[0] : 850, my = o.maan ? o.maan[1] : 120, R = 32, k = Math.cos(2 * Math.PI * f), wax = f < 0.5;      // verlicht deel als sikkel
+      s += '<circle cx="' + mx + '" cy="' + my + '" r="' + R + '" fill="#fff" opacity=".09"/><path d="M' + mx + "," + (my - R) + "A" + R + "," + R + " 0 0 " + (wax ? 1 : 0) + " " + mx + "," + (my + R)
+        + "A" + f1(Math.abs(k) * R + 0.01) + "," + R + " 0 0 " + ((k > 0) === wax ? 0 : 1) + " " + mx + "," + (my - R) + 'Z" fill="#f3efdc"/>';
+    }
+    // wolken: meer en donkerder naarmate het bewolkter is
+    var wk = mix(h > 0 ? "#ffffff" : "#33406b", "#8a97a5", h > 0 ? dicht * 0.55 : 0), n = Math.round(wolken / 16), WP = [[30, 118, 1.1], [270, 168, .85], [150, 232, .7], [390, 250, .8], [90, 300, .6], [230, 100, .75]];
+    for (i = 0; i < Math.min(6, n); i++) {
+      var wx = (WP[i][0] + min * 1.6 + uur * 9) % (o.breedLucht ? 960 : 440) + (o.breedLucht ? 30 : 570), W1 = lwolk(wx, WP[i][1], WP[i][2], wk, (0.62 + dicht * 0.3).toFixed(2));
+      s += o.beweeg ? '<g class="hz-wolk" style="animation-duration:' + (46 + i * 13) + 's">' + W1 + "</g>" : W1;
+    }
+    // land
+    var gr = sneeuw ? ["#dfe8f0", "#eef3f7", "#f8fafc", "#e4ebf1"] : m >= 12 || m <= 2 ? ["#8ea58d", "#7f9e6d", "#6f9159", "#5b7d4b"] : m >= 10 ? ["#9aa583", "#94a062", "#7f9450", "#667f43"] : ["#93b69a", "#86b46a", "#6ea556", "#558f49"];
+    gr = gr.map(function (v) { return mix(v, "#0b1230", dn); });
+    s += '<path d="M-600,392H0C150,352 300,372 460,384S780,346 1024,378H1624V600H-600Z" fill="' + mix(gr[0], L[2], 0.45) + '"/>';
+    // windmolens aan de horizon; ze staan zo gedraaid als het nu waait
+    [[150, 384, .8], [214, 380, .62], [956, 372, .7]].forEach(function (t, j) {
+      if (o.molens === "geen" || (o.molens === "rechts" && t[0] < 500)) return;      // half achter een kaart is rommelig
+      var wit = mix("#ffffff", "#2a3560", dn * 0.9), hk = (min * 37 + j * 40 + Math.round(w.wind || 0) * 3) % 120;
+      s += '<g transform="translate(' + t[0] + "," + t[1] + ") scale(" + t[2] + ')" stroke="' + wit + '" stroke-linecap="round"><path d="M0,0V-96" stroke-width="4"/><g transform="translate(0,-96) rotate(' + hk + ')" stroke-width="5"><path d="M0,0V-46M0,0L40,23M0,0L-40,23"/></g></g>';
+    });
+    s += '<path d="M-600,428H0C180,392 330,424 520,414S860,396 1024,424H1624V600H-600Z" fill="' + gr[1] + '"/>';
+    s += lboom(96, 436, .9, m, dn, sneeuw) + lboom(300, 424, .62, m, dn, sneeuw) + lboom(988, 440, 1.05, m, dn, sneeuw);
+    s += '<path d="M-600,474H0C220,436 420,470 640,462S900,452 1024,470H1624V600H-600Z" fill="' + gr[2] + '"/>';
+    s += '<path d="M-600,548H0C140,520 300,515 470,516H1624V1200H-600Z" fill="' + gr[3] + '"/>';
+    // de lantaarn: groen = goedkope stroom, rood = duur
+    if (o.lamp) {
+      var paal = mix("#2b2f38", "#0a0e1c", dn * 0.6);
+      s += '<circle cx="392" cy="360" r="' + (h < 4 ? 120 : 70) + '" fill="url(#' + u + 'p)"/><path d="M392,520V376" stroke="' + paal + '" stroke-width="7" stroke-linecap="round"/><path d="M376,520h32" stroke="' + paal + '" stroke-width="9" stroke-linecap="round"/>'
+        + '<path d="M378,376h28l-5,-32h-18z" fill="' + o.lamp + '" stroke="' + paal + '" stroke-width="4" stroke-linejoin="round"/><path d="M376,344h32l-16,-13z" fill="' + paal + '" stroke="' + paal + '" stroke-width="4" stroke-linejoin="round"/>';
+    }
+    // regen of sneeuw
+    var N = "";
+    if (nat) for (i = 0; i < (sneeuw ? 70 : 60 + Math.min(50, w.regen * 20)); i++) { var rx = (i * 151.7 + min * 31) % 1060 - 10, ry = (i * 97.3) % 600; N += sneeuw ? '<circle cx="' + f1(rx) + '" cy="' + f1(ry) + '" r="' + (2 + i % 3) + '"/>' : "M" + f1(rx) + "," + f1(ry) + "l-7,24"; }
+    if (nat) N = sneeuw ? '<g fill="#fff" opacity=".9">' + N + "</g>" : '<path d="' + N + '" stroke="#dcebf8" stroke-width="2" stroke-linecap="round" opacity=".5"/>';
+    return { achter: s, voor: N, lucht: L, donker: dn, maand: m, sneeuw: sneeuw, licht: h > 6 && !(dicht > 0.6 && h < 12) };
+  }
+
   function teken(svg, s, onder) {
     if (!svg || !s) return;
     var hz = s.huis || {}, zon = hz.zon || {}, wr = hz.weer || {}, pr = hz.prijs || {};
@@ -499,7 +571,7 @@
       if (so === "warmtepomp" && !buiten) buiten = item; else binnen.push(item);
     });
     binnen.sort(function (a, b) { return (a.soort === "boiler" ? 0 : 1) - (b.soort === "boiler" ? 0 : 1); });
-    var PLEK = [[148, 192], [206, 192], [134, 236], [178, 236], [222, 236]];
+    var PLEK = [[157, 189], [212, 189], [160, 230], [209, 230], [126, 230]];
     binnen = binnen.slice(0, PLEK.length);
 
     var u = svg.id || "hz", h = "";
@@ -507,13 +579,24 @@
       '<radialGradient id="' + u + 'Z"><stop offset="0" stop-color="#ffe39a" stop-opacity=".95"/><stop offset=".45" stop-color="#ffd05c" stop-opacity=".5"/><stop offset="1" stop-color="#ffb224" stop-opacity="0"/></radialGradient>' +
       '<linearGradient id="' + u + 'G" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + K.grond + '" stop-opacity="0"/><stop offset=".18" stop-color="' + K.grond + '"/>' +
       '<stop offset=".82" stop-color="' + K.grond + '"/><stop offset="1" stop-color="' + K.grond + '" stop-opacity="0"/></linearGradient>' +
-      '<linearGradient id="' + u + 'D" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + (fase === "nacht" ? "#8d4537" : "#cb6750") + '"/><stop offset="1" stop-color="' + (fase === "nacht" ? "#6d3229" : "#a84a37") + '"/></linearGradient>' +
+      '<linearGradient id="' + u + 'D" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + (fase === "nacht" ? "#7c4038" : "#cf6a4c") + '"/><stop offset="1" stop-color="' + (fase === "nacht" ? "#5c2f2b" : "#a94c35") + '"/></linearGradient>' +
+      '<pattern id="' + u + 'B" width="10" height="6" patternUnits="userSpaceOnUse"><rect width="10" height="6" fill="' + K.steen + '"/><path d="M5 0h5v3h-5z" fill="#fff" opacity=".07"/><path d="M0 3h4v3h-4z" fill="#0b1016" opacity=".07"/><path d="M0 3h10M0 6h10M5 0v3M0 3v3M10 3v3" stroke="' + K.voeg + '" stroke-width=".7" opacity=".75"/></pattern>' +
+      '<pattern id="' + u + 'P" width="7" height="7.25" patternUnits="userSpaceOnUse" x="' + 122 + '" y="' + 90 + '"><path d="M0 5.4Q3.5 8.6 7 5.4" stroke="#0b1016" stroke-opacity=".22" stroke-width=".9" fill="none"/><path d="M7 0V5.4" stroke="#0b1016" stroke-opacity=".10" stroke-width=".7"/><path d="M1.6 1v4" stroke="#fff" stroke-opacity=".12" stroke-width="1"/></pattern>' +
       '<clipPath id="' + u + 'R"><rect width="' + W + '" height="' + H + '" rx="' + (svg.getAttribute && svg.getAttribute("data-los") === "1" ? 0 : 22) + '"/></clipPath></defs>';
     // vrijstaand (bijv. op de Nest Hub): geen eigen lucht en rand, de achtergrond van het scherm is de lucht
     var los = svg.getAttribute && svg.getAttribute("data-los") === "1";
     // data-lucht="0": alleen het huis zelf; de tekening eromheen heeft al zon, wolken, regen en gras (het schilderij op de Hub)
     var kaal = svg.getAttribute && svg.getAttribute("data-lucht") === "0";
-    h += '<g clip-path="url(#' + u + 'R)">';
+    // data-land="x,schaal": het landschap hoort bij deze tekening (Home, Google-scherm, website); data-hemel="1" = met lucht erachter
+    var lp = svg.getAttribute && svg.getAttribute("data-land"), LD = null, optie = function (n) { return svg.getAttribute("data-" + n); };
+    if (lp) {
+      var lx0 = parseFloat(lp), ls = parseFloat(lp.split(",")[1]) || .5, naarLand = function (v) { var q = v.split(",").map(Number); return [(q[0] - lx0) / ls, (q[1] - GR) / ls + 516]; };
+      LD = land(hz, { id: u, lucht: optie("hemel") === "1", beweeg: optie("stil") !== "1", breedLucht: optie("breed") === "1", molens: optie("molens"), maan: optie("maan") ? naarLand(optie("maan")) : null, zon: optie("zon") ? naarLand(optie("zon")) : null, datum: svg._datum });
+      los = true; kaal = true;
+    }
+    var M = LD || { donker: fase === "nacht" ? .78 : fase === "schemer" ? .4 : 0, maand: (svg._datum || new Date()).getMonth() + 1, sneeuw: nat && wr.t != null && wr.t <= 1 };
+    h += LD ? '<g transform="translate(' + lx0 + " " + (GR - 516 * ls) + ") scale(" + ls + ')">' + LD.achter + "</g>" : "";
+    h += LD ? "<g>" : '<g clip-path="url(#' + u + 'R)">';
     if (!los) h += '<rect width="' + W + '" height="' + GR + '" fill="url(#' + u + 'L)"/>';
     if (K.ster && !kaal) h += sterren(28, K.ster * (wolken > 80 ? .25 : 1));
 
@@ -549,8 +632,8 @@
     }
     // oprit
     h += '<path d="M262 ' + GR + 'H' + (autos.length > 1 ? 440 : 372) + 'l6 9H256z" fill="' + (fase === "nacht" ? "#3b4552" : fase === "schemer" ? "#8d8a8c" : "#c9ccd0") + '"/>';
-    h += boom(28, 1.05, inkt, fase === "nacht" ? "#36503f" : "#8db36e", wr.wind, 0);
-    if (!buiten && !bat) h += boom(70, .72, inkt, fase === "nacht" ? "#2f4637" : "#9cc07d", wr.wind, 1);
+    h += lboom(28, GR, .62, M.maand, M.donker, M.sneeuw);
+    if (!buiten && !bat) h += lboom(70, GR, .45, M.maand, M.donker, M.sneeuw);
 
     // netkastje (groen, in de straat) en de kabel onder de grond
     var kx = 428;
@@ -565,23 +648,32 @@
     // het huis: doorsnede met twee verdiepingen onder een zadeldak
     var dakL = 84, dakR = 284, dakY = 148, nokL = 122, nokR = 246, nokY = 90;
     var lamp = fase !== "dag", ruimte = lamp ? K.licht : K.kamer;
-    h += '<path d="M228 ' + (nokY + 6) + 'v-24h14v40" fill="' + K.muur + '"/><path d="M236 ' + (nokY - 18) + 'h6v30h-6z" fill="#0b1016" opacity=".12"/><rect x="226" y="' + (nokY - 21) + '" width="18" height="4" rx="1" fill="#59636f"/>';
+    h += '<path d="M227 ' + (nokY + 6) + 'v-24h16v40" fill="url(#' + u + 'B)"/><path d="M237 ' + (nokY - 18) + 'h6v30h-6z" fill="#0b1016" opacity=".16"/><rect x="225" y="' + (nokY - 21) + '" width="20" height="4" rx="1" fill="#59636f"/>';
     h += '<ellipse cx="184" cy="' + (GR + 1) + '" rx="114" ry="5" fill="#0b1016" opacity=".18"/>';
-    h += '<rect x="99" y="' + (dakY - 4) + '" width="170" height="' + (GR - dakY + 4) + '" fill="' + K.muur + '"/>';
-    h += '<path d="M99 ' + dakY + 'h170v8h-170z" fill="#0b1016" opacity=".13"/><path d="M263 ' + dakY + 'h6v' + (GR - dakY) + 'h-6z" fill="#0b1016" opacity=".07"/>';
-    // twee verdiepingen: achterwand, vloer, plafondlamp met lichtkegel
-    [[dakY + 5, 38], [dakY + 49, GR - dakY - 49]].forEach(function (v) {
-      [[106, 76], [186, 76]].forEach(function (k) {
-        h += '<rect x="' + k[0] + '" y="' + v[0] + '" width="' + k[1] + '" height="' + v[1] + '" fill="' + ruimte + '"/>' +
-          '<path d="M' + k[0] + " " + v[0] + "h" + k[1] + 'v3h' + -k[1] + 'z" fill="#0b1016" opacity=".09"/><rect x="' + k[0] + '" y="' + (v[0] + v[1] - 2.6) + '" width="' + k[1] + '" height="2.6" fill="#b48a5e" opacity="' + (fase === "nacht" ? .75 : .6) + '"/>';
-        var lx = k[0] + k[1] - 13;
+    // muren van rode baksteen, met een donkere plint; je kijkt in de kamers
+    h += '<rect x="96" y="' + (dakY - 4) + '" width="176" height="' + (GR - dakY + 4) + '" fill="url(#' + u + 'B)"/>';
+    h += '<path d="M96 ' + dakY + 'h176v7h-176z" fill="#0b1016" opacity=".22"/><path d="M266 ' + dakY + 'h6v' + (GR - dakY) + 'h-6z" fill="#0b1016" opacity=".12"/><path d="M96 ' + (GR - 4) + 'h176v4h-176z" fill="#4a4f58"/>';
+    // twee verdiepingen: achterwand met een raam, vloer, plafondlamp met lichtkegel
+    var ruit = fase === "nacht" ? "#1a2a52" : fase === "schemer" ? "#d98f6f" : thema === "grijs" ? "#c3d0da" : "#a9d5f3", bezet = binnen.length;
+    var raam = function (x, y, w, hh) {
+      return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + hh + '" rx="1" fill="' + ruit + '" stroke="#fff" stroke-width="1.8"/><path d="M' + (x + w / 2) + " " + y + "v" + hh + '" stroke="#fff" stroke-width="1.2"/><rect x="' + (x - 2) + '" y="' + (y + hh + .6) + '" width="' + (w + 4) + '" height="1.8" rx=".9" fill="#fff"/>';
+    };
+    [[dakY + 7, 36], [dakY + 50, GR - dakY - 55]].forEach(function (v, vi) {
+      [[107, 74], [187, 74]].forEach(function (k, ki) {
+        h += '<rect x="' + (k[0] - 1.6) + '" y="' + (v[0] - 1.6) + '" width="' + (k[1] + 3.2) + '" height="' + (v[1] + 3.2) + '" rx="1.6" fill="' + K.muur + '"/><rect x="' + k[0] + '" y="' + v[0] + '" width="' + k[1] + '" height="' + v[1] + '" fill="' + ruimte + '"/>';
+        if (!vi) h += ki ? raam(232, v[0] + 9, 17, 14) : raam(114, v[0] + 9, 17, 14);
+        h += '<path d="M' + k[0] + " " + v[0] + "h" + k[1] + 'v3h' + -k[1] + 'z" fill="#0b1016" opacity=".09"/><rect x="' + k[0] + '" y="' + (v[0] + v[1] - 2.6) + '" width="' + k[1] + '" height="2.6" fill="#b48a5e" opacity="' + (fase === "nacht" ? .75 : .6) + '"/>';
+        var lx = k[0] + k[1] - (vi ? 13 : ki ? 45 : 13), vl = v[0] + v[1] - 2.6;
         if (lamp) h += '<path d="M' + (lx - 3) + " " + (v[0] + 7) + "h6l9 " + (v[1] - 9.6) + 'h-24z" fill="#fff" opacity=".22"/>';
         h += '<path d="M' + lx + " " + v[0] + 'v4" stroke="#59636f" stroke-width=".9"/><path d="M' + (lx - 3.6) + " " + (v[0] + 7) + 'a3.6 3.6 0 0 1 7.2 0z" fill="' + (lamp ? "#fff7dc" : "#8c97a4") + '"/>';
+        // meubels waar geen apparaat staat: bank rechtsonder, kast met planken linksonder
+        if (vi && ki && bezet < 5) h += '<g transform="translate(241 ' + vl + ')"><path d="M-17 -11q0 -3 3 -3h28q3 0 3 3v8h-34z" fill="#5f86a8"/><path d="M-19 -8q0 -2 2 -2t2 2v4h30v-4q0 -2 2 -2t2 2v6h-38z" fill="#4c6f8f"/><path d="M-15 -1v1.4M15 -1v1.4" stroke="#3a4654" stroke-width="2"/><rect x="-10" y="-11.5" width="8" height="7" rx="1.6" fill="#ffc53d" transform="rotate(-8 -6 -8)"/></g>';
+        if (vi && !ki && bezet < 3) h += '<g transform="translate(124 ' + vl + ')"><rect x="-11" y="-26" width="22" height="26" rx="1.2" fill="#b98a5e"/><path d="M-9 -24h18v6.5h-18zM-9 -15.500h18v6.500h-18zM-9 -7h18v5.500h-18z" fill="#8d6541"/><path d="M-8 -17.500v-5h2v5zM-5.500 -17.500v-4h2v4zM2 -17.500v-5.500h2v5.500zM-7 -9v-5h2v5zM3 -9v-4.500h2.500v4.500z" fill="#e6c36a"/><path d="M-3 -17.500v-5h1.800v5zM5 -17.500v-4h1.800v4zM-4 -9v-4h1.800v4z" fill="#6ea2c9"/></g>';
       });
     });
     // dak: verloop, pannenlijnen, goot
     h += '<path d="M' + dakL + " " + dakY + "L" + nokL + " " + nokY + "H" + nokR + "L" + dakR + " " + dakY + 'z" fill="url(#' + u + 'D)" stroke="url(#' + u + 'D)" stroke-width="3" stroke-linejoin="round"/>';
-    for (var dl = 1; dl < 7; dl++) { var dy = nokY + dl * 8.2, dx = 38 * (dl * 8.2 / 58); h += '<path d="M' + (nokL - dx).toFixed(1) + " " + dy.toFixed(1) + "H" + (nokR + dx).toFixed(1) + '" stroke="#0b1016" stroke-opacity=".10" stroke-width=".9"/>'; }
+    h += '<path d="M' + dakL + " " + dakY + "L" + nokL + " " + nokY + "H" + nokR + "L" + dakR + " " + dakY + 'z" fill="url(#' + u + 'P)"/>';
     h += '<rect x="' + (nokL - 1) + '" y="' + (nokY - 2) + '" width="' + (nokR - nokL + 2) + '" height="3" rx="1.5" fill="#fff" opacity=".18"/><rect x="' + (dakL - 3) + '" y="' + (dakY - 1) + '" width="' + (dakR - dakL + 6) + '" height="4.4" rx="2.2" fill="' + (fase === "nacht" ? "#8791a0" : "#eef0f2") + '"/>';
     // zonnepanelen op het dak
     if (s.has_panels) {
@@ -598,7 +690,7 @@
     // apparaten binnen
     binnen.forEach(function (d, i) {
       var p = PLEK[i];
-      h += '<g transform="translate(' + p[0] + " " + (p[1] - 1) + ')">' + (d.aan ? '<circle class="hz-aan" cx="0" cy="-16" r="21"/>' : "") + icoon(d.soort, d.aan, inkt) + "</g>";
+      h += '<g transform="translate(' + p[0] + " " + (p[1] - 1) + ')">' + (d.aan ? '<circle class="hz-aan" cx="0" cy="-16" r="21"/>' : "") + (d.soort === "boiler" ? '<g transform="scale(.84)">' + icoon(d.soort, d.aan, inkt) + "</g>" : icoon(d.soort, d.aan, inkt)) + "</g>";
     });
     if (bat) {
       var bA = Math.abs(bat.power_w || 0) > 30;
@@ -638,6 +730,8 @@
         if (svg._s) teken(svg, svg._s[0], svg._s[1]);
       });
     }
+    if (LD && LD.voor) h += optie("stil") === "1" ? '<g transform="translate(' + lx0 + " " + (GR - 516 * ls) + ") scale(" + ls + ')">' + LD.voor + "</g>" : regen(Math.round(clamp(18 + (wr.regen || 0) * 14, 18, 70)), wr.wind, M.sneeuw);
+    svg._lucht = LD ? LD.lucht : null;
     svg._s = [s, onder];
     // elke 3 minuten iets anders, ook als er niets aan de status verandert
     if (!svg._klusI && window.setInterval) svg._klusI = setInterval(function () { if (svg.isConnected && svg._s) teken(svg, svg._s[0], svg._s[1]); }, 30000);
@@ -688,5 +782,5 @@
 
   // stijl van de tekening (ook voor de Nest Hub-kaart, die in een eigen schaduw-DOM tekent)
   var CSS = ".hz { width: 100%; height: auto; border-radius: 22px; } .hz .hz-labels text { fill: #13202b !important; } .hz .hz-labels .hz-naam text { fill: #ffffff !important; } .hz text { font: 600 11.5px \"Inter\", system-ui, sans-serif; fill: #13202b; } .hz .hz-wolk { animation: hzDrijf 50s ease-in-out infinite alternate; } .hz .hz-boom { animation: hzWuif 3s ease-in-out infinite alternate; } .hz .hz-ster { animation: hzTwinkel 4s ease-in-out infinite alternate; } .hz .hz-regen { stroke: #5b7fa8; stroke-width: 1.4; stroke-linecap: round; opacity: .75; animation: hzVal .9s linear infinite; } .hz .hz-regen.sneeuw { fill: #fff; stroke: none; animation-duration: 5s; } .hz .hz-gloed { animation: hzGloed 4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; } .hz .hz-stroom { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 2 12; animation: dash 1s linear infinite; } .hz .hz-stroom.zon { stroke: #ffb224; } .hz .hz-stroom.in { stroke: #2659c4; } .hz .hz-stroom.uit { stroke: #2fbf71; } .hz .hz-stroom.laad { stroke: #2bb673; } .hz .hz-straal { stroke: #ffd56b; stroke-width: 10; stroke-linecap: round; stroke-opacity: .35; fill: none; } .hz .hz-paneel.aan path { fill: #24467c; animation: hzGlans 3s ease-in-out infinite alternate; } .hz .hz-aan { fill: #ffd27a; opacity: .45; animation: hzAan 1.6s ease-in-out infinite alternate; } .hz .hz-aan.bat { fill: #8fe0b5; } .hz .hz-fan { animation: hzDraai 1s linear infinite; } .hz .hz-trommel { animation: hzDraai 1.4s linear infinite; transform-box: view-box; transform-origin: 0 -11px; } .hz .hz-damp { opacity: .6; animation: hzDamp 2.4s ease-in-out infinite; } @keyframes hzDrijf { from { transform: translateX(-22px); } to { transform: translateX(26px); } } @keyframes hzWuif { from { transform: rotate(calc(var(--a) * -1)); } to { transform: rotate(var(--a)); } } @keyframes hzTwinkel { from { opacity: .25; } to { opacity: 1; } } @keyframes hzVal { from { transform: translateY(0); } to { transform: translateY(40px); } } @keyframes hzGloed { from { transform: scale(.92); } to { transform: scale(1.08); } } @keyframes hzGlans { from { fill: #1d3257; } to { fill: #2d5590; } } @keyframes hzAan { from { opacity: .2; } to { opacity: .55; } } @keyframes hzDraai { to { transform: rotate(360deg); } } @keyframes hzDamp { 0% { transform: translateY(2px); opacity: 0; } 50% { opacity: .6; } 100% { transform: translateY(-6px); opacity: 0; } } @media (prefers-reduced-motion: reduce) { .hz * { animation: none !important; } } @keyframes dash { to { stroke-dashoffset: -16; } }";
-  window.zsHuis = { teken: teken, soortVan: soortVan, css: CSS };
+  window.zsHuis = { teken: teken, land: land, lucht: lucht, klusjes: ALLE, soortVan: soortVan, css: CSS };
 })();
