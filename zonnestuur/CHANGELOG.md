@@ -1,5 +1,13 @@
 # Wijzigingen
 
+## 0.146.0
+- **Je rekening vooruit:** bij Inzichten zie je per maand wat je stroom dit jaar waarschijnlijk gaat kosten, met een eerlijke marge. Vul je maandbedrag in en je ziet of het klopt. Na elke maand staat ernaast wat het echt werd.
+- **Klaar voor 1 januari 2027:** heb je zonnepanelen, dan legt Zonnestuur in januari één keer uit wat het einde van salderen voor jouw rekening betekent. De nieuwe energiebelasting gaat precies om middernacht in en je besparing van 2026 blijft zichtbaar.
+- **Eerlijker rekenen:** stroom die je binnen één uur teruglevert en even later weer koopt, telt nu mee bij 'Met en zonder' en bij de rekenhulp voor een batterij. Een som per hele uren maakt slim sturen mooier dan het is.
+- 'Met en zonder' opent veel sneller, omdat dagen die voorbij zijn niet steeds opnieuw worden uitgerekend.
+- De vergoedingen en kosten voor terugleveren zijn bijgewerkt naar december 2026. Het blijft een indicatie: je eigen contract gaat voor.
+- 'Delen met de buren' rekent met een heel jaar zon, ook als er nog maar een paar maanden gemeten zijn.
+
 ## 0.145.0
 - Overal hetzelfde huis: van rode baksteen, met een pannendak en warm licht in de kamers. Je ziet het op Home, op het Google-scherm, bij het welkom en op de website.
 - Eén landschap eromheen: de lucht, de heuvels, de bomen en de windmolens gaan mee met de zon, het weer en het seizoen.

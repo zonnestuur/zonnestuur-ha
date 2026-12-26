@@ -715,7 +715,8 @@ html, body { overscroll-behavior-y: none; }
   .daytip { display: none !important; }
   .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
   .kpi { background: transparent; border: 0; padding: 4px 2px; box-shadow: none; }
-  @media (max-width: 640px) { .hsave { grid-template-columns: 1fr; } .hsave .mini { grid-column: 1; grid-row: auto; justify-content: start; margin-top: 10px; }
+  .hsave .mini.vier { grid-template-columns: repeat(2, auto); }
+  @media (max-width: 640px) { .hsave .mini.vier { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 10px; } .hsave { grid-template-columns: 1fr; } .hsave .mini { grid-column: 1; grid-row: auto; justify-content: start; margin-top: 10px; }
     .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
   /* coach: alleen titel, opbrengst en hoe */
@@ -1629,7 +1630,7 @@ html, body { overscroll-behavior-y: none; }
     </section>
     <nav class="inzicht-links adv" aria-label="Overzichten">
       <div class="il-groep"><h2>Je geld</h2>
-        <a href="opbrengst"><b>Opbrengst</b><span>dit jaar, deze week, met en zonder</span></a><a href="sluip"><b>Wat staat altijd aan?</b><span>zoek de stille stroomvreters</span></a></div>
+        <a href="rekening"><b>Je rekening</b><span>wat het dit jaar gaat kosten, en klopt je maandbedrag?</span></a><a href="opbrengst"><b>Bespaard</b><span>dit jaar, deze week, met en zonder</span></a><a href="sluip"><b>Wat staat altijd aan?</b><span>zoek de stille stroomvreters</span></a></div>
       <div class="il-groep"><h2>Wat deed hij?</h2>
         <a href="besluiten"><b>Keuzes en geleerd</b><span>waarom iets aan of uit ging</span></a><a href="laadtijdlijn"><b>Laadbeurten</b><span>wanneer en voor welke prijs</span></a></div>
       <div class="il-groep"><h2>Wat kan er nog bij?</h2>
@@ -1664,6 +1665,7 @@ html, body { overscroll-behavior-y: none; }
       <div id="weg" hidden></div>
       <!-- Apparaten: nog één stap (alles wat gevonden is staat op de pagina Apparaten) -->
     <section class="card dagzin" id="dagzin" hidden aria-labelledby="dzTitel"></section>
+    <section class="card dagzin" id="saldKaart" hidden aria-labelledby="skTitel"></section>
     <section class="card batkies" id="batKies" hidden aria-labelledby="bkTitel"></section>
     <section class="card wanneer" id="wanneer" hidden aria-labelledby="wnTitel">
       <h2 class="sec" id="wnTitel">Wanneer aanzetten?</h2>
@@ -2148,7 +2150,7 @@ function renderSave(s) {
   const pace = days >= 7 && V.total.eur > 0 ? V.total.eur / days * 365 : null;
   const zeker = V.year.zeker != null && V.year.marge >= 0.05 && V.year.eur >= 1 ? V.year.zeker : null;
   el.innerHTML = `<div class="big num">${eur(V.year.eur)}</div>
-    <div class="mini"><div><span>Vandaag</span><b>${eur(V.today.eur)}</b></div><div><span>Deze maand</span><b>${eur(V.month.eur)}</b></div><div><span>${since ? "Sinds " + since.toLocaleDateString("nl-NL", { day: "numeric", month: "short" }) : "Totaal"}</span><b>${eur(V.total.eur)}</b></div></div>
+    <div class="mini${V.vorig && V.vorig.eur >= 1 ? " vier" : ""}"><div><span>Vandaag</span><b>${eur(V.today.eur)}</b></div><div><span>Deze maand</span><b>${eur(V.month.eur)}</b></div>${V.vorig && V.vorig.eur >= 1 ? `<div><span>In ${V.vorig.jaar}</span><b>${eur(V.vorig.eur)}</b></div>` : ""}<div><span>${since ? "Sinds " + since.toLocaleDateString("nl-NL", { day: "numeric", month: "short" }) : "Totaal"}</span><b>${eur(V.total.eur)}</b></div></div>
     <div class="lbl">bespaard dit jaar${zeker != null ? ` <span class="zeker" title="Zonder Zonnestuur had het apparaat op elk moment van de dag kunnen draaien. Dit is het bedrag als dat steeds een gunstig moment was geweest.">waarvan vrijwel zeker <b>${eur(zeker)}</b></span>` : ""}</div>
     ${pace != null ? `<div class="pace">In dit tempo ± <b>${eur(pace).replace(/,\d\d$/, "")}</b> per jaar.${(COACH && (COACH.tips || []).some((t) => t.eur_year > 0)) ? ` Met de tips hieronder kan er ± <b>€ ${nl((COACH.tips || []).reduce((a, t) => a + (t.eur_year || 0), 0))}</b> per jaar bij.` : ""}</div>` : ""}
     ${deelTonen(V) ? `<div class="deel"><span>Blij met Zonnestuur? Vertel het door: veel mensen weten niet dat dit kan.</span>
@@ -3143,6 +3145,21 @@ function waaromVraag(d, mode, skip) {
   };
 }
 // ---- 0.134: de eerste twee weken elke dag één zin, daarna één zin per week
+// ---- 0.146: januari 2027, salderen is gestopt. Eén keer uitleggen wat dat voor dit huis betekent, daarna weg.
+let SK_AT = 0;
+async function saldKaart(s) {
+  const el = $("saldKaart"), nu = new Date(s.now || Date.now());
+  if (VIEW !== "vandaag" || nu < new Date("2027-01-01T00:00") || nu >= new Date("2027-03-01T00:00") || !s.has_panels) return;
+  let weg = ""; try { weg = localStorage.getItem("zs_sald_weg") || ""; } catch (e) {}
+  if (weg || Date.now() - SK_AT < 36e5) return; SK_AT = Date.now();
+  let r; try { r = await api("api/rekening"); } catch (e) { return; }
+  if (!r.ok || !r.salderen || r.salderen.scheelde < 5) return;
+  el.hidden = false;
+  el.innerHTML = `<div class="dz-kop"><h2 class="sec" id="skTitel">Salderen is gestopt</h2></div><p class="dz-zin">Je stroom kost dit jaar ongeveer € ${nl(r.per_maand)} per maand.</p>
+    <p class="small muted dz-tip">Teruggeleverde stroom telt niet meer mee als korting. Kijk of je maandbedrag nog klopt, dan kom je straks niet voor een verrassing te staan.</p>
+    <div class="bk-acts"><a class="btn" href="rekening">Je rekening</a><button type="button" class="btn ghost" id="skWeg">Niet meer tonen</button></div>`;
+  $("skWeg").onclick = () => { try { localStorage.setItem("zs_sald_weg", "1"); } catch (e) {} el.hidden = true; };
+}
 let DZ_AT = 0;
 async function dagzinKaart(nu) {
   const el = $("dagzin"); if (VIEW !== "vandaag" || (!nu && Date.now() - DZ_AT < 900000)) return; DZ_AT = Date.now();
@@ -3731,7 +3748,7 @@ $("wanneer").addEventListener("change", (e) => {
 });
 async function huisStapKaart() {
   batKaart(((STATUS && STATUS.batteries) || []).find((x) => x.vanzelf && x.online && (VIEW !== "apparaat" || new URLSearchParams(location.search).get("id") === "bat-" + x.id)));
-  dagzinKaart();
+  dagzinKaart(); if (STATUS) saldKaart(STATUS);
   wanneerKaart();
   delenKaart();
   if (Date.now() - HS_AT < 600000) return; HS_AT = Date.now();

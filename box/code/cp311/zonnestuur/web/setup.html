@@ -1042,7 +1042,7 @@ function contractHtml(c) {
     info += `<br>Gecontroleerd op ${esc(String(SUP.checked_on).split("-").reverse().join("-"))} · <a href="${esc(p.source)}" target="_blank" rel="noopener">bron</a>${p.verified ? "" : " · <b>indicatie</b>, controleer je contract"}`;
   } else if (c.type === "fixed" && p) {
     info = `Vanaf 2027: terugleververgoeding <b>${eur(p.feed_in_2027)}</b> min terugleverkosten <b>${eur(p.return_cost_2027)}</b> per kWh = netto <b>${eur(p.feed_in_2027 - p.return_cost_2027)}</b>.`;
-    info += `<br>Tarieven voor een nieuw 1-jarig contract, gecontroleerd op ${esc(String(SUP.checked_on).split("-").reverse().join("-"))} · <a href="${esc(SUP.fixed_source)}" target="_blank" rel="noopener">bron</a>. Staat in je contract iets anders? Pas het hieronder aan.`;
+    info += `<br>Een indicatie voor een nieuw 1-jarig contract, bijgewerkt op ${esc(String(SUP.fixed_checked_on || SUP.checked_on).split("-").reverse().join("-"))} · <a href="${esc(SUP.fixed_source)}" target="_blank" rel="noopener">bron</a>. Staat in je contract iets anders? Pas het hieronder aan.`;
   }
   const ps = PRICE_SENSORS || [];
   return `<div class="field" style="margin-top:14px"><label for="cp_sup">Leverancier</label><select id="cp_sup">

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08111f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Je rekening · Zonnestuur</title>
+<style>
+  @font-face { font-family: "Inter"; src: url("fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Inter Tight"; src: url("fonts/inter-tight.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; color: var(--zs-ink); font: 15.5px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 760px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 16px 120px; }
+  .top { display: flex; align-items: center; gap: 12px; padding: 6px 2px 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; text-decoration: none; color: inherit; }
+  .terug { color: var(--zs-ink2); text-decoration: none; font-weight: 600; font-size: 15px; display: inline-block; padding: 4px 2px; }
+  h1 { font: 760 clamp(30px, 6vw, 40px)/1.05 "Inter Tight", Inter, sans-serif; letter-spacing: -.03em; margin: 6px 2px 8px; }
+  .intro { color: var(--zs-ink2); margin: 0 2px 18px; max-width: 60ch; }
+  .groot { font: 780 clamp(40px, 11vw, 64px)/1 "Inter Tight", Inter, sans-serif; letter-spacing: -.04em; margin: 0; font-variant-numeric: tabular-nums; }
+  .groot small { font: 600 17px/1 Inter, sans-serif; letter-spacing: 0; color: var(--zs-ink2); }
+  .onder { color: var(--zs-ink2); margin: 8px 0 0; } .onder b { color: var(--zs-ink); }
+  .oordeel { margin: 18px 0 0; padding: 14px 16px; border-radius: 16px; background: var(--zs-vlak2); display: grid; gap: 2px; }
+  .oordeel b { font-weight: 680; } .oordeel span { color: var(--zs-ink2); font-size: 15px; }
+  .graf { display: block; width: 100%; height: auto; margin-top: 12px; touch-action: pan-y; }
+  .graf text { font: 600 11px Inter, sans-serif; fill: var(--zs-ink2); font-variant-numeric: tabular-nums; } .graf .w { fill: var(--zs-ink); font-size: 11.5px; paint-order: stroke; stroke: var(--zs-kaart); stroke-width: 4px; stroke-linejoin: round; }
+  .graf g { cursor: pointer; outline: none; } .graf g:focus-visible .vak { stroke: var(--zs-knop); stroke-width: 2; }
+  .graf .vak { fill: transparent; } .graf g[aria-pressed="true"] .vak { fill: var(--zs-vlak2); }
+  .graf .st { fill: var(--zs-knop); } .graf .schat .st { fill: color-mix(in srgb, var(--zs-knop) 45%, var(--zs-vlak)); } .graf .min .st { fill: var(--zs-groen); }
+  .graf .as { stroke: var(--zs-lijn); } .graf .bet { stroke: var(--zs-ink2); stroke-dasharray: 5 4; stroke-width: 1.5; }
+  .leg { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; color: var(--zs-ink2); margin-top: 8px; } .leg i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 7px; vertical-align: -1px; background: var(--zs-knop); }
+  .leg i.s { background: color-mix(in srgb, var(--zs-knop) 45%, var(--zs-vlak)); } .leg i.l { height: 0; border-radius: 0; background: none; border-top: 2px dashed var(--zs-ink2); width: 18px; vertical-align: 4px; }
+  .uitleg { margin: 14px 0 0; min-height: 48px; } .uitleg b { font-weight: 680; } .uitleg span { color: var(--zs-ink2); }
+  .r { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; padding: 12px 0; border-top: 1px solid var(--zs-lijn); } .r b { font-weight: 650; } .r .eur { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; } .r small { color: var(--zs-ink2); font-size: 14px; grid-column: 1 / -1; }
+  form { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); } form label { display: grid; gap: 6px; font-weight: 600; font-size: 15px; align-content: space-between; } form small { font-weight: 400; color: var(--zs-ink2); font-size: 14px; }
+  form input { font: inherit; padding: 12px 14px; min-height: 48px; width: 100%; background: var(--zs-vlak2); color: var(--zs-ink); } form details, form .rij { grid-column: 1 / -1; } form details > div { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+  form .rij { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  ul.zo { margin: 0; padding-left: 20px; color: var(--zs-ink2); display: grid; gap: 8px; }
+  section { scroll-margin-top: 16px; } section h2 { font: 720 20px/1.2 "Inter Tight", Inter, sans-serif; margin: 0 0 8px; letter-spacing: -.02em; }
+  .kaart { padding: 22px; margin: 0 0 16px; border-radius: 24px; background: var(--zs-kaart); box-shadow: 0 0 0 1px var(--zs-lijn); }
+</style>
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<main>
+  <header class="top"><a class="brand" href="./"><img src="zon.svg" alt="" width="28" height="28">Zonnestuur</a></header>
+  <a class="terug" href="inzicht">← Inzichten</a>
+  <h1>Je rekening</h1>
+  <p class="intro" id="intro">Wat je stroom gaat kosten, en of je maandbedrag klopt.</p>
+  <section class="kaart" id="kop" aria-live="polite"><p>Even rekenen…</p></section>
+  <section class="kaart" id="maanden" hidden></section>
+  <section class="kaart" id="sald" hidden></section>
+  <section class="kaart" id="invul" aria-labelledby="ih"><h2 id="ih">Wat betaal je nu per maand?</h2>
+    <form id="f"><label><span>Maandbedrag<br><small>alles samen</small></span><input id="maandbedrag" inputmode="decimal" autocomplete="off" placeholder="bijv. 140"></label>
+      <label><span>Waarvan gas<br><small>geen gas: leeg laten</small></span><input id="maandbedrag_gas" inputmode="decimal" autocomplete="off" placeholder="bijv. 80"></label>
+      <details id="vk"><summary>Vaste kosten van je eigen rekening</summary><div><label><span>Netbeheer stroom<br><small>per maand</small></span><input id="netbeheer" inputmode="decimal" autocomplete="off" placeholder="nu gerekend: 45"></label>
+        <label><span>Vaste leveringskosten<br><small>per maand</small></span><input id="levering" inputmode="decimal" autocomplete="off" placeholder="nu gerekend: 7"></label></div></details>
+      <div class="rij"><button class="btn" type="submit">Reken uit</button><span id="fout" role="alert"></span></div></form></section>
+  <section class="kaart" id="toets" hidden></section>
+  <section class="kaart" id="zo" hidden></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nl = (v) => Number(v || 0).toLocaleString("nl-NL", { maximumFractionDigits: 0 });
+let token = ""; try { token = localStorage.getItem("zs_token") || ""; } catch (e) {}
+async function api(p, body) {
+  const r = await fetch(p, body ? { method: "POST", headers: { "X-Token": token, "Content-Type": "application/json" }, body: JSON.stringify(body) } : { headers: { "X-Token": token } });
+  if (r.status === 401 && (!window.zsEigen401 || await window.zsEigen401(r))) { token = prompt("Wachtwoord voor Zonnestuur") || ""; try { localStorage.setItem("zs_token", token); } catch (e) {} return api(p, body); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.error) throw new Error(d.error || "Dat lukte niet (" + r.status + ")");
+  return d;
+}
+const VELDEN = ["maandbedrag", "maandbedrag_gas", "netbeheer", "levering"];
+const geld = (v) => (v < -0.5 ? "−\u00a0" : "") + "€\u00a0" + nl(Math.abs(v)), KORT = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+const SOORT = { gemeten: "Gemeten", loopt: "Deels gemeten, de rest geschat", "vorig jaar": "Gerekend met je verbruik van vorig jaar", geschat: "Geschat: van deze maand is nog niets gemeten" };
+let K = null, LAATST = null, BR = 0;
+window.addEventListener("resize", () => { if (LAATST && LAATST.ok && innerWidth !== BR) { BR = innerWidth; grafiek(LAATST); } });
+function kies(m) {
+  K = m;
+  document.querySelectorAll("#maanden g[data-m]").forEach((g) => g.setAttribute("aria-pressed", String(+g.dataset.m === m.maand)));
+  $("mu").innerHTML = `<b>${m.naam[0].toUpperCase() + m.naam.slice(1)}: ${m.eur < 0 ? "je krijgt" : ""} ${geld(Math.abs(m.eur))}</b>${m.band >= 1 ? ` <span>(${geld(m.eur - m.band)} tot ${geld(m.eur + m.band)})</span>` : ""}<br><span>${nl(m.imp)} kWh kopen${m.exp ? `, ${nl(m.exp)} kWh terugleveren` : ""}. ${SOORT[m.soort]}.</span>`;
+}
+function grafiek(d) {
+  $("maanden").hidden = false;
+  // echte pixels: zo blijven de cijfers ook op een smalle telefoon leesbaar
+  const cs = getComputedStyle($("maanden")), B = Math.max(260, Math.round($("maanden").clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight))), sm = B < 480, H = sm ? 200 : 230, rand = sm ? 3 : 11, o = 26, b = 26, M = d.maanden, bet = d.voorschot ? d.voorschot.stroom : 0;
+  const hoog = Math.max(...M.map((m) => m.eur), bet, 10), laag = Math.min(0, ...M.map((m) => m.eur)), sch = (H - o - b - (laag < 0 ? 16 : 0)) / (hoog - laag);
+  const y = (v) => o + (hoog - v) * sch, w = B / 12;
+  $("maanden").innerHTML = `<h2>Per maand</h2><svg class="graf" viewBox="0 0 ${B} ${H}" role="group" aria-label="Stroomkosten per maand in ${d.jaar}">
+    <line class="as" x1="0" x2="${B}" y1="${y(0)}" y2="${y(0)}"/>
+    ${bet ? `<line class="bet" x1="0" x2="${B}" y1="${y(bet)}" y2="${y(bet)}" pointer-events="none"/>` : ""}
+    ${M.map((m, i) => { const t = Math.min(y(0), y(m.eur)), h = Math.max(2, Math.abs(y(m.eur) - y(0))), x = i * w;
+      return `<g data-m="${m.maand}" tabindex="0" role="button" aria-pressed="false" aria-label="${m.naam}: ${geld(m.eur)}" class="${m.soort === "gemeten" ? "" : "schat"} ${m.eur < 0 ? "min" : ""}"><rect class="vak" x="${x + 1}" y="2" width="${w - 2}" height="${H - 4}" rx="12"/><rect class="st" x="${x + rand}" y="${t}" width="${w - 2 * rand}" height="${h}" rx="${sm ? 4 : 6}"/><text class="w" x="${x + w / 2}" y="${m.eur < 0 ? t + h + 13 : t - 6}" text-anchor="middle">${m.eur < -0.5 ? "−" : ""}${nl(Math.abs(m.eur))}</text><text x="${x + w / 2}" y="${H - 9}" text-anchor="middle">${KORT[i]}</text></g>`; }).join("")}</svg>
+    <div class="leg">${M.some((m) => m.soort === "gemeten") ? "<span><i></i>gemeten</span>" : ""}<span><i class="s"></i>verwacht</span>${bet ? `<span><i class="l"></i>wat je nu betaalt (${geld(bet)})</span>` : ""}</div><p class="uitleg" id="mu" aria-live="polite"></p>`;
+  document.querySelectorAll("#maanden g[data-m]").forEach((g) => { const m = M[g.dataset.m - 1]; g.onclick = () => kies(m); g.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); kies(m); } }; });
+  kies(M[(K ? K.maand : d.nu_maand || 1) - 1]);
+}
+function teken(d) {
+  VELDEN.forEach((v) => { if (document.activeElement !== $(v)) $(v).value = d[v] ? String(d[v]).replace(".", ",") : ""; });
+  if (!d.ok) { $("kop").innerHTML = `<h2>Nog even meten</h2><p class="onder">Na ${d.nodig} dagen meten kan Zonnestuur je rekening voorspellen. Er ${d.dagen === 1 ? "is" : "zijn"} nu ${d.dagen} ${d.dagen === 1 ? "dag" : "dagen"} gemeten.</p>`; return; }
+  const v = d.voorschot; $("intro").textContent = `Wat je stroom in ${d.jaar} gaat kosten, en of je maandbedrag klopt.`; LAATST = d;
+  $("kop").innerHTML = `<p class="groot">${geld(d.per_maand)} <small>per maand</small></p><p class="onder">Gemiddeld voor stroom in ${d.jaar}. Over het hele jaar ± <b>${geld(d.totaal)}</b>, met een marge van ${geld(d.laag)} tot ${geld(d.hoog)}.</p>
+    ${v ? `<div class="oordeel"><b>${esc(v.zin)}</b><span>Je betaalt nu € ${nl(v.stroom)} per maand voor stroom${v.gas ? ` (zonder ${geld(v.gas)} gas)` : ""}.${v.stand === "klopt" ? "" : ` ${geld(d.advies)} past beter. Je past het zelf aan bij je leverancier.`}</span></div>` : ""}`;
+  grafiek(d);
+  const s = d.salderen; $("sald").hidden = !(s && s.voorbij && s.scheelde >= 5);
+  if (s) $("sald").innerHTML = `<h2>Salderen is gestopt</h2><p class="onder" style="margin:0">Sinds 1 januari 2027 mag je teruggeleverde stroom niet meer wegstrepen tegen wat je koopt. Daardoor betaal je ± <b>${geld(s.scheelde)} per jaar meer</b> dan met salderen. Je levert dit jaar ± ${nl(d.exp_kwh)} kWh terug en gebruikt ${d.zelf_pct}% van je zon zelf.</p><p class="onder">Wat helpt: zoveel mogelijk apparaten op je eigen zon laten draaien. <a href="sturing#zon">Kijk wat er nog wegloopt</a>.</p>`;
+  $("toets").hidden = !d.getoetst.length;
+  $("toets").innerHTML = `<h2>Klopte de voorspelling?</h2>` + d.getoetst.slice(-6).reverse().map((t) => { const [j, m] = t.maand.split("-"); return `<div class="r"><b>${new Date(+j, m - 1, 5).toLocaleDateString("nl-NL", { month: "long", year: "numeric" })}</b><span class="eur">${geld(t.werd)}</span><small>voorspeld: ${geld(t.voorspeld)}${Math.abs(t.werd - t.voorspeld) <= t.band + 1 ? ", binnen de marge" : ", buiten de marge"}</small></div>`; }).join("");
+  const z = [`Er ${d.dagen === 1 ? "is 1 dag" : `zijn ${nl(d.dagen)} dagen`} van jouw huis gemeten. Hoe meer dagen, hoe kleiner de marge.`,
+    d.geleerd.weer ? "Zonnestuur weet hoe je verbruik verandert als het koud wordt." : "Je verbruik volgt nog het gewone seizoenspatroon. Verwarm je elektrisch, dan wordt dit na een paar koude weken beter.",
+    d.dynamisch ? "De stroomprijzen van straks kent niemand. Zonnestuur rekent met wat jij de afgelopen tijd betaalde." : "Gerekend met de prijzen van je contract.",
+    `${Math.abs(d.vaste_kosten_jaar) < 25 ? "Je vaste kosten en de belastingkorting vallen ongeveer tegen elkaar weg." : `Vaste kosten min de belastingkorting: ${geld(d.vaste_kosten_jaar)} per jaar.`}${d.aangenomen.length ? " Een deel daarvan is een gemiddelde; vul hierboven je eigen bedragen in." : ""}`, "Gas zit niet in dit bedrag."];
+  $("zo").hidden = false; $("zo").innerHTML = `<h2>Zo is dit gerekend</h2><ul class="zo">${z.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+}
+$("f").onsubmit = async (e) => {
+  e.preventDefault(); $("fout").textContent = "";
+  try { teken(await api("api/rekening", Object.fromEntries(VELDEN.map((v) => [v, $(v).value.trim()])))); document.activeElement.blur(); $("kop").scrollIntoView({ block: "center", behavior: "smooth" }); } catch (x) { $("fout").textContent = x.message; }
+};
+api("api/rekening").then(teken).catch((e) => { $("kop").innerHTML = `<p>${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>

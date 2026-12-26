@@ -11,7 +11,7 @@
   var tab = (pad === "" || pad === "index.html") ? "home"
     : (pad === "apparaten" || pad === "koppelen" || pad === "apparaat" || pad === "verwarming" || pad === "warmtepomp" || (pad === "instellingen" && /[?&](apparaat|onderdeel)=/.test(zoek) && !/[?&]van=inst/.test(zoek))) ? "apparaten"
     : /^(planning|tarieven|sturing)$/.test(pad) ? "tarieven"
-    : /^(inzicht|opbrengst|rapport|vergelijk|laadtijdlijn|brein|besluiten|benchmark|energielab|sluip)$/.test(pad) ? "inzicht" : "meer";
+    : /^(inzicht|rekening|opbrengst|rapport|vergelijk|laadtijdlijn|brein|besluiten|benchmark|energielab|sluip)$/.test(pad) ? "inzicht" : "meer";
   var ICON = {
     home: '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>',
     apparaten: '<rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/>',
@@ -22,7 +22,7 @@
   var TABS = [["home", "./", "Home"], ["apparaten", "apparaten", "Apparaten"], ["tarieven", "planning", "Planning"], ["inzicht", "inzicht", "Inzichten"], ["meer", "meer", "Meer"]];
   // 0.138: pagina's die bij elkaar horen zijn één onderdeel met tabjes bovenaan; menu's wijzen alleen naar de eerste
   var GROEPEN = [
-    [["opbrengst", "Dit jaar"], ["rapport", "Deze week"], ["benchmark", "Met en zonder"]],
+    [["rekening", "Rekening"], ["opbrengst", "Bespaard"], ["rapport", "Week"], ["benchmark", "Met en zonder"]],
     [["besluiten", "Keuzes"], ["brein", "Geleerd"]],
     [["vergelijk", "Leverancier"], ["energielab", "Batterij en contract"]],
     [["planning", "Plan"], ["tarieven", "Stroomprijzen"], ["sturing", "Slimme sturing"]],
